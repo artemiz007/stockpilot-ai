@@ -86,6 +86,14 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Stripe** (billing) 
    DATABASE_URL="postgresql://..." bun run scripts/create-admin.ts you@example.com
    ```
 
+   If Bun cannot resolve the Supabase hostname (`DNSException: getaddrinfo ENOTFOUND ...pooler.supabase.com`) but Node can, run the same work against `DATABASE_URL` with Node instead. Node 22+ can run the TypeScript script directly:
+
+   ```bash
+   node --env-file=.env scripts/create-admin.ts you@example.com
+   ```
+
+   If that fails on extensionless imports, the equivalent insert is: `sha256`-free scrypt hash in the format `scrypt:<salt>:<hash>` (salt 16 random bytes hex, key 64 bytes, `N=16384, r=8, p=1`), then `insert into public.users (email, password_hash, full_name, is_super_admin, email_verified_at) values ($1,$2,'Platform Admin',true,now())`. Always qualify `public.users` — Supabase also has `auth.users`, and unqualified `users` can resolve to either.
+
 5. Open `https://your-domain.com/api/health` — it should report `{"status":"ok","database":"external"}`.
 6. Sign in, complete onboarding, and confirm the dashboard renders.
 
