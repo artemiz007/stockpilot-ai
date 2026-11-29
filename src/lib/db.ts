@@ -1,0 +1,147 @@
+/**
+ * Database access layer (server-only by construction — imported by server components,
+ * route handlers, server actions and maintenance scripts; never by client components).
+ *
+ * - Local development / preview: embedded Postgres (@electric-sql/pglite) persisted in .data/pg.
+ * - Production: set DATABASE_URL (Supabase connection string) and the node-postgres pool is used.
+ *
+ * Both speak the same SQL, so the schema in db/schema.sql is the single source of truth.
+ */
+
+type Row = Record<string, any>;
+
+export interface QueryResult<T = Row> {
+  rows: T[];
+  rowCount: number;
+}
+
+export interface Db {
+  query<T = Row>(sql: string, params?: any[]): Promise<QueryResult<T>>;
+  /** Multi-statement execution (DDL, seeds). PGlite rejects multi-statement prepared queries. */
+  exec(sql: string): Promise<void>;
+}
+
+let instance: Promise<Db> | null = null;
+
+async function createPglite(): Promise<Db> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const fs = await import("node:fs/promises");
+  const nodePath = await import("node:path");
+  const dataDir = nodePath.resolve(process.cwd(), process.env.PGLITE_PATH || "./.data/pg");
+  await fs.mkdir(dataDir, { recursive: true });
+  const client = await PGlite.create(dataDir);
+  return {
+    async query<T = Row>(sql: string, params: any[] = []) {
+      const res = await client.query<T>(sql, params);
+      return { rows: res.rows as T[], rowCount: res.rows.length };
+    },
+    async exec(sql: string) {
+      await client.exec(sql);
+    },
+  };
+}
+
+async function createPg(url: string): Promise<Db> {
+  const { Pool } = await import("pg");
+  const isSupabase = /supabase\.(co|com)/.test(url);
+  const pool = new Pool({
+    connectionString: url,
+    max: Number(process.env.DATABASE_POOL_MAX || 10),
+    ssl: isSupabase || process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+  });
+  return {
+    async query<T = Row>(sql: string, params: any[] = []) {
+      const res = await pool.query(sql, params);
+      return { rows: res.rows as T[], rowCount: res.rowCount ?? 0 };
+    },
+    async exec(sql: string) {
+      await pool.query(sql);
+    },
+  };
+}
+
+function baseDb(): Promise<Db> {
+  if (!instance) {
+    const url = process.env.DATABASE_URL?.trim();
+    instance = url ? createPg(url) : createPglite();
+  }
+  return instance;
+}
+
+/** Query helper: returns rows only. */
+export async function sql<T = Row>(text: string, params: any[] = []): Promise<T[]> {
+  await ensureSchema();
+  const db = await baseDb();
+  const res = await db.query<T>(text, params);
+  return res.rows;
+}
+
+/** Query helper: returns the first row or null. */
+export async function sqlOne<T = Row>(text: string, params: any[] = []): Promise<T | null> {
+  const rows = await sql<T>(text, params);
+  return rows[0] ?? null;
+}
+
+/** Query helper: execute and return affected count. */
+export async function execute(text: string, params: any[] = []): Promise<number> {
+  await ensureSchema();
+  const db = await baseDb();
+  const res = await db.query(text, params);
+  return res.rowCount;
+}
+
+/** Run a function inside a database transaction with row-level guarantees. */
+export async function transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
+  await ensureSchema();
+  const db = await baseDb();
+  await db.query("begin");
+  try {
+    const result = await fn(db);
+    await db.query("commit");
+    return result;
+  } catch (error) {
+    try {
+      await db.query("rollback");
+    } catch {
+      /* already rolled back */
+    }
+    throw error;
+  }
+}
+
+let schemaReady: Promise<void> | null = null;
+
+/**
+ * Local PGlite needs its schema on first use. A production database is migrated
+ * explicitly (`bun run db:migrate`) so serverless runtimes never depend on
+ * reading db/*.sql from disk. SCHEMA_BOOTSTRAP overrides either default.
+ */
+function shouldBootstrapSchema(): boolean {
+  if (process.env.SCHEMA_BOOTSTRAP === "true") return true;
+  if (process.env.SCHEMA_BOOTSTRAP === "false") return false;
+  return !process.env.DATABASE_URL?.trim();
+}
+
+/** Apply db/schema.sql once per process (idempotent) for local/embedded databases. */
+export async function ensureSchema(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      if (!shouldBootstrapSchema()) return;
+      const fs = await import("node:fs/promises");
+      const path = await import("node:path");
+      const db = await baseDb();
+      const schemaFile = path.join(process.cwd(), "db", "schema.sql");
+      const seedFile = path.join(process.cwd(), "db", "seed.sql");
+      const ddl = await fs.readFile(schemaFile, "utf8");
+      await db.exec(ddl);
+      try {
+        await db.exec(await fs.readFile(seedFile, "utf8"));
+      } catch (error) {
+        console.error("seed skipped", error);
+      }
+    })();
+  }
+  return schemaReady;
+}
+
+export type DbRow = Row;

@@ -1,0 +1,214 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  BarChart3,
+  BellRing,
+  Boxes,
+  CalendarClock,
+  CreditCard,
+  FileText,
+  LayoutDashboard,
+  LifeBuoy,
+  LogOut,
+  Menu,
+  PackageSearch,
+  Plug,
+  ScanBarcode,
+  Settings,
+  ShoppingCart,
+  Shield,
+  Sparkles,
+  Users,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { logoutAction } from "@/app/actions/auth";
+import { cn, initials } from "@/lib/utils";
+
+export type ShellProps = {
+  businessName: string;
+  userName: string;
+  userEmail: string;
+  role: "owner" | "staff";
+  isSuperAdmin: boolean;
+  planName: string;
+  planCode: string;
+  access: "full" | "read_only" | "none";
+  trialDaysLeft: number | null;
+  unread: number;
+  lowStockCount: number;
+  expiringCount: number;
+  verified: boolean;
+  children: React.ReactNode;
+};
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/inventory", label: "Inventory", icon: PackageSearch },
+  { href: "/movements", label: "Stock movements", icon: ScanBarcode },
+  { href: "/expiry", label: "Expiry", icon: CalendarClock, badgeKey: "expiring" as const },
+  { href: "/low-stock", label: "Low stock", icon: BellRing, badgeKey: "low" as const },
+  { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
+  { href: "/assistant", label: "AI assistant", icon: Sparkles },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/team", label: "Team", icon: Users, ownerOnly: true },
+  { href: "/integrations", label: "Integrations", icon: Plug },
+  { href: "/billing", label: "Billing", icon: CreditCard, ownerOnly: true },
+  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/support", label: "Support", icon: LifeBuoy },
+];
+
+export function AppShell(props: ShellProps) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const items = NAV.filter((item) => !item.ownerOnly || props.role === "owner");
+
+  const nav = (
+    <nav className="flex flex-1 flex-col gap-0.5 px-3">
+      {items.map((item) => {
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const badge = item.badgeKey === "low" ? props.lowStockCount : item.badgeKey === "expiring" ? props.expiringCount : 0;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className={cn(
+              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+              active
+                ? "bg-white/10 font-medium text-white"
+                : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
+            )}
+          >
+            <item.icon className="h-4 w-4 shrink-0" />
+            <span className="flex-1 truncate">{item.label}</span>
+            {badge > 0 ? (
+              <span className="rounded-full bg-danger px-1.5 py-0.5 text-[10px] font-semibold text-white">{badge}</span>
+            ) : null}
+          </Link>
+        );
+      })}
+      {props.isSuperAdmin ? (
+        <Link
+          href="/admin"
+          onClick={() => setOpen(false)}
+          className={cn(
+            "mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+            pathname.startsWith("/admin")
+              ? "bg-white/10 font-medium text-white"
+              : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
+          )}
+        >
+          <Shield className="h-4 w-4" />
+          Super admin
+        </Link>
+      ) : null}
+    </nav>
+  );
+
+  const sidebarInner = (
+    <div className="flex h-full flex-col bg-sidebar py-4">
+      <Link href="/dashboard" className="mb-4 flex items-center gap-2 px-5 text-sm font-semibold text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <Boxes className="h-4 w-4" />
+        </span>
+        StockPilot <span className="text-primary">AI</span>
+      </Link>
+
+      <div className="mx-3 mb-4 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
+        <p className="truncate text-xs font-medium text-white">{props.businessName}</p>
+        <div className="mt-1 flex items-center gap-1.5">
+          <span className="text-[10px] uppercase tracking-wide text-sidebar-muted">{props.planName}</span>
+          {props.access === "full" && props.trialDaysLeft !== null ? (
+            <span className="rounded-full bg-primary/20 px-1.5 text-[10px] text-primary">trial · {props.trialDaysLeft}d</span>
+          ) : props.access === "read_only" ? (
+            <span className="rounded-full bg-warning/20 px-1.5 text-[10px] text-warning">read only</span>
+          ) : null}
+        </div>
+      </div>
+
+      {nav}
+
+      <div className="mt-3 space-y-2 px-3">
+        <Link href="/settings" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-white">
+            {initials(props.userName || props.userEmail)}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs font-medium text-white">{props.userName || "Account"}</span>
+            <span className="block truncate text-[10px] text-sidebar-muted">{props.role === "owner" ? "Owner" : "Staff"}</span>
+          </span>
+        </Link>
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-sidebar-foreground/80 hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Sign out
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
+      <aside className="sticky top-0 hidden h-screen border-r border-border lg:block">{sidebarInner}</aside>
+
+      {open ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
+          <div className="absolute inset-y-0 left-0 w-64 shadow-xl">
+            <button
+              onClick={() => setOpen(false)}
+              className="absolute right-3 top-4 z-10 rounded-md p-1 text-sidebar-muted hover:text-white"
+              aria-label="Close navigation"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {sidebarInner}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">
+            <Menu className="h-4 w-4" />
+          </Button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{props.businessName}</p>
+          </div>
+          {props.lowStockCount + props.expiringCount > 0 ? (
+            <Link href="/low-stock" className="hidden sm:block">
+              <Badge tone="warning">
+                <BellRing className="h-3 w-3" /> {props.lowStockCount + props.expiringCount} alerts
+              </Badge>
+            </Link>
+          ) : null}
+          {props.access === "read_only" ? (
+            <Link href="/billing" className="hidden sm:block">
+              <Badge tone="danger">Subscription inactive</Badge>
+            </Link>
+          ) : null}
+          <ThemeToggle />
+        </header>
+
+        {!props.verified ? (
+          <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-xs text-warning">
+            Your email address is not verified yet. Open Settings → Account to resend the verification link.
+          </div>
+        ) : null}
+
+        <main className="flex-1 px-4 py-5 md:px-6 md:py-6">{props.children}</main>
+      </div>
+    </div>
+  );
+}

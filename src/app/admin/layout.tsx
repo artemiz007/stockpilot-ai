@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { requireSuperAdmin } from "@/lib/auth";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Badge } from "@/components/ui/badge";
+import { logoutAction } from "@/app/actions/auth";
+import { AdminNav } from "@/components/admin/admin-nav";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireSuperAdmin();
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-sidebar text-sidebar-foreground">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
+          <div className="flex items-center gap-3">
+            <Link href="/admin" className="text-sm font-semibold text-white">
+              StockPilot <span className="text-primary">Admin</span>
+            </Link>
+            <Badge tone="warning">platform</Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business app</Link>
+            <span className="hidden text-xs text-sidebar-muted sm:inline">{user.email}</span>
+            <ThemeToggle />
+            <form action={logoutAction}>
+              <button type="submit" className="text-xs text-sidebar-muted hover:text-white">Sign out</button>
+            </form>
+          </div>
+        </div>
+        <AdminNav />
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
+    </div>
+  );
+}

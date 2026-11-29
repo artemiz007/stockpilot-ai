@@ -1,0 +1,134 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Bot, CornerDownLeft, Sparkles, User } from "lucide-react";
+import { askAiAction } from "@/app/actions/ai";
+import { Banner } from "@/components/ui/feedback";
+import { Button } from "@/components/ui/button";
+
+type Message = { role: "user" | "assistant"; content: string; tools?: string[] };
+
+const SUGGESTIONS = [
+  "Which products are expiring this week?",
+  "What needs reordering right now?",
+  "How much stock value do I currently have?",
+  "Which products have the highest wastage?",
+  "What should I purchase tomorrow?",
+  "Generate this month's stock summary.",
+];
+
+export function AssistantChat({ businessName }: { businessName: string }) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [question, setQuestion] = useState("");
+  const [state, action] = useActionState(askAiAction, null);
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state?.answer && pendingQuestion) {
+      setMessages((m) => [...m, { role: "assistant", content: state.answer as string, tools: state.toolsUsed }]);
+      setPendingQuestion(null);
+    }
+    if (state?.error) setPendingQuestion(null);
+  }, [state, pendingQuestion]);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, state]);
+
+  function submit(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setMessages((m) => [...m, { role: "user", content: trimmed }]);
+    setQuestion("");
+    setPendingQuestion(trimmed);
+  }
+
+  const history = JSON.stringify(messages.slice(-6).map((m) => ({ role: m.role, content: m.content })));
+
+  return (
+    <div className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-xl border border-border bg-card">
+      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        {messages.length === 0 ? (
+          <div className="mx-auto max-w-lg py-6 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-accent text-primary">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <h2 className="mt-3 text-sm font-semibold">Ask about {businessName}&apos;s inventory</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Answers come only from your recorded products, batches and movements through read-only tools. The assistant
+              cannot change stock or place orders.
+            </p>
+            <div className="mt-4 grid gap-2 text-left sm:grid-cols-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => submit(s)}
+                  className="rounded-lg border border-border px-3 py-2 text-left text-xs transition-colors hover:border-primary/40 hover:bg-muted"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {messages.map((message, index) => (
+          <div key={index} className="flex gap-2.5">
+            <span
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                message.role === "user" ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
+              }`}
+            >
+              {message.role === "user" ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+              {message.tools?.length ? (
+                <p className="mt-1 text-[10px] text-muted-foreground">tools: {[...new Set(message.tools)].join(", ")}</p>
+              ) : null}
+            </div>
+          </div>
+        ))}
+
+        {pendingQuestion ? (
+          <div className="flex gap-2.5">
+            <span className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Bot className="h-3.5 w-3.5 animate-pulse" />
+            </span>
+            <p className="text-sm text-muted-foreground">Checking your inventory…</p>
+          </div>
+        ) : null}
+
+        {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
+        <div ref={bottom} />
+      </div>
+
+      <form
+        action={action}
+        className="flex items-end gap-2 border-t border-border p-3"
+        onSubmit={() => submit(question)}
+      >
+        <input type="hidden" name="history" value={history} />
+        <input type="hidden" name="question" value={question} />
+        <textarea
+          rows={1}
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit(question);
+              (e.currentTarget.form as HTMLFormElement | null)?.requestSubmit();
+            }
+          }}
+          placeholder="Ask about stock, expiry, wastage or reorders…"
+          className="max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <Button type="submit" size="icon" aria-label="Send question" disabled={!question.trim()}>
+          <CornerDownLeft className="h-4 w-4" />
+        </Button>
+      </form>
+    </div>
+  );
+}

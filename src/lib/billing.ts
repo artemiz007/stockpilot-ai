@@ -1,0 +1,464 @@
+import "server-only";
+import Stripe from "stripe";
+import { sql, sqlOne, execute, transaction } from "@/lib/db";
+import { nextPeriodEnd, computeEntitlements, invoiceTotals, round } from "@/lib/domain";
+import { audit } from "@/lib/audit";
+import { notifyOwner } from "@/lib/notifications";
+
+/** Billing is modular: the provider adapter lives here so a UAE provider (e.g. Telr/Network) can be added. */
+
+export class BillingError extends Error {
+  code: "not_configured" | "invalid" | "provider_error";
+  constructor(message: string, code: "not_configured" | "invalid" | "provider_error" = "invalid") {
+    super(message);
+    this.code = code;
+  }
+}
+
+let stripeClient: Stripe | null = null;
+
+export function billingConfigured(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+/**
+ * VAT on StockPilot's own subscription invoices is a platform setting, never a
+ * customer setting — a tenant must not be able to zero out the tax on our invoice.
+ */
+export function platformVatRate(): number {
+  const parsed = Number(process.env.PLATFORM_VAT_RATE ?? 5);
+  if (!Number.isFinite(parsed)) return 5;
+  return Math.max(0, Math.min(100, parsed));
+}
+
+function stripe(): Stripe {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new BillingError("Card payments are not configured yet. Add STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (see README).", "not_configured");
+  }
+  if (!stripeClient) {
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-12-18.acacia" as any });
+  }
+  return stripeClient;
+}
+
+export async function listPlans() {
+  return sql<any>(
+    `select id, code, name, description, monthly_price, annual_price, currency, product_limit, staff_limit,
+            features, ai_enabled, whatsapp_enabled, advanced_analytics, trial_days, is_active, sort_order
+     from plans where is_active = true order by sort_order asc`,
+  ).then((rows) =>
+    rows.map((r) => ({
+      ...r,
+      monthly_price: Number(r.monthly_price),
+      annual_price: Number(r.annual_price),
+      features: Array.isArray(r.features) ? r.features : JSON.parse(r.features || "[]"),
+    })),
+  );
+}
+
+export async function getPlanByCode(code: string) {
+  return sqlOne<any>(`select * from plans where code = $1`, [code]);
+}
+
+/** Internal trial — used at signup/onboarding. No card required; the plan limits apply immediately. */
+export async function startTrial(businessId: string, planCode: string) {
+  const plan = await getPlanByCode(planCode);
+  if (!plan) throw new BillingError("Plan not found", "invalid");
+  const trialEnds = new Date(Date.now() + Number(plan.trial_days || 14) * 86_400_000);
+  await execute(
+    `insert into subscriptions (business_id, plan_id, status, billing_interval, provider, trial_ends_at, current_period_start, current_period_end)
+     values ($1,$2,'trialing','month','internal',$3,now(),$3)
+     on conflict (business_id) do update set plan_id=$2, status='trialing', trial_ends_at=$3, current_period_end=$3, updated_at=now()`,
+    [businessId, plan.id, trialEnds.toISOString()],
+  );
+  return { trialEnds };
+}
+
+export async function createCheckoutSession(input: {
+  businessId: string;
+  planCode: string;
+  interval: "month" | "year";
+  customerEmail: string;
+  successUrl: string;
+  cancelUrl: string;
+}): Promise<{ url: string; simulated: boolean }> {
+  const plan = await getPlanByCode(input.planCode);
+  if (!plan) throw new BillingError("Plan not found", "invalid");
+
+  if (!billingConfigured()) {
+    // Development fallback: activate the plan locally so the workflow is testable end-to-end.
+    if (process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_BILLING === "true") {
+      await activateSubscription({
+        businessId: input.businessId,
+        planCode: input.planCode,
+        interval: input.interval,
+        provider: "dev",
+        note: "Activated by development billing fallback (no payment taken).",
+      });
+      return { url: `${input.successUrl}?dev_activated=1`, simulated: true };
+    }
+    throw new BillingError("Card payments are not configured yet.", "not_configured");
+  }
+
+  const price = input.interval === "year" ? Number(plan.annual_price) : Number(plan.monthly_price);
+  const session = await stripe().checkout.sessions.create({
+    mode: "subscription",
+    customer_email: input.customerEmail,
+    success_url: input.successUrl,
+    cancel_url: input.cancelUrl,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: String(plan.currency || "AED").toLowerCase(),
+          unit_amount: Math.round(price * 100),
+          recurring: { interval: input.interval },
+          product_data: { name: `StockPilot AI — ${plan.name}`, description: `${plan.product_limit} products` },
+        },
+      },
+    ],
+    subscription_data: {
+      metadata: { business_id: input.businessId, plan_code: input.planCode, interval: input.interval },
+    },
+    metadata: { business_id: input.businessId, plan_code: input.planCode },
+    client_reference_id: input.businessId,
+  });
+  if (!session.url) throw new BillingError("Stripe did not return a checkout URL", "provider_error");
+  await audit({
+    businessId: input.businessId,
+    action: "billing.checkout_started",
+    entity: "plan",
+    entityId: input.planCode,
+    metadata: { interval: input.interval, sessionId: session.id },
+  });
+  return { url: session.url, simulated: false };
+}
+
+export async function activateSubscription(input: {
+  businessId: string;
+  planCode: string;
+  interval: "month" | "year";
+  provider: string;
+  providerCustomerId?: string | null;
+  providerSubscriptionId?: string | null;
+  periodEnd?: Date | null;
+  planId?: string;
+  note?: string;
+}) {
+  const plan = input.planId
+    ? await sqlOne<any>(`select * from plans where id=$1`, [input.planId])
+    : await getPlanByCode(input.planCode);
+  if (!plan) throw new BillingError("Plan not found", "invalid");
+  const now = new Date();
+  const periodEnd = input.periodEnd ?? nextPeriodEnd(now, input.interval);
+  const price = input.interval === "year" ? Number(plan.annual_price) : Number(plan.monthly_price);
+  const totals = invoiceTotals(price, platformVatRate());
+
+  await transaction(async (tx) => {
+    await tx.query(
+      `insert into subscriptions (business_id, plan_id, status, billing_interval, provider, provider_customer_id,
+          provider_subscription_id, trial_ends_at, current_period_start, current_period_end, cancel_at_period_end, canceled_at)
+       values ($1,$2,'active',$3,$4,$5,$6,null,$7,$8,false,null)
+       on conflict (business_id) do update set
+         plan_id=$2, status='active', billing_interval=$3, provider=$4,
+         provider_customer_id=coalesce($5, subscriptions.provider_customer_id),
+         provider_subscription_id=coalesce($6, subscriptions.provider_subscription_id),
+         trial_ends_at=null, current_period_start=$7, current_period_end=$8,
+         cancel_at_period_end=false, canceled_at=null, updated_at=now()`,
+      [
+        input.businessId,
+        plan.id,
+        input.interval,
+        input.provider,
+        input.providerCustomerId ?? null,
+        input.providerSubscriptionId ?? null,
+        now.toISOString(),
+        periodEnd.toISOString(),
+      ],
+    );
+    await tx.query(
+      `insert into invoices (business_id, subscription_id, number, amount, subtotal, vat_amount, vat_rate, currency, status, period_start, period_end, metadata)
+       select $1, s.id, $2, $3, $4, $5, $6, $7, 'paid', $8, $9, $10 from subscriptions s where s.business_id=$1`,
+      [
+        input.businessId,
+        `INV-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+        totals.total,
+        totals.subtotal,
+        totals.vatAmount,
+        totals.vatRate,
+        String(plan.currency || "AED"),
+        now.toISOString(),
+        periodEnd.toISOString(),
+        JSON.stringify({ plan: plan.code, interval: input.interval, provider: input.provider, note: input.note ?? null }),
+      ],
+    );
+  });
+
+  await audit({
+    businessId: input.businessId,
+    action: "billing.subscription_activated",
+    entity: "subscription",
+    metadata: { plan: plan.code, interval: input.interval, provider: input.provider },
+  });
+  await notifyOwner(input.businessId, {
+    category: "system",
+    title: `Subscription active — ${plan.name}`,
+    body: `Your ${plan.name} plan is active (${input.interval === "year" ? "annual" : "monthly"}). Next renewal: ${periodEnd.toDateString()}.`,
+  });
+}
+
+export async function cancelSubscription(businessId: string) {
+  const sub = await sqlOne<any>(`select * from subscriptions where business_id=$1`, [businessId]);
+  if (!sub) throw new BillingError("No subscription found", "invalid");
+  if (sub.provider === "stripe" && sub.provider_subscription_id && billingConfigured()) {
+    await stripe().subscriptions.update(sub.provider_subscription_id, { cancel_at_period_end: true });
+  }
+  await execute(
+    `update subscriptions set cancel_at_period_end=true, canceled_at=now(), updated_at=now() where business_id=$1`,
+    [businessId],
+  );
+  await audit({ businessId, action: "billing.cancel_requested", entity: "subscription", entityId: sub.id });
+}
+
+export async function resumeSubscription(businessId: string) {
+  const sub = await sqlOne<any>(`select * from subscriptions where business_id=$1`, [businessId]);
+  if (!sub) throw new BillingError("No subscription found");
+  if (sub.provider === "stripe" && sub.provider_subscription_id && billingConfigured()) {
+    await stripe().subscriptions.update(sub.provider_subscription_id, { cancel_at_period_end: false });
+  }
+  await execute(`update subscriptions set cancel_at_period_end=false, canceled_at=null, updated_at=now() where business_id=$1`, [
+    businessId,
+  ]);
+}
+
+/** Immediate plan change for internal/dev or admin use. Card-backed changes should go through checkout. */
+export async function changePlanInternal(businessId: string, planCode: string, interval: "month" | "year" = "month") {
+  const plan = await getPlanByCode(planCode);
+  if (!plan) throw new BillingError("Plan not found");
+  const sub = await sqlOne<any>(`select * from subscriptions where business_id=$1`, [businessId]);
+  if (!sub) {
+    await startTrial(businessId, planCode);
+    return;
+  }
+  await execute(
+    `update subscriptions set plan_id=$2, billing_interval=$3, current_period_end=case when status='active' then $4 else current_period_end end, updated_at=now()
+     where business_id=$1`,
+    [businessId, plan.id, interval, nextPeriodEnd(new Date(), interval).toISOString()],
+  );
+  await audit({ businessId, action: "billing.plan_changed", entity: "plan", entityId: planCode, metadata: { interval } });
+}
+
+export async function billingPortalUrl(businessId: string, returnUrl: string): Promise<string | null> {
+  const sub = await sqlOne<any>(`select provider_customer_id from subscriptions where business_id=$1`, [businessId]);
+  if (!billingConfigured() || !sub?.provider_customer_id) return null;
+  const session = await stripe().billingPortal.sessions.create({ customer: sub.provider_customer_id, return_url: returnUrl });
+  return session.url;
+}
+
+/* -------------------------------------------------------------- webhooks */
+
+export function verifyStripeSignature(rawBody: string, signature: string | null): Stripe.Event {
+  if (!process.env.STRIPE_WEBHOOK_SECRET) throw new BillingError("STRIPE_WEBHOOK_SECRET is not set", "not_configured");
+  if (!signature) throw new BillingError("Missing stripe-signature header", "invalid");
+  try {
+    return stripe().webhooks.constructEvent(rawBody, signature, process.env.STRIPE_WEBHOOK_SECRET);
+  } catch (error: any) {
+    throw new BillingError(`Invalid webhook signature: ${error?.message ?? error}`, "invalid");
+  }
+}
+
+const STATUS_MAP: Record<string, string> = {
+  active: "active",
+  trialing: "trialing",
+  past_due: "past_due",
+  canceled: "canceled",
+  unpaid: "past_due",
+  incomplete: "incomplete",
+  incomplete_expired: "canceled",
+  paused: "paused",
+};
+
+/**
+ * Idempotent webhook processing: the (provider, event_id) unique index means a replayed
+ * event is recorded once and never applies twice.
+ */
+export async function processStripeEvent(event: Stripe.Event): Promise<{ status: "processed" | "ignored" | "duplicate"; note?: string }> {
+  const claimed = await sql<{ id: string }>(
+    `insert into payment_events (provider, event_id, type, payload, status)
+     values ('stripe', $1, $2, $3, 'processed')
+     on conflict (provider, event_id) do nothing returning id`,
+    [event.id, event.type, JSON.stringify(event as any)],
+  );
+  if (claimed.length === 0) return { status: "duplicate" };
+
+  try {
+    switch (event.type) {
+      case "checkout.session.completed": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const businessId = session.metadata?.business_id || session.client_reference_id;
+        const planCode = session.metadata?.plan_code;
+        if (!businessId || !planCode) return { status: "ignored", note: "missing metadata" };
+        const interval = (session.metadata?.interval as "month" | "year") || "month";
+        const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
+        let periodEnd: Date | null = null;
+        if (subscriptionId) {
+          const sub = await stripe().subscriptions.retrieve(subscriptionId);
+          periodEnd = new Date((sub as any).current_period_end * 1000);
+        }
+        await activateSubscription({
+          businessId,
+          planCode,
+          interval,
+          provider: "stripe",
+          providerCustomerId: typeof session.customer === "string" ? session.customer : session.customer?.id ?? null,
+          providerSubscriptionId: subscriptionId ?? null,
+          periodEnd,
+        });
+        return { status: "processed" };
+      }
+      case "customer.subscription.created":
+      case "customer.subscription.updated": {
+        const sub = event.data.object as Stripe.Subscription;
+        const businessId = sub.metadata?.business_id;
+        if (!businessId) return { status: "ignored", note: "missing business metadata" };
+        const status = STATUS_MAP[sub.status] || "past_due";
+        const planCode = sub.metadata?.plan_code;
+        const periodEnd = new Date((sub as any).current_period_end * 1000);
+        if (planCode) {
+          const plan = await getPlanByCode(planCode);
+          if (plan) {
+            await execute(
+              `update subscriptions set plan_id=$2, status=$3, current_period_end=$4, cancel_at_period_end=$5,
+                 provider='stripe', provider_subscription_id=$6,
+                 provider_customer_id=coalesce(provider_customer_id, $7), updated_at=now()
+               where business_id=$1`,
+              [
+                businessId,
+                plan.id,
+                status,
+                periodEnd.toISOString(),
+                Boolean(sub.cancel_at_period_end),
+                sub.id,
+                typeof sub.customer === "string" ? sub.customer : null,
+              ],
+            );
+          }
+        }
+        if (status === "past_due") {
+          await notifyOwner(businessId, {
+            category: "system",
+            title: "Payment failed — action needed",
+            body: "We could not charge your card for the StockPilot AI subscription. Update your payment method in Billing to keep full access. Your data is safe and remains readable.",
+          });
+        }
+        return { status: "processed" };
+      }
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        const businessId = sub.metadata?.business_id;
+        if (!businessId) return { status: "ignored" };
+        await execute(`update subscriptions set status='canceled', canceled_at=now(), updated_at=now() where business_id=$1`, [businessId]);
+        await audit({ businessId, action: "billing.subscription_canceled", entity: "subscription", entityId: sub.id });
+        return { status: "processed" };
+      }
+      case "invoice.paid": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const customer = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+        const subRow = customer
+          ? await sqlOne<any>(`select s.*, b.id as business_id from subscriptions s join businesses b on b.id=s.business_id where s.provider_customer_id=$1`, [customer])
+          : null;
+        if (!subRow) return { status: "ignored", note: "no matching subscription" };
+        const periodEnd = (invoice as any).lines?.data?.[0]?.period?.end
+          ? new Date((invoice as any).lines.data[0].period.end * 1000)
+          : nextPeriodEnd(new Date(), subRow.billing_interval);
+        await execute(
+          `update subscriptions set status='active', current_period_start=now(), current_period_end=$2, updated_at=now() where id=$1`,
+          [subRow.id, periodEnd.toISOString()],
+        );
+        const grossPaid = (invoice.amount_paid ?? invoice.total ?? 0) / 100;
+        const netSubtotal = typeof (invoice as any).subtotal === "number" ? (invoice as any).subtotal / 100 : grossPaid;
+        const taxAmount = typeof (invoice as any).tax === "number" ? (invoice as any).tax / 100 : round(grossPaid - netSubtotal, 2);
+        const taxRate = netSubtotal > 0 ? round((taxAmount / netSubtotal) * 100, 2) : 0;
+        await execute(
+          `insert into invoices (business_id, subscription_id, provider_invoice_id, number, amount, subtotal, vat_amount, vat_rate, currency, status, period_start, period_end, metadata)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'paid',now(),$10,$11)
+           on conflict do nothing`,
+          [
+            subRow.business_id,
+            subRow.id,
+            invoice.id,
+            invoice.number || `INV-${invoice.id.slice(-8)}`,
+            grossPaid,
+            netSubtotal,
+            taxAmount,
+            taxRate,
+            String(invoice.currency || "aed").toUpperCase(),
+            periodEnd.toISOString(),
+            JSON.stringify({ hosted_invoice_url: invoice.hosted_invoice_url ?? null }),
+          ],
+        ).catch(async () => {
+          // no unique constraint on provider_invoice_id — guard duplicates manually
+          const exists = await sqlOne(`select 1 from invoices where provider_invoice_id=$1`, [invoice.id]);
+          if (!exists) throw new Error("invoice insert failed");
+        });
+        return { status: "processed" };
+      }
+      case "invoice.payment_failed": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const customer = typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
+        if (customer) {
+          const subRow = await sqlOne<any>(`select business_id from subscriptions where provider_customer_id=$1`, [customer]);
+          if (subRow) {
+            await execute(`update subscriptions set status='past_due', updated_at=now() where business_id=$1`, [subRow.business_id]);
+            await notifyOwner(subRow.business_id, {
+              category: "system",
+              title: "Payment failed",
+              body: `Invoice ${invoice.number || invoice.id} could not be paid. Access continues in read-only mode until payment succeeds.`,
+            });
+          }
+        }
+        return { status: "processed" };
+      }
+      default:
+        return { status: "ignored", note: event.type };
+    }
+  } catch (error: any) {
+    await execute(`update payment_events set status='failed', error=$2 where event_id=$1 and provider='stripe'`, [
+      event.id,
+      String(error?.message ?? error),
+    ]);
+    throw error;
+  }
+}
+
+export async function subscriptionSummary(businessId: string) {
+  const row = await sqlOne<any>(
+    `select s.*, p.code, p.name as plan_name, p.monthly_price, p.annual_price, p.product_limit, p.staff_limit,
+            p.ai_enabled, p.whatsapp_enabled, p.advanced_analytics, p.currency as plan_currency
+     from subscriptions s join plans p on p.id=s.plan_id where s.business_id=$1`,
+    [businessId],
+  );
+  if (!row) return null;
+  const entitlements = computeEntitlements(
+    {
+      code: row.code,
+      name: row.plan_name,
+      product_limit: row.product_limit,
+      staff_limit: row.staff_limit,
+      ai_enabled: row.ai_enabled,
+      whatsapp_enabled: row.whatsapp_enabled,
+      advanced_analytics: row.advanced_analytics,
+      trial_days: 0,
+    },
+    row,
+  );
+  return { row, entitlements };
+}
+
+export async function invoiceHistory(businessId: string) {
+  return sql<any>(
+    `select id, number, amount, subtotal, vat_amount, vat_rate, currency, status, issued_at, period_start, period_end, metadata
+     from invoices where business_id=$1 order by issued_at desc limit 50`,
+    [businessId],
+  );
+}

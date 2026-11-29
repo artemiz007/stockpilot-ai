@@ -1,0 +1,178 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { completeOnboardingAction } from "@/app/actions/onboarding";
+import { Button } from "@/components/ui/button";
+import { Checkbox, Field, Input, Select } from "@/components/ui/field";
+import { Banner } from "@/components/ui/feedback";
+import { cn } from "@/lib/utils";
+
+const CATEGORIES = [
+  { value: "grocery", label: "Grocery store" },
+  { value: "supermarket", label: "Supermarket" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "cafeteria", label: "Cafeteria" },
+  { value: "cloud_kitchen", label: "Cloud kitchen" },
+  { value: "warehouse", label: "Warehouse" },
+  { value: "food_distributor", label: "Food distributor" },
+  { value: "retail", label: "Retail" },
+  { value: "other", label: "Other" },
+];
+
+const TIMEZONES = ["Asia/Dubai", "Asia/Riyadh", "Asia/Qatar", "Asia/Kuwait", "Asia/Karachi", "Asia/Kolkata", "Europe/London", "UTC"];
+const CURRENCIES = ["AED", "SAR", "QAR", "KWD", "USD", "EUR", "GBP", "INR"];
+const PLANS = [
+  { code: "starter", label: "Starter — 100 products, alerts" },
+  { code: "business", label: "Business — 1,000 products, AI + WhatsApp" },
+  { code: "professional", label: "Professional — 10,000 products, advanced analytics" },
+];
+
+const STEPS = ["Business", "Inventory & alerts", "Plan"];
+
+export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultName: string; email: string; defaultPlan?: string }) {
+  const [state, action] = useActionState(completeOnboardingAction, null);
+  const [step, setStep] = useState(0);
+  const [expiryDays, setExpiryDays] = useState("30,14,7,3,0");
+
+  return (
+    <div className="space-y-6">
+      <ol className="flex items-center gap-2 text-xs">
+        {STEPS.map((label, index) => (
+          <li key={label} className="flex items-center gap-2">
+            <span
+              className={cn(
+                "flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-semibold",
+                index < step
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : index === step
+                    ? "border-primary text-primary"
+                    : "border-border text-muted-foreground",
+              )}
+            >
+              {index < step ? <Check className="h-3 w-3" /> : index + 1}
+            </span>
+            <span className={index === step ? "font-medium" : "text-muted-foreground"}>{label}</span>
+            {index < STEPS.length - 1 ? <span className="mx-1 h-px w-6 bg-border" /> : null}
+          </li>
+        ))}
+      </ol>
+
+      <form action={action} className="space-y-5">
+        {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
+
+        <div className={step === 0 ? "space-y-4" : "hidden"}>
+          <Field label="Business name">
+            <Input name="businessName" required defaultValue={defaultName} placeholder="Fresh Mart Al Barsha" />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Business type">
+              <Select name="category" defaultValue="grocery">
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Country">
+              <Select name="country" defaultValue="AE">
+                <option value="AE">United Arab Emirates</option>
+                <option value="SA">Saudi Arabia</option>
+                <option value="QA">Qatar</option>
+                <option value="KW">Kuwait</option>
+                <option value="BH">Bahrain</option>
+                <option value="OM">Oman</option>
+                <option value="GB">United Kingdom</option>
+                <option value="IN">India</option>
+                <option value="OT">Other</option>
+              </Select>
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Timezone" hint="Used for daily reports and alert scheduling.">
+              <Select name="timezone" defaultValue="Asia/Dubai">
+                {TIMEZONES.map((tz) => (
+                  <option key={tz} value={tz}>{tz}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Currency">
+              <Select name="currency" defaultValue="AED">
+                {CURRENCIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Contact phone (optional)">
+              <Input name="contactPhone" placeholder="+971 50 000 0000" />
+            </Field>
+            <Field label="Address (optional)">
+              <Input name="address" placeholder="Al Barsha 1, Dubai" />
+            </Field>
+          </div>
+          <p className="text-xs text-muted-foreground">Account email: {email}</p>
+        </div>
+
+        <div className={step === 1 ? "space-y-4" : "hidden"}>
+          <Field label="Expiry alert schedule (days before expiry)" hint="Comma-separated. Default: 30, 14, 7, 3 and on the expiry day.">
+            <Input name="expiryAlertDays" value={expiryDays} onChange={(e) => setExpiryDays(e.target.value)} />
+          </Field>
+          <div className="space-y-2.5 rounded-lg border border-border p-4">
+            <Checkbox name="lowStockEmail" label="Email me when a product reaches its minimum stock level" defaultChecked />
+            <Checkbox name="expiryEmail" label="Email me about batches approaching or past expiry" defaultChecked />
+            <Checkbox name="whatsappEnabled" label="Send alerts to WhatsApp as well (plan dependent)" />
+            <Field label="WhatsApp number" className="pt-1">
+              <Input name="whatsappNumber" placeholder="+971 50 000 0000" />
+            </Field>
+          </div>
+          <div className="rounded-lg border border-border p-4">
+            <Checkbox
+              name="seedSampleData"
+              defaultChecked
+              label="Add a sample catalogue (12 products with batches, expiry dates and history) — helps you explore before importing your own data"
+            />
+          </div>
+          <Field label="Import later" hint="After onboarding, go to Inventory → Import to upload your CSV or Excel-exported file.">
+            <div className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
+              Columns: name, sku, barcode, category, unit, purchase_price, selling_price, quantity, min_stock, max_stock,
+              supplier, location, track_expiry, expiry_date, batch_number
+            </div>
+          </Field>
+        </div>
+
+        <div className={step === 2 ? "space-y-4" : "hidden"}>
+          <Field label="Starting plan">
+            <Select name="planCode" defaultValue={defaultPlan || "business"}>
+              {PLANS.map((p) => (
+                <option key={p.code} value={p.code}>{p.label}</option>
+              ))}
+            </Select>
+          </Field>
+          <Banner tone="info">
+            Every plan starts with a 14-day free trial — no card required. You can change or cancel at any time from Billing.
+            Plan limits (products and staff) are enforced immediately.
+          </Banner>
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li>• Alerts and reports start working the moment onboarding finishes.</li>
+            <li>• Card payments require the platform owner to configure a payment provider.</li>
+            <li>• Your data stays isolated per business, enforced server-side.</li>
+          </ul>
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <Button type="button" variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+            <ArrowLeft className="h-4 w-4" /> Back
+          </Button>
+          {step < 2 ? (
+            <Button type="button" onClick={() => setStep((s) => Math.min(2, s + 1))}>
+              Continue <ArrowRight className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button type="submit">Create workspace</Button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
