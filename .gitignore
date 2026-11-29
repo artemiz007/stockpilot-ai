@@ -9,3 +9,9 @@ next-env.d.ts
 .vercel
 
 .freebuff
+
+# Never commit exported credentials or a second lockfile
+*Password*.txt
+*.credentials.txt
+package-lock.json
+yarn.lock
