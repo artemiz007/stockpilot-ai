@@ -34,6 +34,19 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
   const [state, action] = useActionState(completeOnboardingAction, null);
   const [step, setStep] = useState(0);
   const [expiryDays, setExpiryDays] = useState("30,14,7,3,0");
+  const [businessName, setBusinessName] = useState(defaultName);
+  const [clientError, setClientError] = useState<string | null>(null);
+
+  // Every step stays mounted so the whole form submits at once, which means a
+  // `required` attribute on a hidden step would block submission silently.
+  function goNext() {
+    if (step === 0 && businessName.trim().length < 2) {
+      setClientError("Enter your business name (at least 2 characters).");
+      return;
+    }
+    setClientError(null);
+    setStep((s) => Math.min(2, s + 1));
+  }
 
   return (
     <div className="space-y-6">
@@ -59,11 +72,16 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
       </ol>
 
       <form action={action} className="space-y-5">
-        {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
+        {clientError || state?.error ? <Banner tone="danger">{clientError ?? state?.error}</Banner> : null}
 
         <div className={step === 0 ? "space-y-4" : "hidden"}>
           <Field label="Business name">
-            <Input name="businessName" required defaultValue={defaultName} placeholder="Fresh Mart Al Barsha" />
+            <Input
+              name="businessName"
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="Fresh Mart Al Barsha"
+            />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Business type">
@@ -161,11 +179,19 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          <Button type="button" variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setClientError(null);
+              setStep((s) => Math.max(0, s - 1));
+            }}
+            disabled={step === 0}
+          >
             <ArrowLeft className="h-4 w-4" /> Back
           </Button>
           {step < 2 ? (
-            <Button type="button" onClick={() => setStep((s) => Math.min(2, s + 1))}>
+            <Button type="button" onClick={goNext}>
               Continue <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
