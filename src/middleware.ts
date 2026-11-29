@@ -15,6 +15,7 @@ const PROTECTED = [
   "/settings",
   "/support",
   "/onboarding",
+  "/account",
   "/admin",
 ];
 

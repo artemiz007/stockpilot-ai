@@ -22,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
           <div className="flex items-center gap-3">
             <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business app</Link>
+            <Link href="/account" className="text-xs text-sidebar-muted hover:text-white">Account</Link>
             <span className="hidden text-xs text-sidebar-muted sm:inline">{user.email}</span>
             <ThemeToggle />
             <form action={logoutAction}>

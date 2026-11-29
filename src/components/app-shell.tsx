@@ -137,7 +137,7 @@ export function AppShell(props: ShellProps) {
       {nav}
 
       <div className="mt-3 space-y-2 px-3">
-        <Link href="/settings" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
+        <Link href="/account" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-white">
             {initials(props.userName || props.userEmail)}
           </span>
@@ -203,7 +203,7 @@ export function AppShell(props: ShellProps) {
 
         {!props.verified ? (
           <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-xs text-warning">
-            Your email address is not verified yet. Open Settings → Account to resend the verification link.
+            Your email address is not verified yet. Open {"Account"} from the sidebar to resend the verification link.
           </div>
         ) : null}
 
