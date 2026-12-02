@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createProductAction, updateProductAction } from "@/app/actions/inventory";
 import { Button } from "@/components/ui/button";
+import { LabelScanner } from "@/components/inventory/label-scanner";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Banner, SubmitButton } from "@/components/ui/feedback";
 
@@ -39,7 +40,19 @@ export function ProductForm({
   const editing = Boolean(values?.id);
   const [state, action] = useActionState(editing ? updateProductAction : createProductAction, null);
   const [trackExpiry, setTrackExpiry] = useState(Boolean(values?.trackExpiry));
+  const nameRef = useRef<HTMLInputElement>(null);
+  const skuRef = useRef<HTMLInputElement>(null);
+  const batchRef = useRef<HTMLInputElement>(null);
+  const expiryRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  function applyScan(r: { name: string | null; sku: string | null; batchNumber: string | null; expiryDate: string | null }) {
+    if (r.name && nameRef.current) nameRef.current.value = r.name;
+    if (r.sku && skuRef.current) skuRef.current.value = r.sku;
+    if (r.batchNumber && batchRef.current) batchRef.current.value = r.batchNumber;
+    if (r.expiryDate && expiryRef.current) expiryRef.current.value = r.expiryDate;
+    if (r.expiryDate) setTrackExpiry(true);
+  }
 
   useEffect(() => {
     if (state?.ok && state.redirectTo) router.push(state.redirectTo);
@@ -52,12 +65,14 @@ export function ProductForm({
       {state?.ok && state.message ? <Banner tone="success">{state.message}</Banner> : null}
       {editing ? <input type="hidden" name="id" value={values?.id} /> : null}
 
+      <LabelScanner onApply={applyScan} />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Product name" className="sm:col-span-2">
-          <Input name="name" required defaultValue={values?.name} placeholder="Fresh Milk 1L" />
+          <Input ref={nameRef} name="name" required defaultValue={values?.name} placeholder="Fresh Milk 1L" />
         </Field>
         <Field label="SKU" hint="Unique within your business.">
-          <Input name="sku" required defaultValue={values?.sku} placeholder="MILK-1L" />
+          <Input ref={skuRef} name="sku" required defaultValue={values?.sku} placeholder="MILK-1L" />
         </Field>
         <Field label="Barcode (optional)">
           <Input name="barcode" defaultValue={values?.barcode ?? ""} placeholder="6291041500012" />
@@ -136,10 +151,10 @@ export function ProductForm({
             {trackExpiry ? (
               <>
                 <Field label="Batch number">
-                  <Input name="batchNumber" placeholder="B-2411" />
+                  <Input ref={batchRef} name="batchNumber" placeholder="B-2411" />
                 </Field>
                 <Field label="Expiry date">
-                  <Input name="expiryDate" type="date" />
+                  <Input ref={expiryRef} name="expiryDate" type="date" />
                 </Field>
               </>
             ) : null}
