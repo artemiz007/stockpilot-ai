@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 export type JobName =
   | "expiry_scan"
   | "low_stock_scan"
+  | "alert_digest"
   | "daily_report"
   | "weekly_report"
   | "monthly_report"
@@ -123,6 +124,23 @@ export async function runScheduledJob(
             });
           }
           return { checked: rows.length, alerts: created };
+        });
+        results.push({ businessId: business.id, ...res });
+      } else if (name === "alert_digest") {
+        const res = await executeJob(name, dailyRunKey(name, now, tz), business.id, async () => {
+          const rows = await sql<any>(
+            `select type, severity, message from stock_alerts where business_id=$1 and status='open' order by created_at desc limit 50`,
+            [business.id],
+          );
+          if (rows.length === 0) return { alerts: 0, sent: false };
+          const NL = String.fromCharCode(10);
+          const lines = rows.map((a) => "• [" + a.severity + "] " + a.message).join(NL);
+          await notifyOwner(business.id, {
+            category: "system",
+            title: "Daily alert digest — " + rows.length + " open alert(s)",
+            body: "You have " + rows.length + " open alert(s) in StockPilot AI:" + NL + NL + lines + NL + NL + "Open the dashboard to review and resolve them.",
+          });
+          return { alerts: rows.length, sent: true };
         });
         results.push({ businessId: business.id, ...res });
       } else if (name === "daily_report" || name === "weekly_report" || name === "monthly_report") {
@@ -253,6 +271,7 @@ export async function runScheduledJob(
 export const SCHEDULED_JOBS: JobName[] = [
   "expiry_scan",
   "low_stock_scan",
+  "alert_digest",
   "daily_report",
   "weekly_report",
   "monthly_report",

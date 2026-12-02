@@ -86,6 +86,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <Link href="/billing" className="underline">Choose a plan</Link> to record stock movements again.
         </Banner>
       ) : null}
+      {stats.products === 0 ? (
+        <Banner tone="info" className="mb-4">
+          No products yet.{" "}
+          <Link href="/inventory/import" className="underline">Import a CSV</Link> from Excel/Sheets, or{" "}
+          <Link href="/inventory/new" className="underline">add your first product</Link>.
+        </Banner>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MoneyStat label="Inventory value" value={stats.stockValue} currency={currency} hint={`${stats.products} active products`} />

@@ -4,6 +4,7 @@ import { requireBusiness } from "@/lib/auth";
 import { openAlerts } from "@/lib/queries";
 import { expiryOverview } from "@/lib/inventory";
 import { formatMoney } from "@/lib/domain";
+import { expiryAdvice } from "@/lib/expiry-advice";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,7 @@ export default async function ExpiryPage() {
                       <TH align="right">Qty</TH>
                       <TH>Expiry</TH>
                       <TH align="right">Value</TH>
+                      <TH>Suggested action</TH>
                     </TR>
                   </THead>
                   <TBody>
@@ -93,6 +95,10 @@ export default async function ExpiryPage() {
                           </span>
                         </TD>
                         <TD align="right" className="text-xs tabular-nums">{formatMoney(item.value, currency)}</TD>
+                        <TD className="text-xs">
+                          <span className={item.daysRemaining < 0 ? "text-danger" : item.daysRemaining <= 7 ? "text-warning" : "text-muted-foreground"}>{expiryAdvice(item.daysRemaining).action}</span>
+                          {expiryAdvice(item.daysRemaining).discountPercent > 0 ? <span className="block text-[10px] text-muted-foreground">{expiryAdvice(item.daysRemaining).discountPercent}% off</span> : null}
+                        </TD>
                       </TR>
                     ))}
                   </TBody>
