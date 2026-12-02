@@ -75,7 +75,7 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Stripe** (billing) 
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, enables email |
    | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | optional, enables WhatsApp |
    | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | optional, enables card billing |
-   | `PLATFORM_VAT_RATE` | `5` — VAT on StockPilot invoices (platform-controlled) |
+   | `PLATFORM_VAT_RATE` | `5` — VAT rate on StockPilot invoices. Applied **only** when `PLATFORM_TRN` is set; without a TRN the platform charges no VAT (leave both empty until you are VAT-registered) |
    | `PLATFORM_LEGAL_NAME`, `PLATFORM_TRN`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` | seller details printed on invoice PDFs |
    | `SCHEMA_BOOTSTRAP` | leave unset in production (run `db:migrate` instead) |
 

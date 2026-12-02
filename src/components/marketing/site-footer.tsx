@@ -36,6 +36,7 @@ export function SiteFooter() {
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Legal</p>
           <ul className="space-y-2 text-sm">
+            <li><Link href="/refunds" className="hover:text-primary">Refund policy</Link></li>
             <li><Link href="/privacy" className="hover:text-primary">Privacy policy</Link></li>
             <li><Link href="/terms" className="hover:text-primary">Terms of service</Link></li>
           </ul>

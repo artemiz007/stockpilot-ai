@@ -54,7 +54,8 @@ export async function GET(_request: Request, { params }: Params) {
   doc.text(48, 46, sellerName, { size: 21, bold: true, color: [1, 1, 1] });
   doc.text(48, 66, sellerAddress, { size: 9, color: [0.72, 0.77, 0.85] });
   doc.text(48, 80, sellerEmail, { size: 9, color: [0.72, 0.77, 0.85] });
-  doc.textRight(547, 44, "TAX INVOICE", { size: 18, bold: true, color: [1, 1, 1] });
+  // "Tax invoice" is only accurate when tax was actually charged on it.
+  doc.textRight(547, 44, vatAmount > 0 ? "TAX INVOICE" : "INVOICE", { size: 18, bold: true, color: [1, 1, 1] });
   doc.textRight(547, 64, invoice.number, { size: 10, color: [0.72, 0.77, 0.85] });
   if (sellerTrn) doc.textRight(547, 80, `TRN ${sellerTrn}`, { size: 9, color: [0.72, 0.77, 0.85] });
 

@@ -219,7 +219,7 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 | Resend email | In-app notifications and the delivery log still record every alert; verification/reset links are surfaced in the UI instead of emailed | `RESEND_API_KEY`, `EMAIL_FROM` |
 | WhatsApp Cloud API | Alerts are logged with an explicit "not configured" failure | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` |
 | Stripe | Trials and admin/manual activation work; checkout returns a clear configuration message | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
-| Platform tax identity | Invoices use a 5% platform VAT rate and "StockPilot AI" seller details by default | `PLATFORM_VAT_RATE`, `PLATFORM_LEGAL_NAME`, `PLATFORM_TRN`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` |
+| Platform tax identity | Seller details default to "StockPilot AI"; VAT is only added once a seller TRN is configured | `PLATFORM_TRN`, `PLATFORM_VAT_RATE`, `PLATFORM_LEGAL_NAME`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` |
 | n8n | The cron endpoints and job log are ready to be called by an n8n workflow | `CRON_SECRET` on both sides |
 
 ---
@@ -230,10 +230,10 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 2. **Excel**: `.xlsx` is not parsed directly — export to CSV UTF-8 first (template provided in-app).
 3. **One active business per owner** in the UI. Staff may belong to several businesses (the session stores the active one), but there is no business switcher yet.
 4. **Email templates** are HTML generated in code; the admin can edit subject lines and the footer, not the full body layout.
-5. **VAT** is calculated at one platform-wide rate (`PLATFORM_VAT_RATE`, default 5%) on StockPilot subscription invoices. The buyer's TRN comes from Settings; seller details come from `PLATFORM_*` env vars. Multi-jurisdiction VAT and per-customer tax rules are not modelled.
+5. **VAT** is applied at one platform-wide rate (`PLATFORM_VAT_RATE`, default 5%) and **only when a seller TRN (`PLATFORM_TRN`) is set** — without a TRN the platform is not VAT-registered, so invoices carry no VAT and are not titled "tax invoice". The buyer's TRN comes from Settings; seller details come from `PLATFORM_*` env vars. Multi-jurisdiction VAT and per-customer tax rules are not modelled.
 6. **Barcode scanning** uses camera input in the product search field at the OS level; there is no dedicated scanner component with continuous scanning.
 7. **Embedded Postgres is single-process**: it is for development and evaluation only. Production must set `DATABASE_URL`.
-8. **Refunds/credit notes** are not modelled; cancellations stop future renewals only.
+8. **Refunds/credit notes** are not modelled in the database; cancellations stop future renewals only. The published refund policy (`/refunds`) describes the process, and refunds are issued manually against the original payment.
 9. **Support replies from the admin console** are stored in-app; outbound email notifications for ticket replies depend on the email integration.
 
 ---

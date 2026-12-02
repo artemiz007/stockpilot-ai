@@ -22,10 +22,23 @@ export function billingConfigured(): boolean {
 }
 
 /**
+ * True when the upgrade button can actually do something: a real card checkout,
+ * or the documented development fallback that activates a plan without payment.
+ */
+export function checkoutAvailable(): boolean {
+  return billingConfigured() || process.env.NODE_ENV !== "production" || process.env.ALLOW_DEV_BILLING === "true";
+}
+
+/**
  * VAT on StockPilot's own subscription invoices is a platform setting, never a
  * customer setting — a tenant must not be able to zero out the tax on our invoice.
+ *
+ * VAT is only charged when a seller TRN (tax registration number) is configured.
+ * A platform that is not registered for VAT must not add VAT to its invoices, so
+ * the rate is forced to 0 rather than trusting a stale PLATFORM_VAT_RATE value.
  */
 export function platformVatRate(): number {
+  if (!(process.env.PLATFORM_TRN || "").trim()) return 0;
   const parsed = Number(process.env.PLATFORM_VAT_RATE ?? 5);
   if (!Number.isFinite(parsed)) return 5;
   return Math.max(0, Math.min(100, parsed));

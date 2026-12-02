@@ -1,15 +1,40 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { cancelSubscriptionAction, checkoutAction, resumeSubscriptionAction } from "@/app/actions/billing";
 import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/ui/feedback";
 
-export function PlanActions({ planCode, current, planName }: { planCode: string; current: boolean; planName: string }) {
+export function PlanActions({
+  planCode,
+  current,
+  planName,
+  checkoutEnabled,
+}: {
+  planCode: string;
+  current: boolean;
+  planName: string;
+  checkoutEnabled: boolean;
+}) {
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [state, action] = useActionState(checkoutAction, null);
 
   if (current) return <p className="text-[11px] text-muted-foreground">This is your current plan.</p>;
+
+  // No card processor is connected yet: offer the real (manual) path instead of a button that would fail.
+  if (!checkoutEnabled) {
+    return (
+      <div className="space-y-2">
+        <Button asChild size="sm" variant="outline" className="w-full">
+          <Link href="/contact">Request an invoice</Link>
+        </Button>
+        <p className="text-[11px] text-muted-foreground">
+          Paid plans are currently invoiced by bank transfer. The plan is activated once the transfer is confirmed.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2">

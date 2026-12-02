@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
-import { billingConfigured, invoiceHistory, listPlans, platformVatRate, subscriptionSummary } from "@/lib/billing";
+import { billingConfigured, checkoutAvailable, invoiceHistory, listPlans, platformVatRate, subscriptionSummary } from "@/lib/billing";
 import { annualSavingPercent, formatMoney } from "@/lib/domain";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -41,12 +41,13 @@ export default async function BillingPage({
   const sub = summary?.row;
   const ent = ctx.entitlements;
   const configured = billingConfigured();
+  const paymentsLive = checkoutAvailable();
 
   return (
     <div>
       <PageHeader
         title="Billing & plan"
-        description="Plans change instantly for trials and internal billing. Card payments use Stripe checkout when configured."
+        description="Change plan, download invoices and manage renewal."
       />
 
       {params.canceled ? <Banner tone="warning" className="mb-3">Checkout was cancelled — nothing was charged.</Banner> : null}
@@ -58,13 +59,19 @@ export default async function BillingPage({
         </Banner>
       ) : null}
       {params.portal === "unavailable" ? (
-        <Banner tone="warning" className="mb-3">The Stripe customer portal is unavailable for this account.</Banner>
+                  <Banner tone="warning" className="mb-3">The payment portal is unavailable for this account.</Banner>
       ) : null}
-      {!configured ? (
+      {!configured && !paymentsLive ? (
         <Banner tone="info" className="mb-3">
-          Card payments are not configured on this server. Add <code>STRIPE_SECRET_KEY</code> and{" "}
-          <code>STRIPE_WEBHOOK_SECRET</code>, then set the webhook endpoint to <code>/api/billing/webhook</code>. Until then,
-          plans can be activated for trials and manually by the platform admin.
+          Card checkout is not live yet. To move onto a paid plan now,{" "}
+          <Link href="/contact" className="underline">request an invoice</Link> — we send bank-transfer details and activate the
+          plan once the transfer is confirmed.
+        </Banner>
+      ) : null}
+      {!configured && paymentsLive ? (
+        <Banner tone="info" className="mb-3">
+          Development billing mode: no card processor is configured, so switching plan activates it without taking a payment.
+          This cannot happen in a production build.
         </Banner>
       ) : null}
 
@@ -148,8 +155,9 @@ export default async function BillingPage({
           <CardContent className="p-0">
             {invoices.length > 0 ? (
               <p className="border-b border-border px-4 py-2 text-[11px] text-muted-foreground">
-                Amounts exclude VAT. StockPilot applies VAT at its platform rate (currently {platformVatRate()}%) and shows it on each
-                invoice PDF.
+                {platformVatRate() > 0
+                  ? `Amounts exclude VAT. StockPilot adds VAT at its platform rate (currently ${platformVatRate()}%) and shows it on each invoice PDF.`
+                  : "No VAT is added to these invoices — StockPilot is not VAT-registered, so the amount shown is the amount due."}
               </p>
             ) : null}
             {invoices.length === 0 ? (
@@ -225,7 +233,7 @@ export default async function BillingPage({
                 <ul className="space-y-1 text-[11px] text-muted-foreground">
                   {plan.features.slice(0, 4).map((f: string) => <li key={f}>• {f}</li>)}
                 </ul>
-                <PlanActions planCode={plan.code} current={current} planName={plan.name} />
+                <PlanActions planCode={plan.code} current={current} planName={plan.name} checkoutEnabled={paymentsLive} />
               </CardContent>
             </Card>
           );
