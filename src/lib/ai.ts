@@ -297,7 +297,7 @@ export async function askAssistant(input: {
   if (!aiConfigured()) {
     return {
       answer:
-        "The AI assistant is not configured yet. Add OPENAI_API_KEY to your environment (server-side only) and restart the app. Your inventory data is ready and the assistant will use it as soon as the key is present.",
+        "The AI assistant is not configured yet. Add OPENAI_API_KEY to your environment (server-side only) and restart the app. No-cost option: use any OpenAI-compatible free tier (Groq, Gemini) by also setting OPENAI_BASE_URL and OPENAI_MODEL. Your inventory data is ready and the assistant will use it as soon as the key is present.",
       toolsUsed: [],
       configured: false,
       blocked: "not_configured",
