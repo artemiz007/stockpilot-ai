@@ -176,12 +176,29 @@ Paddle is the merchant of record: it takes the card, handles tax and issues the 
 1. Create a Resend account and **verify your sending domain** (SPF/DKIM records). The demo domain `stockpilotai.trade` is already verified — DKIM on `resend._domainkey`, SPF on the `send` return-path subdomain, and a `p=none` DMARC record useful for monitoring.
 2. Create an API key → `RESEND_API_KEY`. A send-only (restricted) key is enough and is the safer choice; it cannot read the domain API, so check verification in the Resend dashboard instead.
 3. Set `EMAIL_FROM="StockPilot AI <no-reply@stockpilotai.trade>"` — the address **must** be on the verified domain.
-4. Optionally set `EMAIL_REPLY_TO=support@stockpilotai.trade` once that mailbox **accepts** inbound mail (step 3 of the receiving note below); all transactional mail then carries it as `Reply-To`. Leave the variable unset before then — a `Reply-To` pointing at an address with no MX record drops the customer's reply silently, which is worse than no header at all.
+4. Set `EMAIL_REPLY_TO=support@stockpilotai.trade` once that address **accepts** inbound mail (see the receiving note below); verification, reset, invoice and alert mail then all carry it as `Reply-To`, so a customer who hits reply reaches a human instead of the no-reply sender. Leave the variable unset before then — a `Reply-To` pointing at an address with no MX record drops the reply silently, which is worse than no header at all. The header is added at send time by `emailReplyToHeader()` in `src/lib/notifications.ts`, so changing the variable needs a redeploy but no code change.
 
 `onboarding@resend.dev` only delivers to the Resend account owner's address. Sending from it means verification and password-reset emails to customers silently fail, so never leave it in production: if `EMAIL_FROM` still names `resend.dev`, password resets are broken even though the app reports the email channel as configured.
 
-**Receiving mail is a separate job.** A verified Resend domain only covers sending. With no MX record on the domain, `support@`, `billing@` and `privacy@` — the addresses printed on the marketing pages, the suspended-workspace notice and the invoice PDF — all bounce. The domain's nameservers are Cloudflare, so **Email Routing** (free) forwarding those addresses to your inbox is enough before launch. Until that exists, the contact form is the only channel that reaches you. On an existing database, `support@` is stored in the `platform` settings row: update it in **/admin/settings**, since the seed only runs on a fresh database.
-4. Test from **Settings → Notification test**. Failures show the exact provider response in **Integrations → Notification delivery log**.
+**Receiving mail is a separate job.** A verified Resend domain only covers sending. With no MX record on the domain, `support@`, `billing@` and `privacy@` — the addresses printed on the marketing pages, the suspended-workspace notice and the invoice PDF — all bounce, and every customer reply to a `Reply-To` goes nowhere. The domain's nameservers are Cloudflare, so **Email Routing** (free) forwarding those addresses to one inbox is enough; without it the contact form is the only channel that reaches you. On an existing database, `support@` is stored in the `platform` settings row: update it in **/admin/settings**, since the seed only runs on a fresh database.
+
+### Inbound: the three public addresses
+
+1. **Enable Email Routing** for the zone (Cloudflare → Email → Email Routing). It writes the MX and SPF records itself; the nameservers are already Cloudflare's.
+2. **Add the destination inbox and click the verification link** Cloudflare emails to it. An unverified destination drops every forward silently, so until that click the rules exist but deliver nothing.
+3. **Create one rule per alias** — `support@`, `billing@`, `privacy@` — each forwarding to that inbox, and leave every rule **enabled**. The dashboard's switch reads "Enable …" whether the rule is on or off, so confirm with the Activity log (below) rather than by the label.
+4. **Leave Catch-all disabled.** A typo such as `suport@` must bounce `550 Address not found` so the sender learns the address is wrong; a catch-all swallows it.
+
+`scripts/setup-inbound-mail.mjs` does 3 and 4 through the API — run it with `--dry-run` first. It reads `CF_API_TOKEN` or an ignored `.cloudflare-token`, needs Zone:Read, Zone Settings:Write, Email Routing Rules:Write and Email Routing Addresses:Write, and detects existing rules instead of duplicating them. It cannot do step 2; that click is manual.
+
+**Verify inbound before trusting it** — every failure mode here is silent:
+
+- Send to each of the three addresses **from an outside account**, not the destination inbox.
+- Cloudflare → Email Routing → **Activity log** (Last 24 hours): one row per message, `Result: Forwarded`. `Dropped`, `Rejected`, or no row at all means a missing rule or an unverified destination.
+- A deliberate typo should bounce and should **not** appear in the log — rejection happens at the MX, before routing.
+- A forward to the same Gmail account that sent it is often filed to Spam, and a copy can be suppressed as a duplicate Message-ID. Check Spam, and always test from a third-party address as well as your own.
+
+**Verify the outbound side** from **Settings → Notification test**; failures show the exact provider response in **Integrations → Notification delivery log**. The `Reply-To` itself only shows up in the delivered message's headers: trigger a password reset, open it, and confirm `Reply-To: support@stockpilotai.trade` alongside `dkim=pass` and `spf=pass`. A missing header means the variable is not set in that environment.
 
 Until configured, verification and reset links are shown in the UI (development convenience) and every notification is stored with a "not configured" reason.
 
