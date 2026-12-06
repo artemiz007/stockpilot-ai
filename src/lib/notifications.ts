@@ -44,6 +44,14 @@ export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
+/**
+ * Outbound mail leaves from `no-reply@`, so a customer who hits reply needs an
+ * address that actually accepts mail: the support mailbox, not the sender.
+ */
+export function emailReplyTo(): string {
+  return (process.env.EMAIL_REPLY_TO || "support@stockpilotai.trade").trim();
+}
+
 async function sendEmail(businessId: string, subject: string, body: string): Promise<{ ok: boolean; error?: string }> {
   if (!emailConfigured()) return { ok: false, error: "Email channel not configured (set RESEND_API_KEY and EMAIL_FROM)." };
   const owner = await sqlOne<{ email: string }>(
@@ -59,6 +67,7 @@ async function sendEmail(businessId: string, subject: string, body: string): Pro
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [owner.email],
+        reply_to: [emailReplyTo()],
         subject,
         html: `<div style="font-family:system-ui,sans-serif;line-height:1.6;max-width:600px"><h2 style="margin:0 0 12px">${escapeHtml(subject)}</h2><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${escapeHtml(body)}</pre><p style="color:#64748b;font-size:12px;margin-top:24px">StockPilot AI</p></div>`,
       }),
