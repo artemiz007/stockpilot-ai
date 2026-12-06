@@ -21,3 +21,4 @@ yarn.lock
 .paddle-env
 .paddle-prices.json
 .paddle-webhook-secret
+.paddle-client-token
