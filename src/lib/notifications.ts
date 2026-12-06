@@ -45,11 +45,13 @@ export function emailConfigured(): boolean {
 }
 
 /**
- * Outbound mail leaves from `no-reply@`, so a customer who hits reply needs an
- * address that actually accepts mail: the support mailbox, not the sender.
+ * `Reply-To` is only sent when the operator names a mailbox explicitly.
+ * Defaulting to an address with no MX record would swallow customer replies
+ * silently, which is worse than leaving the header off entirely.
  */
-export function emailReplyTo(): string {
-  return (process.env.EMAIL_REPLY_TO || "support@stockpilotai.trade").trim();
+export function emailReplyToHeader(): { reply_to?: string[] } {
+  const value = (process.env.EMAIL_REPLY_TO || "").trim();
+  return value ? { reply_to: [value] } : {};
 }
 
 async function sendEmail(businessId: string, subject: string, body: string): Promise<{ ok: boolean; error?: string }> {
@@ -67,7 +69,7 @@ async function sendEmail(businessId: string, subject: string, body: string): Pro
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [owner.email],
-        reply_to: [emailReplyTo()],
+        ...emailReplyToHeader(),
         subject,
         html: `<div style="font-family:system-ui,sans-serif;line-height:1.6;max-width:600px"><h2 style="margin:0 0 12px">${escapeHtml(subject)}</h2><pre style="white-space:pre-wrap;font-family:inherit;margin:0">${escapeHtml(body)}</pre><p style="color:#64748b;font-size:12px;margin-top:24px">StockPilot AI</p></div>`,
       }),

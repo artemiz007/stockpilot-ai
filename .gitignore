@@ -22,3 +22,6 @@ yarn.lock
 .paddle-prices.json
 .paddle-webhook-secret
 .paddle-client-token
+
+# Cloudflare API token used by scripts/setup-inbound-mail.mjs
+.cloudflare-token

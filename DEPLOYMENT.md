@@ -176,7 +176,7 @@ Paddle is the merchant of record: it takes the card, handles tax and issues the 
 1. Create a Resend account and **verify your sending domain** (SPF/DKIM records). The demo domain `stockpilotai.trade` is already verified — DKIM on `resend._domainkey`, SPF on the `send` return-path subdomain, and a `p=none` DMARC record useful for monitoring.
 2. Create an API key → `RESEND_API_KEY`. A send-only (restricted) key is enough and is the safer choice; it cannot read the domain API, so check verification in the Resend dashboard instead.
 3. Set `EMAIL_FROM="StockPilot AI <no-reply@stockpilotai.trade>"` — the address **must** be on the verified domain.
-4. Set `EMAIL_REPLY_TO=support@stockpilotai.trade` (the default). All transactional mail carries this as `Reply-To`, because a customer replying to `no-reply@` is writing into a void. Only point it at a mailbox that accepts inbound mail — if Email Routing is not set up yet, replies will be dropped silently, which is worse than no `Reply-To` at all.
+4. Optionally set `EMAIL_REPLY_TO=support@stockpilotai.trade` once that mailbox **accepts** inbound mail (step 3 of the receiving note below); all transactional mail then carries it as `Reply-To`. Leave the variable unset before then — a `Reply-To` pointing at an address with no MX record drops the customer's reply silently, which is worse than no header at all.
 
 `onboarding@resend.dev` only delivers to the Resend account owner's address. Sending from it means verification and password-reset emails to customers silently fail, so never leave it in production: if `EMAIL_FROM` still names `resend.dev`, password resets are broken even though the app reports the email channel as configured.
 

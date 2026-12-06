@@ -1,5 +1,5 @@
 import "server-only";
-import { emailConfigured, emailReplyTo } from "@/lib/notifications";
+import { emailConfigured, emailReplyToHeader } from "@/lib/notifications";
 
 /**
  * Sends a transactional message. Returns false when the email channel is not
@@ -18,7 +18,7 @@ export async function sendTransactionalEmail(input: { to: string; subject: strin
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [input.to],
-        reply_to: [emailReplyTo()],
+        ...emailReplyToHeader(),
         subject: input.subject,
         text: input.body,
       }),
