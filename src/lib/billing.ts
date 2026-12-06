@@ -1,7 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { sql, sqlOne, execute, transaction } from "@/lib/db";
-import { nextPeriodEnd, computeEntitlements, invoiceTotals, round } from "@/lib/domain";
+import { nextPeriodEnd, computeEntitlements, invoiceTotals, invoiceTotalsFromGross, round } from "@/lib/domain";
 import { audit } from "@/lib/audit";
 import { notifyOwner } from "@/lib/notifications";
 import {
@@ -198,6 +198,13 @@ export async function activateSubscription(input: {
   periodEnd?: Date | null;
   planId?: string;
   note?: string;
+  /**
+   * Gross amount the provider actually charged, when it is known. A discounted
+   * checkout can charge 0, so the invoice must reflect the payment, not the
+   * plan's list price. Omit only when no payment was taken (trial / dev mode).
+   */
+  amountPaid?: number | null;
+  currency?: string | null;
 }) {
   const plan = input.planId
     ? await sqlOne<any>(`select * from plans where id=$1`, [input.planId])
@@ -206,7 +213,12 @@ export async function activateSubscription(input: {
   const now = new Date();
   const periodEnd = input.periodEnd ?? nextPeriodEnd(now, input.interval);
   const price = input.interval === "year" ? Number(plan.annual_price) : Number(plan.monthly_price);
-  const totals = invoiceTotals(price, platformVatRate());
+  const charged = input.amountPaid === undefined || input.amountPaid === null ? null : Number(input.amountPaid);
+  const totals =
+    charged === null || !Number.isFinite(charged)
+      ? invoiceTotals(price, platformVatRate())
+      : invoiceTotalsFromGross(charged, platformVatRate());
+  const currency = String(input.currency || plan.currency || "AED").toUpperCase();
 
   await transaction(async (tx) => {
     await tx.query(
@@ -240,10 +252,16 @@ export async function activateSubscription(input: {
         totals.subtotal,
         totals.vatAmount,
         totals.vatRate,
-        String(plan.currency || "AED"),
+        currency,
         now.toISOString(),
         periodEnd.toISOString(),
-        JSON.stringify({ plan: plan.code, interval: input.interval, provider: input.provider, note: input.note ?? null }),
+        JSON.stringify({
+          plan: plan.code,
+          interval: input.interval,
+          provider: input.provider,
+          note: input.note ?? null,
+          charged: totals.total,
+        }),
       ],
     );
   });
@@ -268,7 +286,15 @@ export async function cancelSubscription(businessId: string) {
     await stripe().subscriptions.update(sub.provider_subscription_id, { cancel_at_period_end: true });
   }
   if (sub.provider === "paddle" && sub.provider_subscription_id && paddleConfigured()) {
-    await paddleSetCancelAtPeriodEnd(sub.provider_subscription_id, true);
+    try {
+      await paddleSetCancelAtPeriodEnd(sub.provider_subscription_id, true);
+    } catch (error: any) {
+      console.error("paddle cancel failed", error?.message ?? error);
+      throw new BillingError(
+        "The payment provider could not schedule the cancellation. Try again in a moment, or contact support with this code: PADDLE_CANCEL_FAILED.",
+        "provider_error",
+      );
+    }
   }
   await execute(
     `update subscriptions set cancel_at_period_end=true, canceled_at=now(), updated_at=now() where business_id=$1`,
@@ -563,6 +589,13 @@ export async function processPaddleEvent(event: {
           providerSubscriptionId: data.subscription_id ?? null,
           periodEnd,
           planId: plan.id,
+          // Paddle reports money as minor-unit strings; grand_total is what the
+          // customer was actually charged, after any discount.
+          amountPaid:
+            data.details?.totals?.grand_total === null || data.details?.totals?.grand_total === undefined
+              ? null
+              : Number(data.details.totals.grand_total) / 100,
+          currency: data.currency_code ?? null,
         });
         return { status: "processed" };
       }

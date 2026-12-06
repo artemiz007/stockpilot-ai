@@ -114,11 +114,30 @@ export async function createPaddleCheckout(input: PaddleCheckoutInput): Promise<
   return { url, transactionId: res.data.id };
 }
 
-/** Schedules (or clears) cancellation at the end of the current billing period. */
+/**
+ * Schedules (or clears) cancellation at the end of the current billing period.
+ *
+ * Paddle cancels through its own operation, POST /subscriptions/{id}/cancel —
+ * `scheduled_change` on PATCH is read-only and only accepts null to clear a
+ * change already scheduled.
+ */
 export async function paddleSetCancelAtPeriodEnd(subscriptionId: string, cancelAtPeriodEnd: boolean): Promise<void> {
-  await paddleRequest("PATCH", `/subscriptions/${encodeURIComponent(subscriptionId)}`, {
-    scheduled_change: cancelAtPeriodEnd ? { action: "cancel", effective_at: "next_billing_period" } : null,
-  });
+  const id = encodeURIComponent(subscriptionId);
+  if (!cancelAtPeriodEnd) {
+    await paddleRequest("PATCH", `/subscriptions/${id}`, { scheduled_change: null });
+    return;
+  }
+  await paddleRequest("POST", `/subscriptions/${id}/cancel`, { effective_from: "next_billing_period" });
+}
+
+/** Cancels the subscription now; Paddle stops billing at once and marks it canceled. */
+export async function paddleCancelImmediately(subscriptionId: string): Promise<string | null> {
+  const res = await paddleRequest<{ data?: { status?: string } }>(
+    "POST",
+    `/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`,
+    { effective_from: "immediately" },
+  );
+  return res.data?.status ?? null;
 }
 
 /**
