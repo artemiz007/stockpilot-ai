@@ -25,3 +25,6 @@ yarn.lock
 
 # Cloudflare API token used by scripts/setup-inbound-mail.mjs
 .cloudflare-token
+
+# local database dumps (contain customer data)
+backups/

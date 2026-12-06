@@ -3,8 +3,9 @@
  * Turns on Cloudflare Email Routing for the launch domain and forwards the three
  * public aliases (support@, billing@, privacy@) to one destination inbox.
  *
- * Needs an API token scoped to the zone with Zone:Read, DNS:Edit and
- * Email Routing Rules:Edit. Supply it as CF_API_TOKEN or write it to
+ * Needs an API token scoped to the zone with Zone:Read, Zone Settings:Write and
+ * Email Routing Rules:Write, plus the account-scoped Email Routing Addresses:Write.
+ * Supply it as CF_API_TOKEN or write it to
  * .cloudflare-token in the project root (gitignored). Safe to re-run: existing
  * rules and destinations are detected rather than duplicated.
  *
@@ -78,10 +79,10 @@ if (!destination) {
 }
 
 if (!routing.enabled && !DRY_RUN) {
-  await api("POST", `/zones/${zone.id}/email/routing/enable`);
-  console.log("routing enabled");
-  const records = await api("POST", `/zones/${zone.id}/email/routing/dns`);
-  console.log(`required DNS records added: ${(records || []).map((r) => `${r.type} ${r.name}`).join(", ") || "(none returned)"}`);
+  // POST .../email/routing/dns both enables routing and adds+ locks the MX and
+  // SPF records. It returns the routing settings object, not a record list.
+  const settings = await api("POST", `/zones/${zone.id}/email/routing/dns`, {});
+  console.log(`routing enabled (enabled=${settings?.enabled} status=${settings?.status ?? "unknown"})`);
 }
 
 if (!destination?.verified) {
