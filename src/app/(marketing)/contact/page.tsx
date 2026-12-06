@@ -28,7 +28,7 @@ export default function ContactPage() {
                 <Mail className="mt-0.5 h-4 w-4 text-primary" />
                 <div>
                   <p className="font-medium">Email</p>
-                  <p className="text-muted-foreground">support@stockpilot.ai</p>
+                  <p className="text-muted-foreground">support@stockpilotai.trade</p>
                 </div>
               </div>
               <div className="flex gap-3">

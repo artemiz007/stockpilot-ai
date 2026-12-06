@@ -31,7 +31,7 @@ const SECTIONS = [
   },
   {
     title: "8. Contact",
-    body: "Privacy questions: privacy@stockpilot.ai. For security reports please include steps to reproduce and avoid accessing data that is not yours.",
+    body: "Privacy questions: privacy@stockpilotai.trade. For security reports please include steps to reproduce and avoid accessing data that is not yours.",
   },
 ];
 

@@ -173,11 +173,13 @@ Paddle is the merchant of record: it takes the card, handles tax and issues the 
 
 ## 5. Email (Resend)
 
-1. Create a Resend account and **verify your sending domain** (SPF/DKIM records).
-2. Create an API key → `RESEND_API_KEY`.
-3. Set `EMAIL_FROM="StockPilot AI <no-reply@your-domain.com>"` — the domain must match the verified one.
+1. Create a Resend account and **verify your sending domain** (SPF/DKIM records). The demo domain `stockpilotai.trade` is already verified — DKIM on `resend._domainkey`, SPF on the `send` return-path subdomain, and a `p=none` DMARC record useful for monitoring.
+2. Create an API key → `RESEND_API_KEY`. A send-only (restricted) key is enough and is the safer choice; it cannot read the domain API, so check verification in the Resend dashboard instead.
+3. Set `EMAIL_FROM="StockPilot AI <no-reply@stockpilotai.trade>"` — the address **must** be on the verified domain.
 
-`onboarding@resend.dev` only delivers to the Resend account owner's address. Do not use it for a public launch: verification and password-reset emails to customers will fail (reset links are never exposed in production).
+`onboarding@resend.dev` only delivers to the Resend account owner's address. Sending from it means verification and password-reset emails to customers silently fail, so never leave it in production: if `EMAIL_FROM` still names `resend.dev`, password resets are broken even though the app reports the email channel as configured.
+
+**Receiving mail is a separate job.** A verified Resend domain only covers sending. With no MX record on the domain, `support@`, `billing@` and `privacy@` — the addresses printed on the marketing pages, the suspended-workspace notice and the invoice PDF — all bounce. The domain's nameservers are Cloudflare, so **Email Routing** (free) forwarding those addresses to your inbox is enough before launch. Until that exists, the contact form is the only channel that reaches you. On an existing database, `support@` is stored in the `platform` settings row: update it in **/admin/settings**, since the seed only runs on a fresh database.
 4. Test from **Settings → Notification test**. Failures show the exact provider response in **Integrations → Notification delivery log**.
 
 Until configured, verification and reset links are shown in the UI (development convenience) and every notification is stored with a "not configured" reason.

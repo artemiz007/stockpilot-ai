@@ -12,7 +12,7 @@ export function ContactForm() {
     return (
       <Banner tone="success">
         Thanks — your message is with our team. We reply to new enquiries within one business day. You can also email
-        support@stockpilot.ai directly.
+        support@stockpilotai.trade directly.
       </Banner>
     );
   }

@@ -12,7 +12,7 @@ import { hashPassword } from "../src/lib/password";
 async function main() {
   await ensureSchema();
 
-  const email = (process.env.DEMO_EMAIL || "demo@stockpilot.ai").toLowerCase();
+  const email = (process.env.DEMO_EMAIL || "demo@stockpilotai.trade").toLowerCase();
   const password = process.env.DEMO_PASSWORD || "Demo1234!";
   const businessName = process.env.DEMO_BUSINESS || "Demo Fresh Mart";
 

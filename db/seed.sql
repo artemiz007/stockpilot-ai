@@ -23,6 +23,6 @@ insert into faq_articles (slug, question, answer, category, sort_order) values
 on conflict (slug) do nothing;
 
 insert into app_settings (key, value) values
-  ('platform', '{"name":"StockPilot AI","supportEmail":"support@stockpilot.ai","defaultCurrency":"AED","defaultTimezone":"Asia/Dubai","trialDays":14}'::jsonb),
-  ('notifications', '{"emailEnabled":true,"whatsappEnabled":false,"fromEmail":"StockPilot AI <no-reply@stockpilot.ai>"}'::jsonb)
+  ('platform', '{"name":"StockPilot AI","supportEmail":"support@stockpilotai.trade","defaultCurrency":"AED","defaultTimezone":"Asia/Dubai","trialDays":14}'::jsonb),
+  ('notifications', '{"emailEnabled":true,"whatsappEnabled":false,"fromEmail":"StockPilot AI <no-reply@stockpilotai.trade>"}'::jsonb)
 on conflict (key) do nothing;

@@ -45,7 +45,7 @@ export async function GET(_request: Request, { params }: Params) {
   const sellerName = process.env.PLATFORM_LEGAL_NAME || "StockPilot AI";
   const sellerTrn = process.env.PLATFORM_TRN || "";
   const sellerAddress = process.env.PLATFORM_ADDRESS || "Dubai, United Arab Emirates";
-  const sellerEmail = process.env.PLATFORM_EMAIL || "billing@stockpilot.ai";
+  const sellerEmail = process.env.PLATFORM_EMAIL || "billing@stockpilotai.trade";
 
   const doc = new InvoicePdf();
 

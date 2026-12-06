@@ -34,7 +34,7 @@ export async function setBusinessStatusAction(formData: FormData): Promise<void>
     await notifyOwner(businessId, {
       category: "system",
       title: "Your workspace has been suspended",
-      body: "Access to your StockPilot AI workspace has been paused by the platform administrator. Your data is retained. Reply to support@stockpilot.ai to resolve it.",
+      body: "Access to your StockPilot AI workspace has been paused by the platform administrator. Your data is retained. Reply to support@stockpilotai.trade to resolve it.",
     });
   }
   revalidatePath("/admin/customers");

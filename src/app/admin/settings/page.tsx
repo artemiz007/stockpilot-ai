@@ -39,7 +39,7 @@ export default async function AdminSettingsPage() {
             <PlatformSettingsForm
               platform={{
                 name: platform?.name || "StockPilot AI",
-                supportEmail: platform?.supportEmail || "support@stockpilot.ai",
+                supportEmail: platform?.supportEmail || "support@stockpilotai.trade",
                 defaultCurrency: platform?.defaultCurrency || "AED",
                 defaultTimezone: platform?.defaultTimezone || "Asia/Dubai",
                 trialDays: platform?.trialDays ?? 14,

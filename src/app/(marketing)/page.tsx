@@ -103,7 +103,7 @@ export default async function HomePage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-danger/50" />
                 <span className="h-2.5 w-2.5 rounded-full bg-warning/50" />
                 <span className="h-2.5 w-2.5 rounded-full bg-success/50" />
-                <span className="ml-3 text-[11px] text-muted-foreground">stockpilot.ai/dashboard</span>
+                <span className="ml-3 text-[11px] text-muted-foreground">stockpilotai.trade/dashboard</span>
               </div>
               <div className="grid gap-4 p-5 sm:grid-cols-4">
                 {[

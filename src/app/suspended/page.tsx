@@ -15,7 +15,7 @@ export default function SuspendedPage() {
         <h1 className="mt-4 text-lg font-semibold">This workspace is suspended</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Access to this business account has been paused by the platform administrator. Your data is retained. Contact
-          support@stockpilot.ai from your registered email to resolve the issue.
+          support@stockpilotai.trade from your registered email to resolve the issue.
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <Button asChild variant="outline">

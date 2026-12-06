@@ -29,7 +29,7 @@ const SECTIONS = [
   },
   {
     title: "7. How to request a refund",
-    body: "Email billing@stockpilot.ai or use the contact form, quoting your business name and invoice number. We reply within one business day and process approved refunds within 10 business days, to the original payment method (the same bank account for bank transfers). Refunds include any VAT that was charged on the refunded amount, and we issue a credit note for it.",
+    body: "Email billing@stockpilotai.trade or use the contact form, quoting your business name and invoice number. We reply within one business day and process approved refunds within 10 business days, to the original payment method (the same bank account for bank transfers). Refunds include any VAT that was charged on the refunded amount, and we issue a credit note for it.",
   },
   {
     title: "8. Chargebacks",
