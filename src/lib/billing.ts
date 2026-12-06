@@ -4,6 +4,13 @@ import { sql, sqlOne, execute, transaction } from "@/lib/db";
 import { nextPeriodEnd, computeEntitlements, invoiceTotals, round } from "@/lib/domain";
 import { audit } from "@/lib/audit";
 import { notifyOwner } from "@/lib/notifications";
+import {
+  createPaddleCheckout,
+  paddleConfigured,
+  paddleSetCancelAtPeriodEnd,
+  verifyPaddleSignature,
+  type BillingInterval,
+} from "@/lib/paddle";
 
 /** Billing is modular: the provider adapter lives here so a UAE provider (e.g. Telr/Network) can be added. */
 
@@ -17,8 +24,13 @@ export class BillingError extends Error {
 
 let stripeClient: Stripe | null = null;
 
-export function billingConfigured(): boolean {
+function stripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+/** True when *some* card provider is wired up — Paddle is the live path today. */
+export function billingConfigured(): boolean {
+  return stripeConfigured() || paddleConfigured();
 }
 
 /**
@@ -97,6 +109,34 @@ export async function createCheckoutSession(input: {
 }): Promise<{ url: string; simulated: boolean }> {
   const plan = await getPlanByCode(input.planCode);
   if (!plan) throw new BillingError("Plan not found", "invalid");
+
+  if (paddleConfigured()) {
+    let checkout: { url: string; transactionId: string };
+    try {
+      checkout = await createPaddleCheckout({
+        businessId: input.businessId,
+        planCode: input.planCode,
+        interval: input.interval as BillingInterval,
+      });
+    } catch (error: any) {
+      // Paddle refuses to create a checkout until the seller account finishes
+      // onboarding, and it can also refuse a paused/unapproved catalogue. The
+      // provider text is for our logs, not for a tenant's screen.
+      console.error("paddle checkout failed", error?.message ?? error);
+      throw new BillingError(
+        "Card payments are not available yet — the payment provider account is still being finalised. Please try again later.",
+        "provider_error",
+      );
+    }
+    await audit({
+      businessId: input.businessId,
+      action: "billing.checkout_started",
+      entity: "plan",
+      entityId: input.planCode,
+      metadata: { interval: input.interval, provider: "paddle", transactionId: checkout.transactionId },
+    });
+    return { url: checkout.url, simulated: false };
+  }
 
   if (!billingConfigured()) {
     // Development fallback: activate the plan locally so the workflow is testable end-to-end.
@@ -223,8 +263,11 @@ export async function activateSubscription(input: {
 export async function cancelSubscription(businessId: string) {
   const sub = await sqlOne<any>(`select * from subscriptions where business_id=$1`, [businessId]);
   if (!sub) throw new BillingError("No subscription found", "invalid");
-  if (sub.provider === "stripe" && sub.provider_subscription_id && billingConfigured()) {
+  if (sub.provider === "stripe" && sub.provider_subscription_id && stripeConfigured()) {
     await stripe().subscriptions.update(sub.provider_subscription_id, { cancel_at_period_end: true });
+  }
+  if (sub.provider === "paddle" && sub.provider_subscription_id && paddleConfigured()) {
+    await paddleSetCancelAtPeriodEnd(sub.provider_subscription_id, true);
   }
   await execute(
     `update subscriptions set cancel_at_period_end=true, canceled_at=now(), updated_at=now() where business_id=$1`,
@@ -236,8 +279,11 @@ export async function cancelSubscription(businessId: string) {
 export async function resumeSubscription(businessId: string) {
   const sub = await sqlOne<any>(`select * from subscriptions where business_id=$1`, [businessId]);
   if (!sub) throw new BillingError("No subscription found");
-  if (sub.provider === "stripe" && sub.provider_subscription_id && billingConfigured()) {
+  if (sub.provider === "stripe" && sub.provider_subscription_id && stripeConfigured()) {
     await stripe().subscriptions.update(sub.provider_subscription_id, { cancel_at_period_end: false });
+  }
+  if (sub.provider === "paddle" && sub.provider_subscription_id && paddleConfigured()) {
+    await paddleSetCancelAtPeriodEnd(sub.provider_subscription_id, false);
   }
   await execute(`update subscriptions set cancel_at_period_end=false, canceled_at=null, updated_at=now() where business_id=$1`, [
     businessId,
@@ -263,7 +309,7 @@ export async function changePlanInternal(businessId: string, planCode: string, i
 
 export async function billingPortalUrl(businessId: string, returnUrl: string): Promise<string | null> {
   const sub = await sqlOne<any>(`select provider_customer_id from subscriptions where business_id=$1`, [businessId]);
-  if (!billingConfigured() || !sub?.provider_customer_id) return null;
+  if (!stripeConfigured() || !sub?.provider_customer_id) return null;
   const session = await stripe().billingPortal.sessions.create({ customer: sub.provider_customer_id, return_url: returnUrl });
   return session.url;
 }
@@ -442,6 +488,141 @@ export async function processStripeEvent(event: Stripe.Event): Promise<{ status:
     ]);
     throw error;
   }
+}
+
+/* -------------------------------------------------------- paddle webhooks */
+
+const PADDLE_STATUS_MAP: Record<string, string> = {
+  active: "active",
+  trialing: "trialing",
+  past_due: "past_due",
+  paused: "paused",
+  canceled: "canceled",
+};
+
+function paddleEventBusinessId(data: any): string | null {
+  return data?.custom_data?.business_id ?? null;
+}
+
+/**
+ * Applies a Paddle event once. Paddle signs the raw body, so the caller has
+ * already verified the signature; everything here is still validated, and
+ * unknown events are recorded and ignored rather than failing the delivery.
+ */
+export async function processPaddleEvent(event: {
+  event_id?: string;
+  event_type?: string;
+  data?: any;
+}): Promise<{ status: "processed" | "ignored" | "duplicate"; note?: string }> {
+  const eventId = event?.event_id;
+  const eventType = event?.event_type;
+  if (!eventId || !eventType) return { status: "ignored", note: "missing event id or type" };
+
+  const claimed = await sql<{ id: string }>(
+    `insert into payment_events (provider, event_id, type, payload, status)
+     values ('paddle', $1, $2, $3, 'processed')
+     on conflict (provider, event_id) do nothing returning id`,
+    [eventId, eventType, JSON.stringify(event)],
+  );
+  if (claimed.length === 0) return { status: "duplicate" };
+
+  try {
+    switch (eventType) {
+      case "transaction.completed": {
+        const data = event.data ?? {};
+        const businessId = paddleEventBusinessId(data);
+        const planCode = data.custom_data?.plan_code;
+        if (!businessId || !planCode) return { status: "ignored", note: "missing custom_data" };
+        const interval: "month" | "year" = data.custom_data?.interval === "year" ? "year" : "month";
+        const periodEnd = data.billing_period?.ends_at ? new Date(data.billing_period.ends_at) : null;
+        const plan = await getPlanByCode(planCode);
+        if (!plan) return { status: "ignored", note: `unknown plan ${planCode}` };
+        await activateSubscription({
+          businessId,
+          planCode,
+          interval,
+          provider: "paddle",
+          providerCustomerId: data.customer_id ?? null,
+          providerSubscriptionId: data.subscription_id ?? null,
+          periodEnd,
+          planId: plan.id,
+        });
+        return { status: "processed" };
+      }
+
+      case "subscription.updated":
+      case "subscription.canceled": {
+        const data = event.data ?? {};
+        if (!data.id) return { status: "ignored", note: "missing subscription id" };
+        const existing = await sqlOne<any>(`select business_id from subscriptions where provider_subscription_id=$1`, [data.id]);
+        const businessId = paddleEventBusinessId(data) ?? existing?.business_id ?? null;
+        if (!businessId) return { status: "ignored", note: "no matching subscription" };
+
+        const status = PADDLE_STATUS_MAP[String(data.status)] ?? "past_due";
+        const planCode = data.custom_data?.plan_code;
+        const plan = planCode ? await getPlanByCode(planCode) : null;
+        const periodEnd = data.current_billing_period?.ends_at ? new Date(data.current_billing_period.ends_at) : null;
+        const cancelAtPeriodEnd = eventType === "subscription.canceled" ? true : data.scheduled_change?.action === "cancel";
+
+        await execute(
+          `update subscriptions set status=$2, plan_id=coalesce($3, plan_id),
+             current_period_end=coalesce($4, current_period_end), provider='paddle',
+             provider_subscription_id=$5, provider_customer_id=coalesce($6, provider_customer_id),
+             cancel_at_period_end=$7,
+             canceled_at=case when $2='canceled' then now() else null end, updated_at=now()
+           where business_id=$1`,
+          [
+            businessId,
+            status,
+            plan?.id ?? null,
+            periodEnd ? periodEnd.toISOString() : null,
+            data.id,
+            data.customer_id ?? null,
+            cancelAtPeriodEnd,
+          ],
+        );
+
+        if (status === "past_due") {
+          await notifyOwner(businessId, {
+            category: "system",
+            title: "Payment failed — action needed",
+            body: "We could not charge your card for the StockPilot AI subscription. Update your payment method to keep full access. Your data is safe and remains readable.",
+          });
+        }
+        return { status: "processed" };
+      }
+
+      case "transaction.payment_failed": {
+        const data = event.data ?? {};
+        const existing = await sqlOne<any>(`select business_id from subscriptions where provider_customer_id=$1`, [
+          data.customer_id,
+        ]);
+        const businessId = paddleEventBusinessId(data) ?? existing?.business_id ?? null;
+        if (!businessId) return { status: "ignored", note: "no matching business" };
+        await execute(`update subscriptions set status='past_due', updated_at=now() where business_id=$1`, [businessId]);
+        await notifyOwner(businessId, {
+          category: "system",
+          title: "Payment failed",
+          body: `Payment ${data.id ?? ""} could not be completed. Access continues in read-only mode until payment succeeds.`,
+        });
+        return { status: "processed" };
+      }
+
+      default:
+        return { status: "ignored", note: eventType };
+    }
+  } catch (error: any) {
+    await execute(`update payment_events set status='failed', error=$2 where event_id=$1 and provider='paddle'`, [
+      eventId,
+      String(error?.message ?? error),
+    ]);
+    throw error;
+  }
+}
+
+/** Re-exported so the route (and tests) use one implementation. */
+export function verifyPaddleWebhookSignature(rawBody: string, signature: string | null): boolean {
+  return verifyPaddleSignature(rawBody, signature);
 }
 
 export async function subscriptionSummary(businessId: string) {

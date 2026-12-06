@@ -15,3 +15,9 @@ next-env.d.ts
 *.credentials.txt
 package-lock.json
 yarn.lock
+
+# Paddle credentials / generated ids (never commit)
+.paddle-key
+.paddle-env
+.paddle-prices.json
+.paddle-webhook-secret

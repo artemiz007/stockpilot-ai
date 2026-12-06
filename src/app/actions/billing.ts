@@ -60,7 +60,7 @@ export async function changePlanAction(_prev: Result | null, formData: FormData)
   const interval = String(formData.get("interval") || "month") === "year" ? "year" : "month";
   if (!["starter", "business", "professional"].includes(planCode)) return { error: "Unknown plan" };
 
-  if (ctx.subscription?.provider === "stripe" && billingConfiguredForCheckout()) {
+  if (["stripe", "paddle"].includes(String(ctx.subscription?.provider)) && billingConfiguredForCheckout()) {
     return { error: "Your subscription is billed by card. Use “Change plan” below to start a secure checkout for the new plan." };
   }
 
@@ -84,5 +84,5 @@ export async function portalAction(): Promise<void> {
 }
 
 function billingConfiguredForCheckout(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
+  return Boolean(process.env.STRIPE_SECRET_KEY || process.env.PADDLE_API_KEY);
 }
