@@ -3,11 +3,11 @@
 
 insert into plans (code, name, description, monthly_price, annual_price, currency, product_limit, staff_limit, features, ai_enabled, whatsapp_enabled, advanced_analytics, trial_days, sort_order)
 values
-  ('starter', 'Starter', 'For small shops that need expiry and low-stock alerts.', 49, 490, 'AED', 100, 1,
+  ('starter', 'Starter', 'For small shops that need expiry and low-stock alerts.', 15, 150, 'USD', 100, 1,
    '["100 products","Basic inventory","Expiry alerts","Low-stock alerts","Monthly reports"]', false, false, false, 14, 1),
-  ('business', 'Business', 'Full inventory control with AI assistant and WhatsApp alerts.', 99, 990, 'AED', 1000, 5,
+  ('business', 'Business', 'Full inventory control with AI assistant and WhatsApp alerts.', 29, 290, 'USD', 1000, 5,
    '["1,000 products","Full inventory management","AI assistant","WhatsApp alerts","Automated reports","Reorder recommendations"]', true, true, false, 14, 2),
-  ('professional', 'Professional', 'Advanced analytics, more staff and priority support.', 199, 1990, 'AED', 10000, 25,
+  ('professional', 'Professional', 'Advanced analytics, more staff and priority support.', 59, 590, 'USD', 10000, 25,
    '["Higher product limits","Advanced analytics","Multiple staff accounts","Advanced reporting","Priority support","Additional automation"]', true, true, true, 14, 3)
 on conflict (code) do nothing;
 
