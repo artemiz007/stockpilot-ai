@@ -30,6 +30,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm">
             <li><Link href="/about" className="hover:text-primary">About</Link></li>
             <li><Link href="/contact" className="hover:text-primary">Contact</Link></li>
+            <li><Link href="/developer" className="hover:text-primary">Developer</Link></li>
             <li><Link href="/faq" className="hover:text-primary">FAQ</Link></li>
           </ul>
         </div>

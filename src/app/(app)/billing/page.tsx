@@ -141,7 +141,7 @@ export default async function BillingPage({
               ) : (
                 <CancelButton mode="cancel" />
               )}
-              {configured && sub?.provider === "stripe" ? (
+              {configured && (sub?.provider === "stripe" || sub?.provider === "paddle") ? (
                 <form action="/api/billing/portal" method="post">
                   <Button type="submit" size="sm" variant="outline">Open payment portal</Button>
                 </form>

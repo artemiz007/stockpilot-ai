@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { notifyOwner } from "@/lib/notifications";
 import {
   createPaddleCheckout,
+  createPaddlePortalSession,
   paddleConfigured,
   paddleSetCancelAtPeriodEnd,
   verifyPaddleSignature,
@@ -308,8 +309,24 @@ export async function changePlanInternal(businessId: string, planCode: string, i
 }
 
 export async function billingPortalUrl(businessId: string, returnUrl: string): Promise<string | null> {
-  const sub = await sqlOne<any>(`select provider_customer_id from subscriptions where business_id=$1`, [businessId]);
-  if (!stripeConfigured() || !sub?.provider_customer_id) return null;
+  const sub = await sqlOne<any>(
+    `select provider, provider_customer_id, provider_subscription_id
+       from subscriptions where business_id=$1`,
+    [businessId],
+  );
+  if (!sub?.provider_customer_id) return null;
+
+  // Paddle subscriptions belong in Paddle's portal — never hand the customer id
+  // of one provider to another provider's API.
+  if (sub.provider === "paddle") {
+    if (!paddleConfigured()) return null;
+    return createPaddlePortalSession(
+      sub.provider_customer_id,
+      sub.provider_subscription_id ? [sub.provider_subscription_id] : [],
+    );
+  }
+
+  if (!stripeConfigured()) return null;
   const session = await stripe().billingPortal.sessions.create({ customer: sub.provider_customer_id, return_url: returnUrl });
   return session.url;
 }

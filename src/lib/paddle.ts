@@ -122,6 +122,22 @@ export async function paddleSetCancelAtPeriodEnd(subscriptionId: string, cancelA
 }
 
 /**
+ * Creates a Paddle-hosted customer portal session: the page where the customer
+ * updates the card, cancels and downloads invoices themselves. Paddle does not
+ * accept a return URL on this endpoint, so the caller handles the way back.
+ */
+export async function createPaddlePortalSession(customerId: string, subscriptionIds: string[]): Promise<string> {
+  const res = await paddleRequest<{ data: { urls?: { general?: { overview?: string | null } } } }>(
+    "POST",
+    `/customers/${encodeURIComponent(customerId)}/portal-sessions`,
+    { subscription_ids: subscriptionIds },
+  );
+  const url = res.data?.urls?.general?.overview;
+  if (!url) throw new PaddleError("Paddle did not return a customer portal URL");
+  return url;
+}
+
+/**
  * Verifies the Paddle-Signature header, which looks like
  * `ts=1671552777;h1=<hmac sha256 of "ts:rawBody">`.
  *
