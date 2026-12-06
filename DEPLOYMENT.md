@@ -1,6 +1,6 @@
 # Deployment guide — StockPilot AI
 
-Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Stripe** (billing) + **Resend** (email) + **WhatsApp Cloud API** (optional).
+Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, merchant of record) + **Resend** (email) + **WhatsApp Cloud API** (optional).
 
 > Vercel's free Hobby plan is for non-commercial use. If you will charge customers, use a plan that permits commercial use or another Node host.
 > The app does **not** run on Cloudflare Workers / Freebuff Sites as built: the database layer uses `node:fs` and PGlite for local development.
@@ -11,7 +11,8 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Stripe** (billing) 
 
 - A Vercel account and the repository pushed to GitHub/GitLab.
 - A Supabase project (free tier is enough to start).
-- Optional: Stripe account, Resend account, Meta WhatsApp Business account, OpenAI API key.
+- A Paddle account with a verified seller and an approved domain (Paddle is the merchant of record, so it owns tax and card processing).
+- Optional: Resend account, Meta WhatsApp Business account, OpenAI API key.
 
 ---
 
@@ -74,7 +75,10 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Stripe** (billing) 
    | `OPENAI_MODEL` | `gpt-4o-mini` (or your chosen model) |
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, enables email |
    | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | optional, enables WhatsApp |
-   | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | optional, enables card billing |
+   | `PADDLE_API_KEY` | server-side API key — see §4 (Vercel **Secret**) |
+   | `PADDLE_WEBHOOK_SECRET` | notification signing secret for `/api/billing/paddle-webhook` — see §4 (Vercel **Secret**) |
+   | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publishable client-side token — add as a **Config, not a Secret** (inlined at build time) |
+   | `PADDLE_ENV` | `live` (default) or `sandbox` |
    | `PLATFORM_VAT_RATE` | `5` — VAT rate on StockPilot invoices. Applied **only** when `PLATFORM_TRN` is set; without a TRN the platform charges no VAT (leave both empty until you are VAT-registered) |
    | `PLATFORM_LEGAL_NAME`, `PLATFORM_TRN`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` | seller details printed on invoice PDFs |
    | `SCHEMA_BOOTSTRAP` | leave unset in production (run `db:migrate` instead) |
@@ -140,23 +144,30 @@ Expected: `{"ok":true,"job":"expiry_scan","results":[...]}`. Re-running the same
 
 ---
 
-## 4. Stripe (card subscriptions)
+## 4. Paddle (card subscriptions)
 
-1. **Products → Pricing**: you do not need to create products — checkout uses inline `price_data` from the `plans` table. Change prices in **/admin/settings**.
-2. **Developers → API keys**: copy the secret key into `STRIPE_SECRET_KEY`.
-3. **Developers → Webhooks → Add endpoint**:
-   - URL: `https://your-domain.com/api/billing/webhook`
-   - Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
-   - Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-4. Test with the Stripe CLI against your deployment:
+Paddle is the merchant of record: it takes the card, handles tax and issues the buyer's receipt. The app never sees card data, so card processing stays out of its PCI scope. Three values are needed — two secrets and one publishable token.
 
-   ```bash
-   stripe listen --forward-to https://your-domain.com/api/billing/webhook
-   ```
+1. **Catalog**: create the plans in Paddle → **Catalog → Products**. One product with six USD prices covers starter/business/professional × monthly/annual. The price ids are pinned in `PRICE_IDS` in `src/lib/paddle.ts`; override any of them per environment with `PADDLE_PRICE_STARTER_MONTHLY`, `PADDLE_PRICE_STARTER_ANNUAL`, … `PADDLE_PRICE_PROFESSIONAL_ANNUAL` (how you point a sandbox deployment at the sandbox catalog). Amounts are charged by Paddle and printed by the app from the `plans` table, so change both: Paddle's price and **/admin/settings**.
+2. **Developer tools → Authentication → API keys**: copy the key into `PADDLE_API_KEY` (server-side only).
+3. **Developer tools → Notifications → New destination**:
+   - URL: `https://your-domain.com/api/billing/paddle-webhook`
+   - Events: `transaction.completed`, `subscription.updated`, `subscription.canceled`, `transaction.payment_failed`
+   - `customer.created` / `customer.updated` are deliberately not handled — nothing in the app keys off a customer record.
+   - Copy the destination's **notification signing secret** (not the API key) into `PADDLE_WEBHOOK_SECRET`. Without it the route answers `500 {"error":"Webhook not configured"}`, so set the secret before the endpoint is expected to work.
+4. **Developer tools → Authentication → Client-side tokens**: copy the token into `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`. It is publishable by design — add it to Vercel as a plain environment variable (**Config**), not a **Secret**: `NEXT_PUBLIC_*` values are inlined at build time, and Vercel does not hand Secrets to the build or the browser.
+5. Set `PADDLE_ENV=live` (the default) or `sandbox`. The two catalogs have different price ids, tokens and webhook secrets, so a sandbox deployment needs its own full set.
 
-5. Verify: complete a test checkout → the subscription becomes `active`, an invoice row appears, and the same webhook replayed does **not** create a second invoice (`payment_events` unique constraint).
+**How a purchase flows.** The pricing page creates a transaction server-side (`createPaddleCheckout`) with the tenant in `custom_data`; Paddle charges its own price and appends the transaction id to the payment link, which is why `/checkout` exists — it reads `_ptxn` and opens the Paddle.js overlay with the client token. Nothing is activated by the browser coming back: the webhook is the only writer. It verifies `Paddle-Signature` (HMAC-SHA256 over `<ts>:<raw body>`, five-minute tolerance) against the **raw** body before parsing, and claims each event id in `payment_events` so a replay cannot double-apply.
 
-**Switching to a UAE provider** (Telr, Network International, PayTabs): implement the same four functions in `src/lib/billing.ts` (`createCheckoutSession`, `activateSubscription`, `cancelSubscription`, and a verified event handler replacing `processStripeEvent`) and point the webhook route at it. No page or entitlement code changes.
+**Verify against the deployment** (Paddle's notification log shows each delivery attempt and its response):
+
+- A signed `transaction.completed` → `200 {"received":true,"status":"processed"}`; the subscription becomes `active` with `provider='paddle'`, the trial is cleared, and one `invoices` row appears.
+- The same event replayed → `200 {"status":"duplicate"}`, no second invoice (`payment_events` uniqueness).
+- A tampered body, or a signature older than five minutes → `401 {"error":"Invalid webhook signature"}` and no state change.
+- **Billing → Open payment portal** mints a Paddle customer-portal session (`POST /customers/{id}/portal-sessions`) where the customer changes the card, cancels and downloads invoices. It needs a real Paddle customer id on the subscription row, so it cannot be exercised before the first live purchase.
+
+**Legacy path.** The Stripe implementation (`createCheckoutSession`, `processStripeEvent`, `/api/billing/webhook`) is still in `src/lib/billing.ts` and still served for any subscription row with `provider='stripe'`, but nothing creates one — Paddle is the only checkout. `billingPortalUrl()` reads the provider off the row, so a customer id is never handed to the wrong provider. Another provider (Telr, Network International, PayTabs) slots into the same seam: `createCheckoutSession`, `activateSubscription`, `cancelSubscription` and a verified event handler, plus one `provider` value. No page or entitlement code changes.
 
 ---
 
@@ -193,7 +204,8 @@ Until configured, verification and reset links are shown in the UI (development 
 7. Ask the AI assistant a question (if configured) → answer cites your figures; ask it to change stock → it refuses.
 8. Create a second business (separate account) → confirm it cannot see the first business's data by any URL manipulation (`/inventory/<other-id>` returns 404).
 9. Invite a staff user → they cannot open `/billing` or `/team`.
-10. Attempt a fake Stripe webhook with an invalid signature → HTTP 400, no state change.
+10. Attempt a fake Paddle webhook with an invalid signature → HTTP 401, no state change.
+11. Open `/checkout` without `_ptxn` → a clear "start from the pricing page" message, not a blank page.
 
 ---
 
