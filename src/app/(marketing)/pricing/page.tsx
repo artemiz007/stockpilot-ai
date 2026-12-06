@@ -34,7 +34,7 @@ export default async function PricingPage() {
           <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Pay for the stock you manage</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
             Every plan includes a 14-day free trial, batch-level expiry tracking and audited stock movements. Prices in
-            AED; billed monthly or annually.
+            USD, billed monthly or annually.
           </p>
         </div>
       </section>

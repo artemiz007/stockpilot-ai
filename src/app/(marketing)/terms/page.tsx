@@ -11,7 +11,7 @@ const SECTIONS = [
   },
   {
     title: "3. Subscriptions and billing",
-    body: "Plans are billed monthly or annually in advance, in the currency shown at checkout. Trials last 14 days unless stated otherwise. Subscriptions renew automatically until cancelled; cancellation stops the next renewal and access continues to the end of the paid period. Taxes such as VAT are added where applicable. Failed payments move the account to read-only until resolved.",
+    body: "Plans are billed monthly or annually in advance, in USD, the currency shown at checkout. Payments are processed by Paddle.com Market Ltd, which acts as our merchant of record: the sale is made with Paddle, Paddle's name appears on your statement, and Paddle collects and remits sales tax and VAT. Trials last 14 days unless stated otherwise. Subscriptions renew automatically until cancelled; cancellation stops the next renewal and access continues to the end of the paid period. Taxes such as VAT are added where applicable. Failed payments move the account to read-only until resolved.",
   },
   {
     title: "4. Your responsibilities",

@@ -78,7 +78,7 @@ export async function answerSupportQuestion(input: {
         messages: [
           {
             role: "system",
-            content: `You are StockPilot AI's customer support assistant. Answer only from the knowledge base below. If the answer is not covered, say so and recommend creating a ticket. Never invent policies, prices, refunds or timings. The customer is on the ${input.planName} plan (prices: Starter 49 AED/month, Business 99, Professional 199). Keep answers under 120 words.\n\nKnowledge base:\n${context || "(no matching articles)"}`,
+            content: `You are StockPilot AI's customer support assistant. Answer only from the knowledge base below. If the answer is not covered, say so and recommend creating a ticket. Never invent policies, prices, refunds or timings. The customer is on the ${input.planName} plan (prices: Starter US$15/month, Business US$29, Professional US$59). Keep answers under 120 words.\n\nKnowledge base:\n${context || "(no matching articles)"}`,
           },
           { role: "user", content: input.question },
         ],

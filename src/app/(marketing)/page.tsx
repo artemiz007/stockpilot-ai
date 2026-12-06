@@ -62,7 +62,8 @@ const STEPS = [
 
 export default async function HomePage() {
   const plans = await listPlans().catch(() => []);
-  const cheapest = plans.length ? Math.min(...plans.map((p) => p.monthly_price)) : 49;
+  const cheapest = plans.length ? Math.min(...plans.map((p) => p.monthly_price)) : 15;
+  const cheapestCurrency = plans[0]?.currency || "USD";
 
   return (
     <>
@@ -90,7 +91,7 @@ export default async function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/pricing">See pricing from {formatMoney(cheapest, "AED")}/mo</Link>
+                <Link href="/pricing">See pricing from {formatMoney(cheapest, cheapestCurrency)}/mo</Link>
               </Button>
             </div>
             <p className="mt-4 text-xs text-muted-foreground">No card required to start · Cancel anytime · Data export in one click</p>

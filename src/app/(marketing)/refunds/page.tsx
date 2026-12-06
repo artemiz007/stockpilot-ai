@@ -50,7 +50,17 @@ export default function RefundsPage() {
     <section className="py-16">
       <div className="container-page max-w-3xl">
         <h1 className="text-3xl font-semibold tracking-tight">Refund policy</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Last updated: 2 December 2026</p>
+        <p className="mt-2 text-xs text-muted-foreground">Last updated: 6 December 2026</p>
+        <p className="mt-6 rounded-lg border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground">
+          Payments for StockPilot AI are processed by Paddle.com Market Ltd, which acts as our merchant of record. That
+          means your order is placed with Paddle rather than with us, Paddle&apos;s name appears on your bank or card
+          statement, Paddle collects and remits any sales tax or VAT, and refunds are returned by Paddle to your
+          original payment method. You can also reach Paddle&apos;s buyer support at{" "}
+          <a href="https://paddle.net" target="_blank" rel="noreferrer" className="underline">
+            paddle.net
+          </a>
+          .
+        </p>
         <div className="mt-8 space-y-6">
           {SECTIONS.map((section) => (
             <div key={section.title}>
