@@ -12,6 +12,12 @@ export async function POST(request: Request) {
   const signature = request.headers.get("paddle-signature");
   const rawBody = await request.text();
 
+  // Never echo configuration state back to the caller; log it instead.
+  if (!(process.env.PADDLE_WEBHOOK_SECRET || "").trim()) {
+    console.error("paddle webhook rejected: PADDLE_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
+  }
+
   try {
     if (!verifyPaddleSignature(rawBody, signature)) {
       return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
@@ -19,7 +25,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof PaddleError || error instanceof BillingError ? error.message : "Webhook verification failed";
     console.error("paddle webhook rejected", message);
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
   }
 
   let event: any;
