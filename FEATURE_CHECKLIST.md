@@ -43,7 +43,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 - ✅ Analytics: valuation, category mix, monthly in/out/waste, wastage ranking, expiry risk, date ranges
 
 ## Phase 5 — Commerce & support
-- ✅ Plans seeded (49 / 99 / 199 AED) editable from the admin console
+- ✅ Plans seeded (15 / 29 / 59 USD monthly, 150 / 290 / 590 USD annual) editable from the admin console
 - ✅ Trials, monthly/annual intervals, activation, cancellation at period end, resume, invoices
 - ✅ VAT at the platform rate (default 5%) with subtotal/VAT/total snapshots and downloadable PDF tax invoices
 - ✅ Entitlements computed per request; product/staff limits and AI gating enforced server-side

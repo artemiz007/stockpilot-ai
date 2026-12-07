@@ -19,10 +19,10 @@ export default async function AdminRevenuePage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "MRR", value: formatMoney(overview.mrr, "AED"), hint: "active + past due" },
-          { label: "ARR (annualised)", value: formatMoney(overview.annualized, "AED"), hint: "12 × MRR equivalent" },
-          { label: "Collected (all time)", value: formatMoney(revenue.collected, "AED"), hint: `${revenue.invoiceCount} invoices` },
-          { label: "Outstanding", value: formatMoney(revenue.outstanding, "AED"), hint: "failed or open invoices" },
+          { label: "MRR", value: formatMoney(overview.mrr, overview.billingCurrency), hint: "active + past due" },
+          { label: "ARR (annualised)", value: formatMoney(overview.annualized, overview.billingCurrency), hint: "12 × MRR equivalent" },
+          { label: "Collected (all time)", value: formatMoney(revenue.collected, revenue.currency), hint: `${revenue.invoiceCount} invoices` },
+          { label: "Outstanding", value: formatMoney(revenue.outstanding, revenue.currency), hint: "failed or open invoices" },
         ].map((card) => (
           <div key={card.label} className="card-surface p-4">
             <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{card.label}</p>

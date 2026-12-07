@@ -23,7 +23,8 @@ export async function platformOverview() {
          else 0 end),0)::text as mrr,
        coalesce(sum(case when s.status in ('active','past_due') then
          case when s.billing_interval='year' then p.annual_price else p.monthly_price end
-         else 0 end),0)::text as annualized
+         else 0 end),0)::text as annualized,
+       (select currency from plans order by sort_order limit 1) as currency
      from subscriptions s join plans p on p.id=s.plan_id`,
   );
 
@@ -61,6 +62,7 @@ export async function platformOverview() {
     transactions: Number(counts?.transactions ?? 0),
     mrr: Number(mrr?.mrr ?? 0),
     annualized: Number(mrr?.annualized ?? 0),
+    billingCurrency: String(mrr?.currency || "USD"),
     distribution,
     failures,
     churnRate,
@@ -89,8 +91,7 @@ export async function customerList() {
 export async function subscriptionList() {
   return sql<any>(
     `select s.*, b.name as business_name, b.status as business_status, p.code as plan_code, p.name as plan_name,
-            p.monthly_price, p.annual_price
-     from subscriptions s join businesses b on b.id=s.business_id join plans p on p.id=s.plan_id
+            p.monthly_price, p.annual_price, p.currency s join businesses b on b.id=s.business_id join plans p on p.id=s.plan_id
      where b.deleted_at is null order by s.updated_at desc limit 300`,
   );
 }
@@ -108,7 +109,8 @@ export async function revenueMetrics() {
   const [totals] = await sql<any>(
     `select coalesce(sum(amount) filter (where status='paid'),0)::text as collected,
             coalesce(sum(amount) filter (where status in ('failed','open')),0)::text as outstanding,
-            count(*)::int as invoices
+            count(*)::int as invoices,
+            (select currency from plans order by sort_order limit 1) as currency
      from invoices`,
   );
   const failedPayments = await sql<any>(
@@ -124,6 +126,7 @@ export async function revenueMetrics() {
     collected: Number(totals?.collected ?? 0),
     outstanding: Number(totals?.outstanding ?? 0),
     invoiceCount: Number(totals?.invoices ?? 0),
+    currency: String(totals?.currency || "USD"),
     failedPayments,
     recentInvoices: recentInvoices.map((r) => ({ ...r, amount: Number(r.amount) })),
   };

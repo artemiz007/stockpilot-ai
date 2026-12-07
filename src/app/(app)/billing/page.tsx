@@ -63,9 +63,9 @@ export default async function BillingPage({
       ) : null}
       {!configured && !paymentsLive ? (
         <Banner tone="info" className="mb-3">
-          Card checkout is not live yet. To move onto a paid plan now,{" "}
-          <Link href="/contact" className="underline">request an invoice</Link> — we send bank-transfer details and activate the
-          plan once the transfer is confirmed.
+          Card checkout is not available on this deployment. To move onto a paid plan now,{" "}
+          <Link href="/contact" className="underline">request an invoice</Link> — we send payment details and activate the
+          plan once the payment is confirmed.
         </Banner>
       ) : null}
       {!configured && paymentsLive ? (

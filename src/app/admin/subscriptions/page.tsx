@@ -45,7 +45,7 @@ export default async function AdminSubscriptionsPage() {
                   <TD className="text-xs">
                     {s.plan_name}
                     <p className="text-muted-foreground">
-                      {formatMoney(Number(s.billing_interval === "year" ? s.annual_price : s.monthly_price), "AED")} / {s.billing_interval}
+                      {formatMoney(Number(s.billing_interval === "year" ? s.annual_price : s.monthly_price), s.currency || "USD")} / {s.billing_interval}
                     </p>
                   </TD>
                   <TD>

@@ -18,8 +18,8 @@ export function PlanEditor({ plan, subscribers }: { plan: any; subscribers: numb
         <span className="text-[10px] text-muted-foreground">{subscribers} subscriber(s)</span>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Field label="Monthly (AED)"><Input name="monthlyPrice" type="number" min="0" step="1" defaultValue={plan.monthly_price} /></Field>
-        <Field label="Annual (AED)"><Input name="annualPrice" type="number" min="0" step="1" defaultValue={plan.annual_price} /></Field>
+        <Field label={`Monthly (${plan.currency || "USD"})`}><Input name="monthlyPrice" type="number" min="0" step="1" defaultValue={plan.monthly_price} /></Field>
+        <Field label={`Annual (${plan.currency || "USD"})`}><Input name="annualPrice" type="number" min="0" step="1" defaultValue={plan.annual_price} /></Field>
         <Field label="Trial days"><Input name="trialDays" type="number" min="0" step="1" defaultValue={plan.trial_days} /></Field>
         <Field label="Product limit"><Input name="productLimit" type="number" min="0" step="1" defaultValue={plan.product_limit} /></Field>
         <Field label="Staff limit"><Input name="staffLimit" type="number" min="0" step="1" defaultValue={plan.staff_limit} /></Field>

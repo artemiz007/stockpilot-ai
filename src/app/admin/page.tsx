@@ -23,7 +23,7 @@ export default async function AdminOverviewPage() {
   const cards = [
     { label: "Businesses", value: overview.businesses, hint: `${overview.new30d} new in 30 days`, icon: Building2 },
     { label: "Active subscriptions", value: overview.active, hint: `${overview.trialing} trials running`, icon: CreditCard },
-    { label: "MRR", value: formatMoney(overview.mrr, "AED"), hint: `${formatMoney(overview.annualized, "AED")} annualised`, icon: CreditCard },
+    { label: "MRR", value: formatMoney(overview.mrr, overview.billingCurrency), hint: `${formatMoney(overview.annualized, overview.billingCurrency)} annualised`, icon: CreditCard },
     { label: "Churn (30d)", value: `${overview.churnRate.toFixed(1)}%`, hint: `${overview.canceled} cancelled in total`, icon: AlertTriangle },
   ];
 

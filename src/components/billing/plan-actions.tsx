@@ -22,7 +22,7 @@ export function PlanActions({
 
   if (current) return <p className="text-[11px] text-muted-foreground">This is your current plan.</p>;
 
-  // No card processor is connected yet: offer the real (manual) path instead of a button that would fail.
+  // Checkout is not enabled on this deployment: offer the manual path instead of a button that would fail.
   if (!checkoutEnabled) {
     return (
       <div className="space-y-2">
@@ -30,7 +30,8 @@ export function PlanActions({
           <Link href="/contact">Request an invoice</Link>
         </Button>
         <p className="text-[11px] text-muted-foreground">
-          Paid plans are currently invoiced by bank transfer. The plan is activated once the transfer is confirmed.
+          Card checkout is not available on this deployment. Request an invoice and we send payment details; the plan is
+          activated once the payment is confirmed.
         </p>
       </div>
     );

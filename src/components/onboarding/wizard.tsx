@@ -173,7 +173,7 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
           </Banner>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>• Alerts and reports start working the moment onboarding finishes.</li>
-            <li>• Card payments require the platform owner to configure a payment provider.</li>
+            <li>• Card payments are handled by Paddle, our merchant of record; every invoice is downloadable from Billing.</li>
             <li>• Your data stays isolated per business, enforced server-side.</li>
           </ul>
         </div>
