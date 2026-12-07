@@ -56,9 +56,15 @@ beforeAll(async () => {
 
 describe("schema + seeds", () => {
   it("creates the three subscription plans with the required prices", async () => {
-    const { rows } = await db.query<any>(`select code, monthly_price::float as price, product_limit from plans order by sort_order`);
+    const { rows } = await db.query<any>(
+      `select code, monthly_price::float as price, annual_price::float as annual, currency, product_limit
+       from plans order by sort_order`,
+    );
     expect(rows.map((r) => r.code)).toEqual(["starter", "business", "professional"]);
-    expect(rows.map((r) => r.price)).toEqual([49, 99, 199]);
+    // Paddle's live catalog charges USD: 15/29/59 monthly, 150/290/590 annual.
+    expect(rows.map((r) => r.price)).toEqual([15, 29, 59]);
+    expect(rows.map((r) => r.annual)).toEqual([150, 290, 590]);
+    expect(rows.every((r) => r.currency === "USD")).toBe(true);
     expect(rows[0].product_limit).toBe(100);
     expect(rows[2].product_limit).toBe(10000);
   });

@@ -248,7 +248,7 @@ create table if not exists plans (
   description text,
   monthly_price numeric(12,2) not null,
   annual_price numeric(12,2) not null,
-  currency text not null default 'AED',
+  currency text not null default 'USD',
   product_limit integer not null,
   staff_limit integer not null default 1,
   features jsonb not null default '[]',

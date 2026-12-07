@@ -112,7 +112,7 @@ Other commands:
 ```bash
 bun run db:migrate        # apply db/schema.sql + db/seed.sql to the configured database
 bun run typecheck         # tsc --noEmit
-bun test                  # vitest (business rules + schema invariants)
+bun run test              # vitest (business rules + schema invariants)
 bun run build             # production build
 ```
 
@@ -182,7 +182,7 @@ Plans live in the `plans` table and are editable in `/admin/settings`, so entitl
 ## 7. Tests
 
 ```bash
-bun test
+bun run test
 ```
 
 - `tests/domain.test.ts` — movement direction, FIFO batch allocation and shortfalls, expiry ladder and dedupe thresholds, reorder maths (max target, lead time, pending POs, no-history), run keys across timezones, entitlements (trial, lapse, past due), pricing, CSV parsing/escaping.
