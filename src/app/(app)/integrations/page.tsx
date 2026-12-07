@@ -45,10 +45,10 @@ export default async function IntegrationsPage() {
       env: "OPENAI_API_KEY, OPENAI_MODEL",
     },
     {
-      name: "Stripe Billing",
+      name: "Paddle Billing",
       purpose: "Card checkout, renewals, invoices and payment webhooks.",
       configured: billingConfigured(),
-      env: "STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET",
+      env: "PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET",
     },
   ];
 

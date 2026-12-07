@@ -1,6 +1,6 @@
 # StockPilot AI
 
-AI-powered inventory and expiry management for groceries, restaurants, cloud kitchens, warehouses and food distributors. A multi-tenant subscription SaaS: real database-backed inventory, audited stock movements, scheduled expiry and low-stock automation, an AI assistant grounded in your own data, Stripe-ready billing, a support desk and a platform admin console.
+AI-powered inventory and expiry management for groceries, restaurants, cloud kitchens, warehouses and food distributors. A multi-tenant subscription SaaS: real database-backed inventory, audited stock movements, scheduled expiry and low-stock automation, an AI assistant grounded in your own data, Paddle billing, a support desk and a platform admin console.
 
 ---
 
@@ -21,7 +21,7 @@ AI-powered inventory and expiry management for groceries, restaurants, cloud kit
 | AI inventory assistant (tool calling, read-only, per-business scoped, usage logged) | ✅ Working (needs `OPENAI_API_KEY`) |
 | Support (FAQ knowledge base, AI first-line answer, tickets, escalation, admin replies) | ✅ Working |
 | Subscriptions (3 plans, monthly/annual, trials, cancel, invoices, plan limits enforced) | ✅ Working |
-| Stripe checkout + webhooks (signature verified, idempotent) | ✅ Coded — needs Stripe keys |
+| Paddle checkout + webhooks (signature verified, idempotent) | ✅ Working — live purchase verified |
 | Super-admin console (customers, subscriptions, revenue, automation, support, pricing) | ✅ Working |
 | Automation engine (10 jobs, dedup keys, retries, execution log, cron endpoint) | ✅ Working |
 | Audit logging, rate limiting, tenant isolation, RLS policies for Supabase | ✅ Working |
@@ -39,7 +39,7 @@ See `FEATURE_CHECKLIST.md` for the detailed done/pending list and `DEPLOYMENT.md
   - **Production**: set `DATABASE_URL` to a Supabase (or any) Postgres connection string — the same SQL, the same schema. PGlite is never used in production if `DATABASE_URL` is set.
 - **Authentication** is implemented in-app (scrypt password hashing, hashed session tokens in an HTTP-only cookie, role checks on every server action). This keeps the product runnable without third-party credentials. `db/rls.sql` adds Supabase Row Level Security policies keyed to the same tenant model, so a hosted deployment is protected at the database layer as well.
 - **Tenant isolation** is resolved server-side from the session (`getBusinessContext()`); business ids are never taken from request bodies.
-- **Billing** is a provider adapter (`src/lib/billing.ts`). Stripe is the reference implementation; the interface (`createCheckoutSession`, `activateSubscription`, `cancelSubscription`, `processStripeEvent`) is where a UAE provider such as Telr or Network International is substituted.
+- **Billing** is a provider adapter (`src/lib/billing.ts`). Paddle is the live provider (merchant of record); the interface (`createCheckoutSession`, `activateSubscription`, `cancelSubscription`, and a verified event handler) is where a UAE provider such as Telr or Network International is substituted. The original Stripe implementation is kept as a legacy adapter for any subscription row with `provider='stripe'`, and nothing new creates one.
 - **Automation** is a job runner plus secured HTTP endpoints, so it runs on a Netlify scheduled function, n8n, GitHub Actions or a container cron. It never depends on a browser being open.
 
 ```
@@ -55,7 +55,7 @@ src/
                           automation, support, settings)
     actions/              server actions (auth, inventory, purchasing, billing, team,
                           settings, support, reports, ai, admin, public)
-    api/                  cron jobs, Stripe webhook, CSV export, report download, health
+    api/                  cron jobs, Paddle webhook, CSV export, report download, health
   components/             UI primitives, shell, charts, feature components
   lib/                    db, auth, domain rules, inventory engine, queries, reports,
                           automation, ai, billing, notifications, support, audit
@@ -125,14 +125,15 @@ All variables are documented in `.env.example`. Summary:
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `AUTH_SECRET` | yes | Signs session tokens; app refuses to start auth without it |
-| `APP_ORIGIN` | recommended | Absolute origin for emailed links and Stripe redirects |
+| `APP_ORIGIN` | recommended | Absolute origin for emailed links and Paddle redirects |
 | `DATABASE_URL` | production | Postgres/Supabase connection string; omit locally |
 | `DATABASE_SSL`, `DATABASE_POOL_MAX`, `PGLITE_PATH` | no | Database transport and local storage options |
 | `CRON_SECRET` | production | Bearer secret for `/api/cron/*` |
 | `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` | for AI | Inventory + support assistant |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for email | Verification, resets, alerts, reports |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | for WhatsApp | Alert/report delivery |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | for card billing | Checkout, renewals, invoices, webhooks |
+| `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, `PADDLE_ENV` | for card billing | Checkout, renewals, invoices, webhooks |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | legacy only | Old Stripe adapter; not used for new checkouts |
 
 Never commit `.env`. Nothing here is exposed to the browser; the integrations page displays only configured/not-configured status.
 
@@ -170,7 +171,7 @@ Plans live in the `plans` table and are editable in `/admin/settings`, so entitl
 - Passwords: scrypt with per-user salt, constant-time comparison. Sessions: 32-byte random tokens, only the HMAC is stored, HTTP-only + SameSite=Lax cookie.
 - Every server action calls `requireBusiness()` / `requireOwner()` / `requireSuperAdmin()`; staff cannot reach billing, team management, product editing or other tenants.
 - Rate limiting on login, registration, password reset, AI, support and report generation (Postgres-backed, works across serverless instances).
-- Stripe webhooks verify signatures against the raw body before any state change.
+- Paddle webhooks verify signatures against the raw body before any state change.
 - Input validation with Zod on every form; SQL uses bound parameters throughout.
 - Audit log for sensitive actions (auth, products, movements, billing, team, admin, support).
 - Response headers: `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, camera-restricted permissions.
@@ -188,13 +189,13 @@ bun test
 - `tests/database.test.ts` — applies the real schema to a real Postgres engine and asserts: plan seeds, cross-business SKU isolation, tenant-scoped queries, ledger immutability (update/delete rejected), zero-quantity rejection, low-stock predicate, alert dedupe, automation job claims, payment event idempotency.
 - `tests/password.test.ts` — hashing, salting, wrong password, malformed hash, policy, token entropy.
 
-Not covered by automated tests (verified manually during development): browser UI flows, Stripe live webhooks, Resend/WhatsApp delivery, PGlite-vs-Supabase parity of every query.
+Not covered by automated tests (verified manually during development): browser UI flows, Paddle live webhooks, Resend/WhatsApp delivery, PGlite-vs-Supabase parity of every query.
 
 ---
 
 ## 8. Deployment
 
-See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full walkthrough (Supabase project + migrations + RLS, Netlify env vars, Stripe webhook, cron scheduling, WhatsApp/email setup, smoke tests, backups).
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full walkthrough (Supabase project + migrations + RLS, Netlify env vars, Paddle webhook, cron scheduling, WhatsApp/email setup, smoke tests, backups).
 
 Short version:
 
@@ -218,7 +219,7 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 | OpenAI | Assistant UI, tools and logging exist; answers return a clear "not configured" message | `OPENAI_API_KEY` |
 | Resend email | In-app notifications and the delivery log still record every alert; verification/reset links are surfaced in the UI instead of emailed | `RESEND_API_KEY`, `EMAIL_FROM` |
 | WhatsApp Cloud API | Alerts are logged with an explicit "not configured" failure | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` |
-| Stripe | Trials and admin/manual activation work; checkout returns a clear configuration message | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` |
+| Paddle | Trials and admin/manual activation work; card checkout opens once the keys below are set | `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` |
 | Platform tax identity | Seller details default to "StockPilot AI"; VAT is only added once a seller TRN is configured | `PLATFORM_TRN`, `PLATFORM_VAT_RATE`, `PLATFORM_LEGAL_NAME`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` |
 | n8n | The cron endpoints and job log are ready to be called by an n8n workflow | `CRON_SECRET` on both sides |
 

@@ -63,7 +63,7 @@ export default function DeveloperPage() {
             </div>
 
             <div>
-              <p className="text-lg font-semibold">Gokul Nandan</p>
+              <p className="text-lg font-semibold">Gokul Nandakumar</p>
               <p className="text-sm text-muted-foreground">Founder &amp; developer</p>
             </div>
 

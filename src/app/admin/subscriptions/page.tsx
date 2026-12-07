@@ -18,7 +18,7 @@ export default async function AdminSubscriptionsPage() {
     <div>
       <PageHeader
         title="Subscriptions"
-        description="Trials, renewals, past-due accounts and cancellations. Card-backed subscriptions are driven by Stripe webhooks; manual changes here are for support cases."
+        description="Trials, renewals, past-due accounts and cancellations. Card-backed subscriptions are driven by Paddle webhooks; manual changes here are for support cases."
       />
 
       <Card>

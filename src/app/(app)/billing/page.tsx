@@ -54,7 +54,7 @@ export default async function BillingPage({
       {params.changed ? <Banner tone="success" className="mb-3">Plan updated.</Banner> : null}
       {params.dev_activated ? (
         <Banner tone="info" className="mb-3">
-          Development billing mode: the plan was activated without a payment because Stripe is not configured. This cannot
+          Development billing mode: the plan was activated without a payment because no card processor is configured. This cannot
           happen in production.
         </Banner>
       ) : null}

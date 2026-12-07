@@ -90,7 +90,7 @@ const SECTIONS = [
     title: "Subscriptions and billing",
     body: "Starter, Business and Professional plans with monthly or annual billing and 14-day trials.",
     points: [
-      "Stripe checkout with signature-verified, idempotent webhooks",
+      "Paddle checkout with signature-verified, idempotent webhooks",
       "Provider-agnostic adapter for UAE payment providers",
       "Invoices, upgrades, downgrades and cancellation at period end",
       "Plan limits enforced server-side, never from the client",
