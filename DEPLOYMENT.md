@@ -1,15 +1,15 @@
 # Deployment guide — StockPilot AI
 
-Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, merchant of record) + **Resend** (email) + **WhatsApp Cloud API** (optional).
+Target: **Netlify** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, merchant of record) + **Resend** (email) + **WhatsApp Cloud API** (optional).
 
-> Vercel's free Hobby plan is for non-commercial use. If you will charge customers, use a plan that permits commercial use or another Node host.
-> The app does **not** run on Cloudflare Workers / Freebuff Sites as built: the database layer uses `node:fs` and PGlite for local development.
+> Netlify's free plan allows commercial projects, so it is enough to start charging. Build and runtime settings live in `netlify.toml`; the host does not need to be Netlify, but it must run the Next.js server and reach Supabase over TCP.
+> The app does **not** run on Cloudflare Workers / Freebuff Sites as built: Workers cap CPU per invocation, `pg` needs TCP sockets (Hyperdrive on Workers), and the database layer uses `node:fs` and PGlite for local development.
 
 ---
 
 ## 0. Prerequisites
 
-- A Vercel account and the repository pushed to GitHub/GitLab.
+- A Netlify account and the repository pushed to GitHub/GitLab.
 - A Supabase project (free tier is enough to start).
 - A Paddle account with a verified seller and an approved domain (Paddle is the merchant of record, so it owns tax and card processing).
 - Optional: Resend account, Meta WhatsApp Business account, OpenAI API key.
@@ -60,10 +60,10 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, 
 
 ---
 
-## 2. App (Vercel)
+## 2. App (Netlify)
 
-1. Import the repository in Vercel. Framework preset: **Next.js**. Build command `bun run build`, install command `bun install`, output default.
-2. Set environment variables (Production **and** Preview):
+1. **Add new site → Import an existing project** and pick the repository. Framework preset: **Next.js**. `netlify.toml` supplies the build command (`bun run build`), `NODE_VERSION=22`, `BUN_VERSION=1` and the `@netlify/plugin-nextjs` runtime — do not retype those in the build settings, or the two drift apart.
+2. Set environment variables (all scopes):
 
    | Name | Value |
    | --- | --- |
@@ -75,16 +75,19 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, 
    | `OPENAI_MODEL` | `gpt-4o-mini` (or your chosen model) |
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, enables email |
    | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | optional, enables WhatsApp |
-   | `PADDLE_API_KEY` | server-side API key — see §4 (Vercel **Secret**) |
-   | `PADDLE_WEBHOOK_SECRET` | notification signing secret for `/api/billing/paddle-webhook` — see §4 (Vercel **Secret**) |
-   | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publishable client-side token — add as a **Config, not a Secret** (inlined at build time) |
+   | `PADDLE_API_KEY` | server-side API key — see §4 (runtime only, never `NEXT_PUBLIC_`) |
+   | `PADDLE_WEBHOOK_SECRET` | notification signing secret for `/api/billing/paddle-webhook` — see §4 (runtime only, never `NEXT_PUBLIC_`) |
+   | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publishable client-side token — inlined at build time, so set it with scope **Builds** (or **All**) |
    | `PADDLE_ENV` | `live` (default) or `sandbox` |
    | `PLATFORM_VAT_RATE` | `5` — VAT rate on StockPilot invoices. Applied **only** when `PLATFORM_TRN` is set; without a TRN the platform charges no VAT (leave both empty until you are VAT-registered) |
    | `PLATFORM_LEGAL_NAME`, `PLATFORM_TRN`, `PLATFORM_ADDRESS`, `PLATFORM_EMAIL` | seller details printed on invoice PDFs |
    | `SCHEMA_BOOTSTRAP` | leave unset in production (run `db:migrate` instead) |
 
-3. Deploy.
-4. Create the first platform admin against the production database **from your machine** (it uses `DATABASE_URL`):
+   Netlify has no separate secret type: every value above is an environment variable, set in **Site configuration → Environment variables** with scope **All**. Only `NEXT_PUBLIC_*` values reach the browser, and only because the build inlines them — never prefix a server-side key with `NEXT_PUBLIC_`.
+
+3. **Deploy site** (or push to the production branch). Netlify installs Bun, runs `bun run build`, and `@netlify/plugin-nextjs` packages the Next.js server for the function runtime.
+4. Add the domain before billing goes live: **Domain management → Add a domain** → `stockpilotai.trade`. Keep DNS on Cloudflare: add a `www` `CNAME` (and an apex `CNAME`, which Cloudflare flattens) pointing at `<site>.netlify.app`, both **DNS only** (grey cloud) until Netlify has issued the certificate — a proxied record can break certificate validation, and Cloudflare's "Always Use HTTPS" plus Netlify's own redirect produces a loop. Then point `APP_ORIGIN` at the final `https://` URL and redeploy: emailed links are built from it, and Paddle's notification destination must use the same host.
+5. Create the first platform admin against the production database **from your machine** (it uses `DATABASE_URL`):
 
    ```bash
    DATABASE_URL="postgresql://..." bun run scripts/create-admin.ts you@example.com
@@ -98,8 +101,8 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, 
 
    If that fails on extensionless imports, the equivalent insert is: `sha256`-free scrypt hash in the format `scrypt:<salt>:<hash>` (salt 16 random bytes hex, key 64 bytes, `N=16384, r=8, p=1`), then `insert into public.users (email, password_hash, full_name, is_super_admin, email_verified_at) values ($1,$2,'Platform Admin',true,now())`. Always qualify `public.users` — Supabase also has `auth.users`, and unqualified `users` can resolve to either.
 
-5. Open `https://your-domain.com/api/health` — it should report `{"status":"ok","database":"external"}`.
-6. Sign in, complete onboarding, and confirm the dashboard renders.
+6. Open `https://your-domain.com/api/health` — it should report `{"status":"ok","database":"external"}`.
+7. Sign in, complete onboarding, and confirm the dashboard renders.
 
 > The embedded database (`PGlite`) is only used when `DATABASE_URL` is empty. Never run production without `DATABASE_URL`: serverless filesystems are ephemeral.
 
@@ -155,7 +158,7 @@ Paddle is the merchant of record: it takes the card, handles tax and issues the 
    - Events: `transaction.completed`, `subscription.updated`, `subscription.canceled`, `transaction.payment_failed`
    - `customer.created` / `customer.updated` are deliberately not handled — nothing in the app keys off a customer record.
    - Copy the destination's **notification signing secret** (not the API key) into `PADDLE_WEBHOOK_SECRET`. Without it the route answers `500 {"error":"Webhook not configured"}`, so set the secret before the endpoint is expected to work.
-4. **Developer tools → Authentication → Client-side tokens**: copy the token into `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`. It is publishable by design — add it to Vercel as a plain environment variable (**Config**), not a **Secret**: `NEXT_PUBLIC_*` values are inlined at build time, and Vercel does not hand Secrets to the build or the browser.
+4. **Developer tools → Authentication → Client-side tokens**: copy the token into `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`. It is publishable by design, but it is inlined at build time, so it must be set with scope **Builds** (or **All**) before the build runs; adding or changing it needs a redeploy, not a runtime-only change.
 5. Set `PADDLE_ENV=live` (the default) or `sandbox`. The two catalogs have different price ids, tokens and webhook secrets, so a sandbox deployment needs its own full set.
 
 **How a purchase flows.** The pricing page creates a transaction server-side (`createPaddleCheckout`) with the tenant in `custom_data`; Paddle charges its own price and appends the transaction id to the payment link, which is why `/checkout` exists — it reads `_ptxn` and opens the Paddle.js overlay with the client token. Nothing is activated by the browser coming back: the webhook is the only writer. It verifies `Paddle-Signature` (HMAC-SHA256 over `<ts>:<raw body>`, five-minute tolerance) against the **raw** body before parsing, and claims each event id in `payment_events` so a replay cannot double-apply.
@@ -241,13 +244,13 @@ Until configured, verification and reset links are shown in the UI (development 
 - **Audit log**: `/admin` → customers/support actions are logged in `audit_logs`; query it for incident review.
 - **Failed automation**: `/admin/automation` lists failures with the error and lets you re-run a job.
 - **Cleanup job**: removes expired sessions, notifications older than 90 days, stale rate-limit rows and job logs older than 30 days.
-- **Rotating secrets**: change `AUTH_SECRET` → all sessions are invalidated (users sign in again). Rotate provider keys in Vercel and redeploy.
+- **Rotating secrets**: change `AUTH_SECRET` → all sessions are invalidated (users sign in again). Rotate provider keys in **Site configuration → Environment variables** and redeploy: a running deployment keeps the values it was built with, so an environment change takes effect only on a new deploy.
 
 ---
 
 ## 9. Scaling notes
 
-- The app is stateless; scale Vercel functions horizontally. Use the pooled connection string and keep `DATABASE_POOL_MAX` low.
+- The app is stateless; Netlify runs the Next.js server as functions and scales them horizontally. Use the pooled connection string and keep `DATABASE_POOL_MAX` low.
 - Rate limiting and job deduplication are Postgres-backed, so they remain correct across instances.
 - Product queries are limited (50/page, max 200) and indexed by `(business_id, deleted_at)`, `(business_id, current_quantity, min_stock)` and `(business_id, expiry_date)`.
 - For very large catalogues, move the AI tool queries behind aggregate views; the tool surface stays the same.
