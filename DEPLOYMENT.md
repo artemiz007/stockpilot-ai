@@ -109,23 +109,23 @@ Target: **Vercel** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing, 
 
 The app exposes `GET|POST /api/cron/<job>` and `/api/cron/all`, authenticated with `Authorization: Bearer $CRON_SECRET`.
 
-### Option A — Vercel Cron (simplest)
+### Option A — Netlify scheduled function (simplest)
 
-`vercel.json` is included with a daily run at 03:00 UTC:
+`netlify/functions/daily-cron.mjs` runs once a day at 03:00 UTC and calls the app's own cron route, so no job logic lives in the trigger:
 
-```json
-{
-  "crons": [
-    { "path": "/api/cron/all", "schedule": "0 3 * * *" }
-  ]
-}
+```js
+export const config = { schedule: "0 3 * * *" };
 ```
 
-Vercel sends `GET` with `Authorization: Bearer $CRON_SECRET` when the variable exists. One daily run is enough: each job self-deduplicates per business-local day/week/month and only sends a report when the business's configured time is reached. On plans that allow more frequent cron, raise the frequency if you want reports delivered closer to each timezone's `report_time`:
+It `POST`s `${URL}/api/cron/all` with `Authorization: Bearer $CRON_SECRET`. `URL` is set by Netlify (the primary site URL); previews fall back to `DEPLOY_PRIME_URL`. If `URL`/`DEPLOY_PRIME_URL` or `CRON_SECRET` is missing it fails with `500` and a message naming the missing variable, rather than calling the route and getting a `503`. Netlify runs scheduled functions only on **production** deploys, so a preview never fires them.
 
-```json
-{ "crons": [ { "path": "/api/cron/all", "schedule": "0 * * * *" } ] }
+One daily run is enough: each job self-deduplicates per business-local day/week/month and only sends a report when the business's configured time is reached. Raise the frequency if you want reports delivered closer to each timezone's `report_time`:
+
+```js
+export const config = { schedule: "0 * * * *" };
 ```
+
+Set `CRON_SECRET` in **Site configuration → Environment variables** to the same value the app uses; nothing else is needed for the trigger to work.
 
 ### Option B — n8n
 

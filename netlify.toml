@@ -1,0 +1,17 @@
+# Netlify hosting (Free plan). Replaces Vercel.
+# The Next.js runtime (App Router, server actions, route handlers) is provided by
+# @netlify/plugin-nextjs, which Netlify installs for the nextjs framework preset.
+
+[build]
+  command = "bun run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  BUN_VERSION = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Scheduled automation lives in netlify/functions/daily-cron.mjs.
+# (The Vercel equivalent was the "crons" entry in vercel.json.)
