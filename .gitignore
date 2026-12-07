@@ -27,3 +27,6 @@ yarn.lock
 
 # local database dumps (contain customer data)
 backups/
+
+# Local Netlify folder
+.netlify
