@@ -38,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ job
   return handle(request, job);
 }
 
-/** Vercel Cron issues GET requests with the Authorization header. */
+/** Some schedulers issue GET with the Authorization header, so GET is accepted too. */
 export async function GET(request: Request, { params }: { params: Promise<{ job: string }> }) {
   const { job } = await params;
   return handle(request, job);

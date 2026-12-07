@@ -1,5 +1,5 @@
 /**
- * Daily automation, replacing the `crons` entry that used to live in vercel.json.
+ * Daily automation for the Netlify build.
  *
  * Netlify invokes this on the schedule below; it then calls the app's own cron route,
  * which owns all the job logic and authenticates with CRON_SECRET. Nothing about the
@@ -10,7 +10,7 @@
  *   URL           set by Netlify automatically (primary site URL)
  */
 
-// 03:00 UTC, same schedule as the Vercel cron it replaces.
+// 03:00 UTC, once a day.
 export const config = { schedule: "0 3 * * *" };
 
 export default async function runDailyCron() {

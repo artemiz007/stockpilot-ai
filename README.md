@@ -40,7 +40,7 @@ See `FEATURE_CHECKLIST.md` for the detailed done/pending list and `DEPLOYMENT.md
 - **Authentication** is implemented in-app (scrypt password hashing, hashed session tokens in an HTTP-only cookie, role checks on every server action). This keeps the product runnable without third-party credentials. `db/rls.sql` adds Supabase Row Level Security policies keyed to the same tenant model, so a hosted deployment is protected at the database layer as well.
 - **Tenant isolation** is resolved server-side from the session (`getBusinessContext()`); business ids are never taken from request bodies.
 - **Billing** is a provider adapter (`src/lib/billing.ts`). Stripe is the reference implementation; the interface (`createCheckoutSession`, `activateSubscription`, `cancelSubscription`, `processStripeEvent`) is where a UAE provider such as Telr or Network International is substituted.
-- **Automation** is a job runner plus secured HTTP endpoints, so it runs on Vercel Cron, n8n, GitHub Actions or a container cron. It never depends on a browser being open.
+- **Automation** is a job runner plus secured HTTP endpoints, so it runs on a Netlify scheduled function, n8n, GitHub Actions or a container cron. It never depends on a browser being open.
 
 ```
 src/
@@ -194,7 +194,7 @@ Not covered by automated tests (verified manually during development): browser U
 
 ## 8. Deployment
 
-See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full walkthrough (Supabase project + migrations + RLS, Vercel env vars, Stripe webhook, cron scheduling, WhatsApp/email setup, smoke tests, backups).
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full walkthrough (Supabase project + migrations + RLS, Netlify env vars, Stripe webhook, cron scheduling, WhatsApp/email setup, smoke tests, backups).
 
 Short version:
 
@@ -204,7 +204,7 @@ Short version:
 bun run db:migrate
 psql "$DATABASE_URL" -f db/rls.sql      # defence in depth
 
-# 3. Deploy to Vercel, set env vars (AUTH_SECRET, APP_ORIGIN, DATABASE_URL,
+# 3. Deploy to Netlify, set env vars (AUTH_SECRET, APP_ORIGIN, DATABASE_URL,
 #    CRON_SECRET, integration keys), then:
 curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SECRET"
 ```

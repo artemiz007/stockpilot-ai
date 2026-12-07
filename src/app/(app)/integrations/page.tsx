@@ -79,8 +79,8 @@ export default async function IntegrationsPage() {
           <CardHeader><CardTitle>Automation endpoints</CardTitle></CardHeader>
           <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
             <p>
-              Scheduled work is exposed as secured endpoints, so any scheduler (Vercel Cron, n8n, GitHub Actions, a
-              container cron) can drive it. Authenticate with the <code>CRON_SECRET</code> you set in the environment:
+              Scheduled work is exposed as secured endpoints, so any scheduler (Netlify scheduled functions, n8n,
+              GitHub Actions, a container cron) can drive it. Authenticate with the <code>CRON_SECRET</code> you set in the environment:
             </p>
             <pre className="overflow-x-auto rounded-lg bg-muted p-3 text-[11px]">{`curl -X POST https://your-domain/api/cron/all \\
   -H "Authorization: Bearer $CRON_SECRET"`}</pre>
