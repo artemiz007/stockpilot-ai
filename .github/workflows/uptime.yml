@@ -1,20 +1,23 @@
 name: Uptime
 
-# Checks the live health endpoint from GitHub's servers, not from Netlify.
-# An outage at Netlify is caught too, because this job does not run there.
-# On failure it sends an email with Resend, then marks the run red so the
-# failure also shows in the Actions list.
+# Checks the live site from GitHub's servers, not from Netlify, so an outage
+# at Netlify is caught too. It checks two URLs: the health endpoint and the
+# home page, so a broken app with a working database is still caught.
+#
+# One email when the site goes down, one email when it comes back. The last
+# result is kept in the Actions cache, so a failure that lasts an hour sends
+# one message, not six.
 
 on:
   schedule:
-    # Every 10 minutes. GitHub can start a scheduled run late by a few minutes.
     - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
-      send_test:
-        description: "Send a test alert email"
-        type: boolean
-        default: false
+      simulate:
+        description: "Test switch. none = normal check, down = fake outage, test = one test email"
+        type: choice
+        options: [none, down, test]
+        default: none
 
 permissions:
   contents: read
@@ -23,64 +26,134 @@ jobs:
   health:
     name: Health check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
-      - name: Check https://stockpilotai.trade/api/health
+      - name: Restore the last result
+        uses: actions/cache/restore@v4
+        with:
+          path: .uptime
+          key: uptime-state-${{ github.run_id }}
+          restore-keys: uptime-state-
+
+      - name: Check the health endpoint and the home page
         id: check
+        env:
+          SIMULATE: ${{ inputs.simulate }}
         run: |
           set -u
-          url="https://stockpilotai.trade/api/health"
+          mkdir -p .uptime
+
+          prev="up"
+          old_since=""
+          if [ -f .uptime/state.json ]; then
+            prev="$(jq -r '.status // "up"' .uptime/state.json)"
+            old_since="$(jq -r '.since // ""' .uptime/state.json)"
+          fi
+          if [ "$prev" != "down" ]; then prev="up"; fi
+
+          now="up"
+          detail=""
           code="000"
-          body=""
-          for attempt in 1 2 3; do
-            code="$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$url" || echo 000)"
-            body="$(head -c 400 /tmp/health.json 2>/dev/null | tr -d '\n' || true)"
-            if [ "$code" = "200" ] && printf '%s' "$body" | grep -q '"status":"ok"'; then
-              echo "OK on attempt ${attempt}: HTTP 200 ${body}"
-              echo "ok=true" >> "$GITHUB_OUTPUT"
-              exit 0
+
+          check_url() {
+            url="$1"
+            needle="$2"
+            attempt=1
+            while [ "$attempt" -le 3 ]; do
+              code="$(curl -sS -o /tmp/page.out -w '%{http_code}' --max-time 20 "$url" || echo 000)"
+              body="$(head -c 4000 /tmp/page.out 2>/dev/null | tr -d '\n' || true)"
+              if [ "$code" = "200" ] && printf '%s' "$body" | grep -qi -- "$needle"; then
+                echo "OK ${url} HTTP 200 on attempt ${attempt}"
+                return 0
+              fi
+              echo "Attempt ${attempt} for ${url}: HTTP ${code}"
+              if [ "$attempt" -lt 3 ]; then sleep 20; fi
+              attempt=$((attempt + 1))
+            done
+            detail="${url} answered HTTP ${code} without the expected text."
+            return 1
+          }
+
+          if [ "${SIMULATE:-none}" = "down" ]; then
+            echo "Simulated outage. No request was sent."
+            now="down"
+            detail="Simulated outage. The site was not checked."
+          else
+            check_url "https://stockpilotai.trade/api/health" '"status":"ok"' || now="down"
+            if [ "$now" = "up" ]; then
+              check_url "https://stockpilotai.trade/" "StockPilot AI" || now="down"
             fi
-            echo "Attempt ${attempt} failed: HTTP ${code} ${body}"
-            if [ "$attempt" -lt 3 ]; then sleep 30; fi
-          done
-          echo "Three checks failed."
-          echo "ok=false" >> "$GITHUB_OUTPUT"
-          echo "code=${code}" >> "$GITHUB_OUTPUT"
+          fi
+
+          stamp="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          changed="false"
+          since="${old_since:-$stamp}"
+          if [ "$now" != "$prev" ]; then
+            changed="true"
+            since="$stamp"
+          fi
+
           {
-            echo "body<<END_OF_BODY"
-            printf '%s\n' "${body}"
-            echo "END_OF_BODY"
+            echo "now=${now}"
+            echo "prev=${prev}"
+            echo "changed=${changed}"
+            echo "since=${since}"
+            echo "detail=${detail:-All checks passed.}"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Send alert email
-        if: steps.check.outputs.ok != 'true' || inputs.send_test
+          if [ "${SIMULATE:-none}" != "test" ]; then
+            jq -n --arg s "$now" --arg since "$since" --arg at "$stamp" \
+              '{status:$s, since:$since, checkedAt:$at}' > .uptime/state.json
+            echo "Saved state:"
+            cat .uptime/state.json
+          fi
+
+          echo "Previous: ${prev} | Now: ${now} | Changed: ${changed}"
+
+      - name: Email when the state changes
+        if: steps.check.outputs.changed == 'true' || inputs.simulate == 'test'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_FROM: ${{ secrets.EMAIL_FROM }}
           ALERT_TO: ${{ secrets.PLATFORM_EMAIL }}
-          CODE: ${{ steps.check.outputs.code }}
-          BODY: ${{ steps.check.outputs.body }}
-          IS_TEST: ${{ inputs.send_test }}
+          NOW: ${{ steps.check.outputs.now }}
+          SINCE: ${{ steps.check.outputs.since }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+          IS_TEST: ${{ inputs.simulate }}
         run: |
           set -eu
           site="https://stockpilotai.trade"
-          if [ "${IS_TEST:-false}" = "true" ]; then
+          checked="The check runs every 10 minutes and tests ${site}/api/health and ${site}/."
+
+          if [ "${IS_TEST:-none}" = "test" ]; then
             subject="[TEST] StockPilot AI uptime alert"
-            text="This is a test of the uptime alert. No outage was found."
+            text="This is a test of the uptime alert. The site was not checked and the saved state did not change.\n\n${checked}"
+          elif [ "$NOW" = "down" ]; then
+            subject="StockPilot AI is DOWN"
+            text="The site stopped answering at ${SINCE}.\n\nWhat failed: ${DETAIL}\n\n${checked}\n\nThis is the only message for this outage. You will get one more email when the site is back."
           else
-            subject="StockPilot AI health check failed: HTTP ${CODE:-no response}"
-            text="The health check failed three times at $(date -u '+%Y-%m-%d %H:%M UTC').\nURL: ${site}/api/health\nHTTP: ${CODE:-no response}\nBody: ${BODY:-no body}\n\nThe site may be down. Check the Netlify dashboard and the function logs.\n\nThis message repeats every 10 minutes until the site answers again."
+            subject="StockPilot AI is back UP"
+            text="The site answered correctly again at ${SINCE}.\n\nIt was down since the outage started, and the last failed check is described here: ${DETAIL}\n\n${checked}\n\nNo more emails until the next outage."
           fi
-          payload="$(jq -n --arg f "$ALERT_FROM" --arg t "$ALERT_TO" --arg s "$subject" --arg b "$text" '{from:$f, to:[$t], subject:$s, text:$b}')"
+
+          payload="$(jq -n --arg f "$ALERT_FROM" --arg t "$ALERT_TO" --arg s "$subject" --arg b "$text" \
+            '{from:$f, to:[$t], subject:$s, text:$b}')"
           curl -sS -X POST https://api.resend.com/emails \
             -H "Authorization: Bearer ${RESEND_API_KEY}" \
             -H "Content-Type: application/json" \
             -d "$payload" \
             -w '\nHTTP %{http_code}\n'
 
-      - name: Mark the run as failed
-        if: steps.check.outputs.ok != 'true'
+      - name: Save the new result
+        if: always() && inputs.simulate != 'test'
+        uses: actions/cache/save@v4
+        with:
+          path: .uptime
+          key: uptime-state-${{ github.run_id }}
+
+      - name: Mark the run as failed while the site is down
+        if: steps.check.outputs.now == 'down' && inputs.simulate != 'test'
         run: |
-          echo "The health endpoint did not answer with status ok."
+          echo "The site is down: ${{ steps.check.outputs.detail }}"
           exit 1
