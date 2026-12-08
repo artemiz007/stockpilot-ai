@@ -1,0 +1,86 @@
+name: Uptime
+
+# Checks the live health endpoint from GitHub's servers, not from Netlify.
+# An outage at Netlify is caught too, because this job does not run there.
+# On failure it sends an email with Resend, then marks the run red so the
+# failure also shows in the Actions list.
+
+on:
+  schedule:
+    # Every 10 minutes. GitHub can start a scheduled run late by a few minutes.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      send_test:
+        description: "Send a test alert email"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check https://stockpilotai.trade/api/health
+        id: check
+        run: |
+          set -u
+          url="https://stockpilotai.trade/api/health"
+          code="000"
+          body=""
+          for attempt in 1 2 3; do
+            code="$(curl -sS -o /tmp/health.json -w '%{http_code}' --max-time 20 "$url" || echo 000)"
+            body="$(head -c 400 /tmp/health.json 2>/dev/null | tr -d '\n' || true)"
+            if [ "$code" = "200" ] && printf '%s' "$body" | grep -q '"status":"ok"'; then
+              echo "OK on attempt ${attempt}: HTTP 200 ${body}"
+              echo "ok=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed: HTTP ${code} ${body}"
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          echo "Three checks failed."
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          echo "code=${code}" >> "$GITHUB_OUTPUT"
+          {
+            echo "body<<END_OF_BODY"
+            printf '%s\n' "${body}"
+            echo "END_OF_BODY"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Send alert email
+        if: steps.check.outputs.ok != 'true' || inputs.send_test
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM: ${{ secrets.EMAIL_FROM }}
+          ALERT_TO: ${{ secrets.PLATFORM_EMAIL }}
+          CODE: ${{ steps.check.outputs.code }}
+          BODY: ${{ steps.check.outputs.body }}
+          IS_TEST: ${{ inputs.send_test }}
+        run: |
+          set -eu
+          site="https://stockpilotai.trade"
+          if [ "${IS_TEST:-false}" = "true" ]; then
+            subject="[TEST] StockPilot AI uptime alert"
+            text="This is a test of the uptime alert. No outage was found."
+          else
+            subject="StockPilot AI health check failed: HTTP ${CODE:-no response}"
+            text="The health check failed three times at $(date -u '+%Y-%m-%d %H:%M UTC').\nURL: ${site}/api/health\nHTTP: ${CODE:-no response}\nBody: ${BODY:-no body}\n\nThe site may be down. Check the Netlify dashboard and the function logs.\n\nThis message repeats every 10 minutes until the site answers again."
+          fi
+          payload="$(jq -n --arg f "$ALERT_FROM" --arg t "$ALERT_TO" --arg s "$subject" --arg b "$text" '{from:$f, to:[$t], subject:$s, text:$b}')"
+          curl -sS -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer ${RESEND_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$payload" \
+            -w '\nHTTP %{http_code}\n'
+
+      - name: Mark the run as failed
+        if: steps.check.outputs.ok != 'true'
+        run: |
+          echo "The health endpoint did not answer with status ok."
+          exit 1
