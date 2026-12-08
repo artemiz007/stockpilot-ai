@@ -124,17 +124,17 @@ jobs:
         run: |
           set -eu
           site="https://stockpilotai.trade"
-          checked="The check runs every 10 minutes and tests ${site}/api/health and ${site}/."
+          checked="The check runs every 10 minutes. It tests ${site}/api/health and ${site}/."
 
           if [ "${IS_TEST:-none}" = "test" ]; then
             subject="[TEST] StockPilot AI uptime alert"
-            text="This is a test of the uptime alert. The site was not checked and the saved state did not change.\n\n${checked}"
+            text="$(printf '%b' "This is a test of the uptime alert. The site was not checked and the saved result did not change.\n\n${checked}")"
           elif [ "$NOW" = "down" ]; then
             subject="StockPilot AI is DOWN"
-            text="The site stopped answering at ${SINCE}.\n\nWhat failed: ${DETAIL}\n\n${checked}\n\nThis is the only message for this outage. You will get one more email when the site is back."
+            text="$(printf '%b' "The site stopped answering at ${SINCE}.\n\nWhat failed: ${DETAIL}\n\n${checked}\n\nThis is the only message for this outage. You will get one more email when the site is back.")"
           else
             subject="StockPilot AI is back UP"
-            text="The site answered correctly again at ${SINCE}.\n\nIt was down since the outage started, and the last failed check is described here: ${DETAIL}\n\n${checked}\n\nNo more emails until the next outage."
+            text="$(printf '%b' "The site answers correctly again as of ${SINCE}.\n\n${checked}\n\nNothing to do. No more emails until the next outage.")"
           fi
 
           payload="$(jq -n --arg f "$ALERT_FROM" --arg t "$ALERT_TO" --arg s "$subject" --arg b "$text" \
