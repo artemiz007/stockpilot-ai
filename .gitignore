@@ -30,3 +30,6 @@ backups/
 
 # Local Netlify folder
 .netlify
+
+# Local Netlify build-hook URL (credential)
+.netlify-build-hook
