@@ -33,3 +33,6 @@ backups/
 
 # Local Netlify build-hook URL (credential)
 .netlify-build-hook
+
+# One-off secret handoff for credential rotation (never commit)
+.rotate/
