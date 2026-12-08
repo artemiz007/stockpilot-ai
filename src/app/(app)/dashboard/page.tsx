@@ -249,13 +249,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </CardContent>
       </Card>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="stagger mt-4 grid gap-3 sm:grid-cols-3">
         {[
           { href: "/assistant", icon: Sparkles, title: "Ask the AI assistant", body: "“What should I purchase tomorrow?”" },
           { href: "/analytics", icon: TrendingDown, title: "Review wastage", body: "Find the products leaking margin." },
           { href: "/reports", icon: CalendarClock, title: "Schedule reports", body: "Daily, weekly and monthly summaries." },
         ].map((item) => (
-          <Link key={item.href} href={item.href} className="card-surface flex items-start gap-3 p-4 transition-colors hover:border-primary/40">
+          <Link key={item.href} href={item.href} className="card-surface card-interactive flex items-start gap-3 p-4 transition-colors hover:border-primary/40">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary">
               <item.icon className="h-4 w-4" />
             </span>
