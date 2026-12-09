@@ -45,3 +45,33 @@ jobs:
 
       - name: Run tests
         run: bun run test
+
+  # Read-only Paddle pre-flight (scripts/paddle-check.mjs). It never creates,
+  # changes or deletes anything in Paddle; it only asks whether the key, the
+  # verification, the checkout domain, the six prices and the webhook are healthy.
+  # Push only: a pull request from a fork cannot read repository secrets.
+  paddle:
+    name: Paddle pre-flight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the Paddle account (read-only)
+        env:
+          PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+          PADDLE_ENV: live
+        run: |
+          if [ -z "${PADDLE_API_KEY}" ]; then
+            echo "PADDLE_API_KEY is empty. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          node scripts/paddle-check.mjs
