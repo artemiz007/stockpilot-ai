@@ -54,7 +54,6 @@ jobs:
     name: Paddle pre-flight
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.event_name == 'push'
 
     steps:
       - name: Checkout
@@ -67,7 +66,7 @@ jobs:
 
       - name: Check the Paddle account (read-only)
         env:
-          PADDLE_API_KEY: ${{ secrets.PADDLE_API_KEY }}
+          PADDLE_API_KEY: pdl_live_deliberately_wrong_key_for_a_red_run_0000
           PADDLE_ENV: live
         run: |
           if [ -z "${PADDLE_API_KEY}" ]; then
