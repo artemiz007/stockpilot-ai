@@ -36,3 +36,4 @@ backups/
 
 # One-off secret handoff for credential rotation (never commit)
 .rotate/
+.paddle-write-key*
