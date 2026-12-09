@@ -46,7 +46,7 @@ export default async function BillingPage({
   return (
     <div>
       <PageHeader
-        title="Billing & plan"
+        title="Billing"
         description="Change plan, download invoices and manage renewal."
       />
 

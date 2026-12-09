@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
         description="Real counts from the production database — no sample metrics."
         actions={
           <Button asChild size="sm" variant="outline">
-            <Link href="/admin/automation">Automation status <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/admin/automation">Scheduled jobs <ArrowUpRight className="h-3.5 w-3.5" /></Link>
           </Button>
         }
       />
@@ -94,7 +94,7 @@ export default async function AdminOverviewPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             {[
-              ["Failed automation (7d)", overview.failures.failed_jobs],
+              ["Failed jobs (7d)", overview.failures.failed_jobs],
               ["Failed payment events (30d)", overview.failures.failed_payments],
               ["Failed notifications (7d)", overview.failures.failed_notifications],
               ["Open support tickets", overview.failures.open_tickets],
@@ -119,8 +119,8 @@ export default async function AdminOverviewPage() {
 
       <Card className="mt-4">
         <CardHeader className="flex-row items-center justify-between">
-          <CardTitle>Newest businesses</CardTitle>
-          <Button asChild size="sm" variant="ghost"><Link href="/admin/customers">All customers</Link></Button>
+          <CardTitle>Newest workspaces</CardTitle>
+          <Button asChild size="sm" variant="ghost"><Link href="/admin/customers">All workspaces</Link></Button>
         </CardHeader>
         <CardContent className="p-0">
           <Table>

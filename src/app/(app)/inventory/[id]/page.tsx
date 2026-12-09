@@ -177,7 +177,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           <Card>
             <CardHeader>
-              <CardTitle>Details</CardTitle>
+              <CardTitle>Buying details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               {[

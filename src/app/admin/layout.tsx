@@ -21,8 +21,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Badge tone="warning">platform</Badge>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business app</Link>
-            <Link href="/account" className="text-xs text-sidebar-muted hover:text-white">Account</Link>
+            <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business dashboard</Link>
+            <Link href="/account" className="text-xs text-sidebar-muted hover:text-white">Profile</Link>
             <span className="hidden text-xs text-sidebar-muted sm:inline">{user.email}</span>
             <ThemeToggle />
             <form action={logoutAction}>

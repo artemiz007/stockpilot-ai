@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/field";
 import { Table, TBody, TD, TH, THead, TR, EmptyState } from "@/components/ui/table";
 import { formatDate } from "@/lib/utils";
 
-export const metadata = { title: "Admin · Customers" };
+export const metadata = { title: "Admin · Workspaces" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminCustomersPage() {
@@ -19,7 +19,7 @@ export default async function AdminCustomersPage() {
   return (
     <div>
       <PageHeader
-        title="Customers"
+        title="Workspaces"
         description="Every registered business, its owner, plan and status. Suspending an account immediately blocks workspace access while retaining data."
       />
 

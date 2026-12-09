@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Your account" };
+export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -45,7 +45,7 @@ export default async function AccountPage() {
       </header>
 
       <main className="container-page max-w-2xl py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Your account</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your sign-in details and password. Business-wide settings live under Settings.
         </p>

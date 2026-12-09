@@ -24,7 +24,7 @@ export default async function LowStockPage() {
   return (
     <div>
       <PageHeader
-        title="Low stock & reorder"
+        title="Low stock"
         description="Products at or below their minimum level, with suggested purchase quantities. Suggestions are estimates — nothing is ordered automatically."
         actions={
           <Button asChild variant="outline" size="sm">

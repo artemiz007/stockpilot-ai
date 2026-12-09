@@ -57,7 +57,7 @@ export default async function PurchaseOrdersPage() {
           <EmptyState
             title="No purchase orders yet"
             description="Create one from the low-stock page using the suggested quantities."
-            action={<Button asChild size="sm"><Link href="/low-stock">Open suggestions</Link></Button>}
+            action={<Button asChild size="sm"><Link href="/low-stock">View reorder suggestions</Link></Button>}
           />
         </Card>
       ) : (

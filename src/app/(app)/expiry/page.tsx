@@ -13,7 +13,7 @@ import { EmptyState, Table, TBody, TD, TH, THead, TR } from "@/components/ui/tab
 import { resolveAlertAction } from "@/app/actions/inventory";
 import { formatDate } from "@/lib/utils";
 
-export const metadata = { title: "Expiry management" };
+export const metadata = { title: "Expiry dates" };
 export const dynamic = "force-dynamic";
 
 export default async function ExpiryPage() {
@@ -33,7 +33,7 @@ export default async function ExpiryPage() {
   return (
     <div>
       <PageHeader
-        title="Expiry management"
+        title="Expiry dates"
         description={`Batches with expiry dates for ${ctx.business.name}. Value at risk in the next 30 days: ${formatMoney(overview.atRiskValue, currency)}.`}
         actions={
           <Button asChild variant="outline" size="sm">

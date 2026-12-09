@@ -86,7 +86,7 @@ export default async function ReportsPage() {
                       <TD><Badge tone={r.status === "sent" ? "success" : "muted"}>{r.status}</Badge></TD>
                       <TD className="text-xs text-muted-foreground">{formatDate(r.created_at)}</TD>
                       <TD align="right">
-                        <Button asChild size="sm" variant="outline"><Link href={`/reports/${r.id}`}>View</Link></Button>
+                        <Button asChild size="sm" variant="outline"><Link href={`/reports/${r.id}`}>Open report</Link></Button>
                       </TD>
                     </TR>
                   ))}

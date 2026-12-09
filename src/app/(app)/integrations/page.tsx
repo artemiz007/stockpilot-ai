@@ -55,7 +55,7 @@ export default async function IntegrationsPage() {
   return (
     <div>
       <PageHeader
-        title="Integrations & automation"
+        title="Integrations"
         description="Configured status is read from server environment variables — keys never reach the browser."
       />
 

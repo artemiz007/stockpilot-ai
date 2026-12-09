@@ -87,7 +87,7 @@ export default async function SettingsPage() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Account</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Your profile</CardTitle></CardHeader>
           <CardContent>
             <AccountForms
               fullName={ctx.user.full_name}

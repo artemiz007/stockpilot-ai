@@ -51,7 +51,7 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/inventory", label: "Inventory", icon: PackageSearch },
   { href: "/movements", label: "Stock movements", icon: ScanBarcode },
-  { href: "/expiry", label: "Expiry", icon: CalendarClock, badgeKey: "expiring" as const },
+  { href: "/expiry", label: "Expiry dates", icon: CalendarClock, badgeKey: "expiring" as const },
   { href: "/low-stock", label: "Low stock", icon: BellRing, badgeKey: "low" as const },
   { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
   { href: "/assistant", label: "AI assistant", icon: Sparkles },
@@ -137,12 +137,12 @@ export function AppShell(props: ShellProps) {
       {nav}
 
       <div className="mt-3 shrink-0 space-y-2 px-3">
-        <Link href="/account" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
+        <Link href="/account" aria-label="Profile" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-white">
             {initials(props.userName || props.userEmail)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-white">{props.userName || "Account"}</span>
+            <span className="block truncate text-xs font-medium text-white">{props.userName || "Your profile"}</span>
             <span className="block truncate text-[10px] text-sidebar-muted">{props.role === "owner" ? "Owner" : "Staff"}</span>
           </span>
         </Link>
@@ -203,7 +203,7 @@ export function AppShell(props: ShellProps) {
 
         {!props.verified ? (
           <div className="border-b border-warning/30 bg-warning-soft px-4 py-2 text-xs text-warning">
-            Your email address is not verified yet. Open {"Account"} from the sidebar to resend the verification link.
+            Your email address is not verified yet. Open {"Your profile"} from the sidebar to resend the verification link.
           </div>
         ) : null}
 

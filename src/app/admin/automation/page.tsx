@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TBody, TD, TH, THead, TR, EmptyState } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/utils";
 
-export const metadata = { title: "Admin · Automation" };
+export const metadata = { title: "Admin · Scheduled jobs" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminAutomationPage() {
@@ -17,7 +17,7 @@ export default async function AdminAutomationPage() {
   return (
     <div>
       <PageHeader
-        title="Automation"
+        title="Scheduled jobs"
         description="Scheduled jobs run per business with per-day deduplication, three retries and a recorded result. Trigger a job manually for support or verification."
         actions={
           <form action={runAutomationAction}>
