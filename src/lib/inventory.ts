@@ -131,7 +131,7 @@ export async function recordMovement(input: MovementInput): Promise<MovementResu
       const required = Math.abs(delta);
       if (input.batchId) {
         const batchRes = await tx.query<any>(
-          `select id, quantity from inventory_batches where id=$1 and product_id=$2 for update`,
+          `select id, quantity, unit_cost from inventory_batches where id=$1 and product_id=$2 for update`,
           [input.batchId, input.productId],
         );
         const batch = batchRes.rows[0];
@@ -141,10 +141,10 @@ export async function recordMovement(input: MovementInput): Promise<MovementResu
         }
         await tx.query(`update inventory_batches set quantity = quantity - $2, updated_at = now() where id=$1`, [input.batchId, required]);
         allocations.push({ batchId: input.batchId, quantity: required });
-        await insertTx(input.batchId, -required, num(product.purchase_price));
+        await insertTx(input.batchId, -required, num(batch.unit_cost) || num(product.purchase_price));
       } else {
         const batchRes = await tx.query<any>(
-          `select id, quantity, expiry_date, created_at from inventory_batches
+          `select id, quantity, unit_cost, expiry_date, created_at from inventory_batches
            where product_id=$1 and quantity > 0 order by expiry_date nulls last, created_at asc for update`,
           [input.productId],
         );
@@ -162,7 +162,7 @@ export async function recordMovement(input: MovementInput): Promise<MovementResu
             pick.quantity,
           ]);
           allocations.push({ batchId: pick.batch.id, quantity: pick.quantity });
-          await insertTx(pick.batch.id, -pick.quantity, num(product.purchase_price));
+          await insertTx(pick.batch.id, -pick.quantity, num(pick.batch.unit_cost) || num(product.purchase_price));
         }
       }
     }

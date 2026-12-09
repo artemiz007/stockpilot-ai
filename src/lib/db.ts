@@ -139,7 +139,11 @@ export async function ensureSchema(): Promise<void> {
       } catch (error) {
         console.error("seed skipped", error);
       }
-    })();
+    })().catch((error) => {
+      // Do not cache a failure: the next request should try the migration again.
+      schemaReady = null;
+      throw error;
+    });
   }
   return schemaReady;
 }

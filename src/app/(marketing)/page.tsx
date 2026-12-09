@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReorderCalculator } from "@/components/marketing/reorder-calculator";
 import {
   ArrowRight,
   BellRing,
@@ -158,6 +159,20 @@ export default async function HomePage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="border-b border-border py-16">
+        <div className="container-page grid gap-8 md:grid-cols-[0.85fr_1.15fr] md:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-primary">The sum that stops a stock-out</p>
+            <h2 className="mt-2 text-balance text-3xl font-semibold tracking-tight">Know the number before you run out</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              StockPilot AI runs this sum for every product, every night, then turns it into an order you can send. Move a
+              slider and watch the reorder point change.
+            </p>
+          </div>
+          <ReorderCalculator />
         </div>
       </section>
 
