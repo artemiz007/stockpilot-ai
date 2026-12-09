@@ -32,7 +32,7 @@ export async function submitContact(_prev: { error?: string; ok?: boolean } | nu
   });
 
   // Email the team. The ticket alone is invisible until someone opens the dashboard.
-  const inbox = (process.env.PLATFORM_EMAIL || "support@stockpilotai.trade").trim();
+  const inbox = (process.env.PLATFORM_EMAIL || "billing@stockpilotai.trade").trim();
   const delivered = await sendTransactionalEmail({
     to: inbox,
     replyTo: parsed.data.email,
