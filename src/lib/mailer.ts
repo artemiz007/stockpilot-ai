@@ -5,12 +5,21 @@ import { emailConfigured, emailReplyToHeader } from "@/lib/notifications";
  * Sends a transactional message. Returns false when the email channel is not
  * configured (local development), so callers can surface a usable link instead
  * of silently dropping the message.
+ *
+ * Pass `replyTo` when the reader should answer someone other than the sender
+ * (for example a contact-form visitor).
  */
-export async function sendTransactionalEmail(input: { to: string; subject: string; body: string }): Promise<boolean> {
+export async function sendTransactionalEmail(input: {
+  to: string;
+  subject: string;
+  body: string;
+  replyTo?: string;
+}): Promise<boolean> {
   if (!emailConfigured()) {
     console.info(`[mailer] email not configured — would send "${input.subject}" to ${input.to}`);
     return false;
   }
+  const replyTo = (input.replyTo || "").trim() || emailReplyToHeader().reply_to?.[0];
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -18,7 +27,7 @@ export async function sendTransactionalEmail(input: { to: string; subject: strin
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [input.to],
-        ...emailReplyToHeader(),
+        ...(replyTo ? { reply_to: [replyTo] } : emailReplyToHeader()),
         subject: input.subject,
         text: input.body,
       }),
