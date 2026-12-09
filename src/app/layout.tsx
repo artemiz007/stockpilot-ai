@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ClickRipple } from "@/components/ui/click-ripple";
 
 export const metadata: Metadata = {
   title: {
@@ -29,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f9fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#070c14" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f6fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b16" },
   ],
 };
 
@@ -42,7 +43,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {/* Slow colour field. It sits behind the page and ignores the pointer. */}
+        <div className="aurora" aria-hidden="true" />
+        <ClickRipple />
+        <div className="relative z-10">{children}</div>
+      </body>
     </html>
   );
 }

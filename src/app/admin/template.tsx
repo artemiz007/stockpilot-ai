@@ -4,5 +4,5 @@
  * The animation and its reduced-motion opt-out live in globals.css.
  */
 export default function AdminTemplate({ children }: { children: React.ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  return <div className="route-fade">{children}</div>;
 }

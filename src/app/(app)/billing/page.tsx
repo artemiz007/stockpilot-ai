@@ -105,7 +105,7 @@ export default async function BillingPage({
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="bar-animate h-full rounded-full bg-primary"
                     style={{ width: `${Math.min(100, (usage.products / Math.max(1, ent.productLimit)) * 100)}%` }}
                   />
                 </div>
@@ -117,7 +117,7 @@ export default async function BillingPage({
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="bar-animate h-full rounded-full bg-primary"
                     style={{ width: `${Math.min(100, (usage.members / Math.max(1, ent.staffLimit + 1)) * 100)}%` }}
                   />
                 </div>

@@ -75,7 +75,7 @@ export default async function HomePage() {
               <Sparkles className="h-3 w-3" /> Built for food inventory
             </Badge>
             <h1 className="text-4xl font-semibold tracking-tight md:text-6xl">
-              Stop counting stock.
+              Stop counting stock.{" "}
               <br className="hidden sm:block" />
               <span className="text-primary">Start knowing it.</span>
             </h1>

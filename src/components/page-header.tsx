@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/domain";
+import { CountUp } from "@/components/ui/count-up";
 
 export function PageHeader({
   title,
@@ -45,12 +46,14 @@ export function StatCard({
     success: "text-success",
   }[tone];
   return (
-    <div className="card-surface p-4">
+    <div className="card-surface lift p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         {icon ? <span className="text-muted-foreground">{icon}</span> : null}
       </div>
-      <p className={cn("mt-2 text-2xl font-semibold tracking-tight", toneClass)}>{value}</p>
+      <p className={cn("mt-2 text-2xl font-semibold tracking-tight tabular-nums", toneClass)}>
+        {typeof value === "number" ? <CountUp value={value} /> : value}
+      </p>
       {hint ? <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
