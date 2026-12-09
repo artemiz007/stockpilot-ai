@@ -584,7 +584,16 @@ export async function processPaddleEvent(event: {
      on conflict (provider, event_id) do nothing returning id`,
     [eventId, eventType, JSON.stringify(event)],
   );
-  if (claimed.length === 0) return { status: "duplicate" };
+  if (claimed.length === 0) {
+    // Paddle retries a delivery it did not get a 2xx for. If our earlier attempt
+    // failed, run it again instead of dropping the event as a duplicate.
+    const retried = await sql<{ id: string }>(
+      `update payment_events set status='processed', error=null
+        where provider='paddle' and event_id=$1 and status='failed' returning id`,
+      [eventId],
+    );
+    if (retried.length === 0) return { status: "duplicate" };
+  }
 
   try {
     switch (eventType) {
@@ -664,6 +673,12 @@ export async function processPaddleEvent(event: {
       case "customer.updated": {
         const data = event.data ?? {};
         if (!data.id) return { status: "ignored", note: "missing customer id" };
+        // customer.* events carry no custom_data, so fall back to the business
+        // that already owns this Paddle customer id.
+        const linked = await sqlOne<{ business_id: string }>(
+          `select business_id from subscriptions where provider_customer_id=$1 limit 1`,
+          [data.id],
+        );
         // Upsert on the Paddle id: deliveries are at-least-once, so a repeat
         // must update the same row instead of adding a second customer.
         await execute(
@@ -673,7 +688,7 @@ export async function processPaddleEvent(event: {
              email = excluded.email,
              business_id = coalesce(customers.business_id, excluded.business_id),
              updated_at = now()`,
-          [data.id, String(data.email ?? ""), paddleEventBusinessId(data)],
+          [data.id, String(data.email ?? ""), paddleEventBusinessId(data) ?? linked?.business_id ?? null],
         );
         return { status: "processed" };
       }

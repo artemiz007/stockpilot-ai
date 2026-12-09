@@ -9,6 +9,21 @@ export const metadata: Metadata = {
   description:
     "StockPilot AI tracks inventory, batches and expiry dates for groceries, restaurants and warehouses — with low-stock alerts, reorder suggestions, automated reports and an AI assistant that answers from your real data.",
   applicationName: "StockPilot AI",
+  metadataBase: new URL("https://stockpilotai.trade"),
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "StockPilot AI",
+    url: "https://stockpilotai.trade",
+    title: "StockPilot AI — AI inventory & expiry management for food businesses",
+    description:
+      "Track stock, batches and expiry dates, get low-stock alerts and ask an AI assistant that answers from your real inventory data.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "StockPilot AI — AI inventory & expiry management",
+    description: "Inventory, batch expiry and low-stock alerts for food businesses, with an AI assistant on your real data.",
+  },
   keywords: ["inventory management", "expiry tracking", "restaurant inventory", "grocery software", "stock alerts", "AI inventory assistant"],
 };
 

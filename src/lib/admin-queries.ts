@@ -91,7 +91,8 @@ export async function customerList() {
 export async function subscriptionList() {
   return sql<any>(
     `select s.*, b.name as business_name, b.status as business_status, p.code as plan_code, p.name as plan_name,
-            p.monthly_price, p.annual_price, p.currency s join businesses b on b.id=s.business_id join plans p on p.id=s.plan_id
+            p.monthly_price, p.annual_price, p.currency
+     from subscriptions s join businesses b on b.id=s.business_id join plans p on p.id=s.plan_id
      where b.deleted_at is null order by s.updated_at desc limit 300`,
   );
 }
