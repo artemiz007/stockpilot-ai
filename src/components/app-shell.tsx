@@ -114,7 +114,7 @@ export function AppShell(props: ShellProps) {
   );
 
   const sidebarInner = (
-    <div className="flex h-full flex-col bg-sidebar py-4">
+    <div className="glass-sidebar flex h-full flex-col py-4">
       <Link href="/dashboard" className="mb-4 flex shrink-0 items-center gap-2 px-5 text-sm font-semibold text-white">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Boxes className="h-4 w-4" />
@@ -179,7 +179,7 @@ export function AppShell(props: ShellProps) {
       ) : null}
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur">
+        <header className="glass-bar sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">
             <Menu className="h-4 w-4" />
           </Button>
