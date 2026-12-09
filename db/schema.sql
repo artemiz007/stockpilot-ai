@@ -262,6 +262,18 @@ create table if not exists plans (
   updated_at timestamptz not null default now()
 );
 
+-- Paddle customers, mirrored from customer.created / customer.updated.
+-- Keyed by the Paddle customer id, so a replayed delivery upserts and never
+-- inserts a second row. business_id is filled from custom_data when present.
+create table if not exists customers (
+  customer_id text primary key,
+  email text not null default '',
+  business_id uuid references businesses(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists idx_customers_business on customers (business_id);
+
 create table if not exists subscriptions (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references businesses(id) on delete cascade,

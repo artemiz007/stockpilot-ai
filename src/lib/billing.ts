@@ -535,6 +535,23 @@ export async function processStripeEvent(event: Stripe.Event): Promise<{ status:
 
 /* -------------------------------------------------------- paddle webhooks */
 
+/**
+ * Does this subscription status grant paid access?
+ *
+ * Only the real status counts. A scheduled change (cancel or pause at the end of
+ * the period) does not revoke access, because the customer has paid for the
+ * current period. Access ends when Paddle actually reports "canceled".
+ */
+export function subscriptionGrantsAccess(status: string | null | undefined): boolean {
+  return status === "active" || status === "trialing";
+}
+
+/** Reads the mirrored subscription and says whether it grants paid access now. */
+export async function hasPaidAccess(businessId: string): Promise<boolean> {
+  const row = await sqlOne<{ status: string }>(`select status from subscriptions where business_id=$1`, [businessId]);
+  return subscriptionGrantsAccess(row?.status);
+}
+
 const PADDLE_STATUS_MAP: Record<string, string> = {
   active: "active",
   trialing: "trialing",
@@ -600,6 +617,7 @@ export async function processPaddleEvent(event: {
         return { status: "processed" };
       }
 
+      case "subscription.created":
       case "subscription.updated":
       case "subscription.canceled": {
         const data = event.data ?? {};
@@ -639,6 +657,24 @@ export async function processPaddleEvent(event: {
             body: "We could not charge your card for the StockPilot AI subscription. Update your payment method to keep full access. Your data is safe and remains readable.",
           });
         }
+        return { status: "processed" };
+      }
+
+      case "customer.created":
+      case "customer.updated": {
+        const data = event.data ?? {};
+        if (!data.id) return { status: "ignored", note: "missing customer id" };
+        // Upsert on the Paddle id: deliveries are at-least-once, so a repeat
+        // must update the same row instead of adding a second customer.
+        await execute(
+          `insert into customers (customer_id, email, business_id)
+           values ($1,$2,$3)
+           on conflict (customer_id) do update set
+             email = excluded.email,
+             business_id = coalesce(customers.business_id, excluded.business_id),
+             updated_at = now()`,
+          [data.id, String(data.email ?? ""), paddleEventBusinessId(data)],
+        );
         return { status: "processed" };
       }
 
