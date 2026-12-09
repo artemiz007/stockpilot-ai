@@ -94,6 +94,56 @@
   --glass-sidebar: color-mix(in srgb, var(--sidebar) 86%, transparent);
 }
 
+
+/* ---------- colour themes ----------
+   Each theme keeps the layout and changes only the accent family, the soft
+   tints and the colour field behind the page. Light and dark each have their
+   own values, so contrast stays strong in both. */
+html:not(.dark)[data-accent="emerald"] {
+  --primary: #047857; --primary-hover: #065f46; --primary-soft: #e6f9f1;
+  --accent: #eafaf3; --ring: #10b981; --glow: rgba(16, 185, 129, 0.32);
+  --aurora-1: rgba(16, 185, 129, 0.20); --aurora-2: rgba(45, 212, 191, 0.16); --aurora-3: rgba(250, 204, 21, 0.10);
+}
+.dark[data-accent="emerald"] {
+  --primary: #6ee7b7; --primary-hover: #a7f3d0; --primary-soft: #05291f;
+  --accent: #06251c; --ring: #34d399; --glow: rgba(52, 211, 153, 0.32);
+  --aurora-1: rgba(16, 185, 129, 0.20); --aurora-2: rgba(45, 212, 191, 0.14); --aurora-3: rgba(250, 204, 21, 0.07);
+  --primary-foreground: #04140f;
+}
+html:not(.dark)[data-accent="ocean"] {
+  --primary: #0e7490; --primary-hover: #155e75; --primary-soft: #e6f6fb;
+  --accent: #e9f8fd; --ring: #06b6d4; --glow: rgba(6, 182, 212, 0.32);
+  --aurora-1: rgba(14, 165, 233, 0.20); --aurora-2: rgba(6, 182, 212, 0.16); --aurora-3: rgba(250, 204, 21, 0.09);
+}
+.dark[data-accent="ocean"] {
+  --primary: #67e8f9; --primary-hover: #a5f3fc; --primary-soft: #052631;
+  --accent: #05222c; --ring: #22d3ee; --glow: rgba(34, 211, 238, 0.32);
+  --aurora-1: rgba(14, 165, 233, 0.20); --aurora-2: rgba(6, 182, 212, 0.15); --aurora-3: rgba(250, 204, 21, 0.06);
+  --primary-foreground: #04151a;
+}
+html:not(.dark)[data-accent="rose"] {
+  --primary: #be123c; --primary-hover: #9f1239; --primary-soft: #fdebef;
+  --accent: #fdeef1; --ring: #f43f5e; --glow: rgba(244, 63, 94, 0.30);
+  --aurora-1: rgba(244, 63, 94, 0.18); --aurora-2: rgba(217, 70, 239, 0.14); --aurora-3: rgba(251, 191, 36, 0.10);
+}
+.dark[data-accent="rose"] {
+  --primary: #fb7185; --primary-hover: #fda4af; --primary-soft: #2c0b14;
+  --accent: #280a12; --ring: #fb7185; --glow: rgba(251, 113, 133, 0.30);
+  --aurora-1: rgba(244, 63, 94, 0.18); --aurora-2: rgba(217, 70, 239, 0.13); --aurora-3: rgba(251, 191, 36, 0.06);
+  --primary-foreground: #1c0409;
+}
+html:not(.dark)[data-accent="violet"] {
+  --primary: #7c3aed; --primary-hover: #6d28d9; --primary-soft: #f3ecff;
+  --accent: #f5efff; --ring: #8b5cf6; --glow: rgba(139, 92, 246, 0.34);
+  --aurora-1: rgba(139, 92, 246, 0.22); --aurora-2: rgba(217, 70, 239, 0.16); --aurora-3: rgba(251, 191, 36, 0.10);
+}
+.dark[data-accent="violet"] {
+  --primary: #c4b5fd; --primary-hover: #ddd6fe; --primary-soft: #1d1240;
+  --accent: #1a1038; --ring: #a78bfa; --glow: rgba(167, 139, 250, 0.34);
+  --aurora-1: rgba(139, 92, 246, 0.22); --aurora-2: rgba(217, 70, 239, 0.15); --aurora-3: rgba(251, 191, 36, 0.06);
+  --primary-foreground: #140a26;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

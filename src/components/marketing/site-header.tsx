@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Boxes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemePicker } from "@/components/theme-picker";
 import { getCurrentUser } from "@/lib/auth";
 
 const NAV = [
@@ -43,6 +44,7 @@ export async function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1.5">
+          <ThemePicker />
           <ThemeToggle />
           {signedIn ? (
             <Button asChild size="sm" className="hidden sm:inline-flex">

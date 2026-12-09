@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemePicker } from "@/components/theme-picker";
 import { logoutAction } from "@/app/actions/auth";
 import { cn, initials } from "@/lib/utils";
 
@@ -198,6 +199,7 @@ export function AppShell(props: ShellProps) {
               <Badge tone="danger">Subscription inactive</Badge>
             </Link>
           ) : null}
+          <ThemePicker />
           <ThemeToggle />
         </header>
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSuperAdmin } from "@/lib/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemePicker } from "@/components/theme-picker";
 import { Badge } from "@/components/ui/badge";
 import { logoutAction } from "@/app/actions/auth";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -24,6 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business dashboard</Link>
             <Link href="/account" className="text-xs text-sidebar-muted hover:text-white">Profile</Link>
             <span className="hidden text-xs text-sidebar-muted sm:inline">{user.email}</span>
+            <ThemePicker />
             <ThemeToggle />
             <form action={logoutAction}>
               <button type="submit" className="text-xs text-sidebar-muted hover:text-white">Sign out</button>
