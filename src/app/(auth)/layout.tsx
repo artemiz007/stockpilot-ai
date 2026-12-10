@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Boxes, ShieldCheck, CalendarClock, Bot } from "lucide-react";
+import { ShieldCheck, CalendarClock, Bot } from "lucide-react";
+import { BrandMark } from "@/components/brand-logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="pointer-events-none absolute inset-0 opacity-20 grid-lines" aria-hidden />
         <Link href="/" className="relative flex items-center gap-2 text-base font-semibold text-white">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Boxes className="h-4 w-4" />
+            <BrandMark className="h-[18px] w-[18px]" />
           </span>
           StockPilot AI
         </Link>
@@ -41,7 +42,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-sm">
           <Link href="/" className="mb-8 flex items-center gap-2 text-sm font-semibold lg:hidden">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Boxes className="h-4 w-4" />
+              <BrandMark className="h-[18px] w-[18px]" />
             </span>
             StockPilot AI
           </Link>

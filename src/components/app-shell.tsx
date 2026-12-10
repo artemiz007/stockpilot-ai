@@ -6,7 +6,6 @@ import { useState } from "react";
 import {
   BarChart3,
   BellRing,
-  Boxes,
   CalendarClock,
   CreditCard,
   FileText,
@@ -30,6 +29,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { logoutAction } from "@/app/actions/auth";
 import { cn, initials } from "@/lib/utils";
+import { BrandMark } from "@/components/brand-logo";
 
 export type ShellProps = {
   businessName: string;
@@ -118,7 +118,7 @@ export function AppShell(props: ShellProps) {
     <div className="glass-sidebar flex h-full flex-col py-4">
       <Link href="/dashboard" className="mb-4 flex shrink-0 items-center gap-2 px-5 text-sm font-semibold text-white">
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <Boxes className="h-4 w-4" />
+          <BrandMark className="h-[18px] w-[18px]" />
         </span>
         StockPilot <span className="text-primary">AI</span>
       </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Boxes } from "lucide-react";
+import { BrandMark } from "@/components/brand-logo";
 
 export function SiteFooter() {
   return (
@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 font-semibold">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Boxes className="h-4 w-4" />
+              <BrandMark className="h-[18px] w-[18px]" />
             </span>
             StockPilot AI
           </div>

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Boxes } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { getCurrentUser } from "@/lib/auth";
+import { BrandMark } from "@/components/brand-logo";
 
 const NAV = [
   { href: "/features", label: "Features" },
@@ -26,7 +26,7 @@ export async function SiteHeader() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Boxes className="h-4 w-4" />
+            <BrandMark className="h-[18px] w-[18px]" />
           </span>
           StockPilot <span className="text-primary">AI</span>
         </Link>

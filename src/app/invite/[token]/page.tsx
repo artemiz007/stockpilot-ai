@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Boxes } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { sqlOne } from "@/lib/db";
 import { acceptInviteAction } from "@/app/actions/team";
 import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/ui/feedback";
+import { BrandMark } from "@/components/brand-logo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Accept invitation" };
@@ -68,7 +68,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="card-surface w-full max-w-md p-8">
         <Link href="/" className="mb-6 flex items-center gap-2 text-sm font-semibold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Boxes className="h-4 w-4" />
+            <BrandMark className="h-[18px] w-[18px]" />
           </span>
           StockPilot AI
         </Link>

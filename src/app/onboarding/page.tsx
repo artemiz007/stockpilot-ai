@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Boxes } from "lucide-react";
 import { getCurrentUser, listMemberships } from "@/lib/auth";
 import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/brand-logo";
 
 export const metadata = { title: "Set up your business" };
 
@@ -21,7 +21,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
         <div className="container-page flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-semibold">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Boxes className="h-4 w-4" />
+              <BrandMark className="h-[18px] w-[18px]" />
             </span>
             StockPilot <span className="text-primary">AI</span>
           </Link>
