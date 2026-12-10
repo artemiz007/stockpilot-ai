@@ -8,10 +8,45 @@ import { Banner, SubmitButton } from "@/components/ui/feedback";
 
 export function PlanEditor({ plan, subscribers }: { plan: any; subscribers: number }) {
   const [state, action] = useActionState(updatePlanAction, null);
+  const saved = state?.saved;
+  // Show the values the server just saved. A re-render alone keeps old checkbox state.
+  const view = saved
+    ? {
+        ...plan,
+        monthly_price: saved.monthly,
+        annual_price: saved.annual,
+        trial_days: saved.trialDays,
+        product_limit: saved.productLimit,
+        staff_limit: saved.staffLimit,
+        team_chat_enabled: saved.teamChatEnabled,
+        is_active: saved.isActive,
+      }
+    : plan;
   return (
-    <form action={action} className="space-y-2 rounded-lg border border-border p-3">
+    <div className="space-y-2 rounded-lg border border-border p-3">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok ? <Banner tone="success">{state.message}</Banner> : null}
+      <PlanEditorFields
+        key={`${plan.id}-${saved?.at ?? plan.updated_at ?? ""}`}
+        plan={view}
+        subscribers={subscribers}
+        action={action}
+      />
+    </div>
+  );
+}
+
+function PlanEditorFields({
+  plan,
+  subscribers,
+  action,
+}: {
+  plan: any;
+  subscribers: number;
+  action: (formData: FormData) => void;
+}) {
+  return (
+    <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={plan.id} />
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{plan.name}</p>

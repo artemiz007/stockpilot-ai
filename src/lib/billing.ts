@@ -70,7 +70,7 @@ function stripe(): Stripe {
 export async function listPlans() {
   return sql<any>(
     `select id, code, name, description, monthly_price, annual_price, currency, product_limit, staff_limit,
-            features, ai_enabled, whatsapp_enabled, advanced_analytics, team_chat_enabled, trial_days, is_active, sort_order
+            features, ai_enabled, whatsapp_enabled, advanced_analytics, team_chat_enabled, trial_days, is_active, sort_order, updated_at
      from plans where is_active = true order by sort_order asc`,
   ).then((rows) =>
     rows.map((r) => ({

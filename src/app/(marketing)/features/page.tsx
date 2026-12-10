@@ -7,6 +7,7 @@ import {
   FileSpreadsheet,
   Landmark,
   LayoutDashboard,
+  MessagesSquare,
   PackageSearch,
   RefreshCw,
   ScanBarcode,
@@ -83,6 +84,17 @@ const SECTIONS = [
       "Role checks on the server for every action",
       "Staff limits enforced by your plan",
       "Audit log of sensitive actions",
+    ],
+  },
+  {
+    icon: MessagesSquare,
+    title: "Team chat",
+    body: "One shared room per business, so the shop floor and the office read the same note.",
+    points: [
+      "Included on plans where the owner turns it on",
+      "Every owner and staff member sees the same room",
+      "Messages are scoped to your business on every request",
+      "Text only: no files, no direct messages, no noise",
     ],
   },
   {

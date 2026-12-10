@@ -231,7 +231,7 @@ export default async function BillingPage({
                   {formatMoney(plan.annual_price, plan.currency)}/year{saving > 0 ? ` · save ${saving}%` : ""}
                 </p>
                 <ul className="space-y-1 text-[11px] text-muted-foreground">
-                  {plan.features.slice(0, 4).map((f: string) => <li key={f}>• {f}</li>)}
+                  {plan.features.map((f: string) => <li key={f}>• {f}</li>)}
                 </ul>
                 <PlanActions planCode={plan.code} current={current} planName={plan.name} checkoutEnabled={paymentsLive} />
               </CardContent>

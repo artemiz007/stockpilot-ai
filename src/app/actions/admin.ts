@@ -8,7 +8,7 @@ import { runScheduledJob, SCHEDULED_JOBS, type JobName } from "@/lib/automation"
 import { nextPeriodEnd } from "@/lib/domain";
 import { notifyOwner } from "@/lib/notifications";
 
-type Result = { error?: string; ok?: boolean; message?: string };
+type Result = { error?: string; ok?: boolean; message?: string; saved?: any };
 
 async function admin() {
   const user = await requireSuperAdmin();
@@ -121,7 +121,20 @@ export async function updatePlanAction(_prev: Result | null, formData: FormData)
   await audit({ actorId: adminUser.id, actorEmail: adminUser.email, action: "admin.plan_updated", entity: "plan", entityId: id, metadata: { monthly, annual, productLimit } });
   revalidatePath("/admin/settings");
   revalidatePath("/pricing");
-  return { ok: true, message: "Plan updated. New prices apply to new checkouts immediately." };
+  return {
+    ok: true,
+    message: "Plan updated. New prices apply to new checkouts immediately.",
+    saved: {
+      at: Date.now(),
+      monthly,
+      annual,
+      productLimit,
+      staffLimit,
+      trialDays,
+      teamChatEnabled,
+      isActive,
+    },
+  };
 }
 
 export async function updatePlatformSettingsAction(_prev: Result | null, formData: FormData): Promise<Result> {

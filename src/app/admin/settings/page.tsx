@@ -30,6 +30,10 @@ export default async function AdminSettingsPage() {
             {plans.map((plan) => (
               <PlanEditor key={plan.id} plan={plan} subscribers={overview.distribution.find((d) => d.code === plan.code)?.subscribers ?? 0} />
             ))}
+            <p className="text-[10px] leading-relaxed text-muted-foreground">
+              Team chat is a setting on each plan. It turns the Team chat menu on for that plan, and adds or removes
+              &quot;Team chat&quot; on its pricing card.
+            </p>
           </CardContent>
         </Card>
 
