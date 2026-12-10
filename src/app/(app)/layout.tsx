@@ -19,6 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       isSuperAdmin={ctx.user.is_super_admin}
       planName={ctx.entitlements.planName}
       planCode={ctx.entitlements.planCode}
+      teamChatEnabled={ctx.entitlements.teamChat}
       access={ctx.entitlements.access}
       trialDaysLeft={ctx.entitlements.trialDaysLeft}
       unread={0}

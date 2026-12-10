@@ -41,6 +41,7 @@ export type ShellProps = {
   isSuperAdmin: boolean;
   planName: string;
   planCode: string;
+  teamChatEnabled: boolean;
   access: "full" | "read_only" | "none";
   trialDaysLeft: number | null;
   unread: number;
@@ -57,7 +58,7 @@ const NAV = [
   { href: "/expiry", label: "Expiry dates", icon: CalendarClock, badgeKey: "expiring" as const },
   { href: "/low-stock", label: "Low stock", icon: BellRing, badgeKey: "low" as const },
   { href: "/automations", label: "Automations", icon: Zap },
-  { href: "/chat", label: "Team chat", icon: MessagesSquare },
+  { href: "/chat", label: "Team chat", icon: MessagesSquare, teamChat: true },
   { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
   { href: "/assistant", label: "AI assistant", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
@@ -73,7 +74,9 @@ export function AppShell(props: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const items = NAV.filter((item) => !item.ownerOnly || props.role === "owner");
+  const items = NAV.filter(
+    (item) => (!item.ownerOnly || props.role === "owner") && (!("teamChat" in item) || props.teamChatEnabled),
+  );
 
   const nav = (
     <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">

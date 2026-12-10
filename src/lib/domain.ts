@@ -257,6 +257,13 @@ export function localDateParts(date: Date, timezone: string) {
 
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "incomplete" | "paused";
 
+/** Team chat is a Professional and Enterprise feature. */
+export const TEAM_CHAT_PLANS = ["professional", "enterprise"];
+
+export function teamChatEnabled(planCode: string | null | undefined): boolean {
+  return TEAM_CHAT_PLANS.includes(String(planCode || "").toLowerCase());
+}
+
 export type Entitlements = {
   access: "full" | "read_only" | "none";
   planCode: string;
@@ -266,6 +273,7 @@ export type Entitlements = {
   aiEnabled: boolean;
   whatsappEnabled: boolean;
   advancedAnalytics: boolean;
+  teamChat: boolean;
   trialDaysLeft: number | null;
   status: SubscriptionStatus | "none";
 };
@@ -288,6 +296,7 @@ export function computeEntitlements(
       aiEnabled: false,
       whatsappEnabled: false,
       advancedAnalytics: false,
+      teamChat: false,
       trialDaysLeft: null,
       status: "none",
     };
@@ -301,6 +310,7 @@ export function computeEntitlements(
     aiEnabled: plan.ai_enabled,
     whatsappEnabled: plan.whatsapp_enabled,
     advancedAnalytics: plan.advanced_analytics,
+    teamChat: teamChatEnabled(plan.code),
   };
 
   if (!subscription) {

@@ -1,13 +1,17 @@
 import { NextResponse } from "next/server";
 import { requireBusiness } from "@/lib/auth";
+import { TEAM_CHAT_PLANS } from "@/lib/domain";
 import { listTeamMessages, postTeamMessage } from "@/lib/chat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const PLAN_ERROR = `Team chat is included in the ${TEAM_CHAT_PLANS.map((code) => code[0].toUpperCase() + code.slice(1)).join(" and ")} plans.`;
+
 /** New messages since a timestamp, for the open chat page. */
 export async function GET(request: Request) {
   const ctx = await requireBusiness();
+  if (!ctx.entitlements.teamChat) return NextResponse.json({ error: PLAN_ERROR }, { status: 403 });
   const url = new URL(request.url);
   const after = url.searchParams.get("after");
   const messages = await listTeamMessages(ctx.business.id, { after });
@@ -16,6 +20,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const ctx = await requireBusiness();
+  if (!ctx.entitlements.teamChat) return NextResponse.json({ error: PLAN_ERROR }, { status: 403 });
   let payload: any = null;
   try {
     payload = await request.json();

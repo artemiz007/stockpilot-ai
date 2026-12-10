@@ -1,15 +1,37 @@
+import Link from "next/link";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { listTeamMessages } from "@/lib/chat";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { TeamChat } from "@/components/chat/team-chat";
+import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Team chat" };
 export const dynamic = "force-dynamic";
 
 export default async function ChatPage() {
   const ctx = await requireBusiness();
+
+  if (!ctx.entitlements.teamChat) {
+    return (
+      <div>
+        <PageHeader title="Team chat" description="One room for everyone at your business." />
+        <Card>
+          <CardContent className="space-y-3 p-6 text-sm">
+            <p className="text-muted-foreground">
+              Team chat is included in the Professional and Enterprise plans. Your {ctx.entitlements.planName} plan does
+              not include it. Upgrade in Billing to open one room for your whole team.
+            </p>
+            <Button asChild>
+              <Link href="/billing">Compare plans</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const [messages, members] = await Promise.all([
     listTeamMessages(ctx.business.id, { limit: 100 }),
     sql<any>(
