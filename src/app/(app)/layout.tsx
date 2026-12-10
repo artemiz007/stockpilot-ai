@@ -1,6 +1,7 @@
 import { requireBusiness } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { openAlerts } from "@/lib/queries";
+import { sqlOne } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const alerts = await openAlerts(ctx.business.id).catch(() => []);
   const lowStockCount = alerts.filter((a) => a.type === "low_stock").length;
   const expiringCount = alerts.filter((a) => a.type === "expiring").length;
+  const pendingApprovals =
+    ctx.membership.role === "owner"
+      ? Number(
+          (
+            await sqlOne<{ count: string }>(
+              `select count(*)::text as count from purchase_orders where business_id=$1 and status='pending_approval'`,
+              [ctx.business.id],
+            )
+          )?.count ?? 0,
+        )
+      : 0;
 
   return (
     <AppShell
@@ -25,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       unread={0}
       lowStockCount={lowStockCount}
       expiringCount={expiringCount}
+      pendingApprovals={pendingApprovals}
       verified={Boolean(ctx.user.email_verified_at)}
     >
       {children}

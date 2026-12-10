@@ -15,6 +15,7 @@ export const EXTRA_SEAT_PRICE = 4;
 export const CUSTOM_FEATURES: QuoteFeature[] = [
   { id: "ai", label: "AI inventory assistant", price: 9, hint: "Ask questions in plain language" },
   { id: "automations", label: "Automations", price: 9, hint: "Draft orders, expiry rescue, dead stock" },
+  { id: "chat", label: "Team chat", price: 4, hint: "One shared room for your whole team" },
   { id: "whatsapp", label: "WhatsApp alerts", price: 6, hint: "Alerts on a phone number" },
   { id: "analytics", label: "Advanced analytics", price: 12, hint: "Usage trends and wastage charts" },
   { id: "priority", label: "Priority support", price: 15, hint: "One business day, named contact" },

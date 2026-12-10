@@ -99,7 +99,7 @@ export async function receivePurchaseOrderAction(formData: FormData): Promise<vo
     `select id, reference, status from purchase_orders where id=$1 and business_id=$2`,
     [id, ctx.business.id],
   );
-  if (!po || !["approved", "pending_approval"].includes(po.status)) redirect("/purchase-orders?error=state");
+  if (!po || po.status !== "approved") redirect("/purchase-orders?error=state");
 
   const items = await sql<any>(
     `select product_id, quantity, unit_cost from purchase_order_items where purchase_order_id=$1`,
@@ -119,7 +119,10 @@ export async function receivePurchaseOrderAction(formData: FormData): Promise<vo
     });
   }
 
-  await execute(`update purchase_orders set status='received', updated_at=now() where id=$1 and business_id=$2`, [id, ctx.business.id]);
+  await execute(
+    `update purchase_orders set status='received', updated_at=now() where id=$1 and business_id=$2 and status='approved'`,
+    [id, ctx.business.id],
+  );
   await audit({
     businessId: ctx.business.id,
     actorId: ctx.user.id,

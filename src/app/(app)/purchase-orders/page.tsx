@@ -24,7 +24,8 @@ export default async function PurchaseOrdersPage() {
     `select po.*, s.name as supplier_name,
             (select count(*) from purchase_order_items i where i.purchase_order_id=po.id)::int as item_count
      from purchase_orders po left join suppliers s on s.id=po.supplier_id
-     where po.business_id=$1 order by po.created_at desc limit 60`,
+     where po.business_id=$1
+     order by case po.status when 'pending_approval' then 0 else 1 end, po.created_at desc limit 60`,
     [ctx.business.id],
   );
   const items = await sql<any>(
@@ -39,6 +40,7 @@ export default async function PurchaseOrdersPage() {
     return acc;
   }, {});
   const isOwner = ctx.membership.role === "owner";
+  const pendingCount = orders.filter((po) => po.status === "pending_approval").length;
 
   return (
     <div>
@@ -51,6 +53,13 @@ export default async function PurchaseOrdersPage() {
           </Button>
         }
       />
+
+      {isOwner && pendingCount > 0 ? (
+        <div className="mb-4 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
+          {pendingCount} order(s) wait for your approval. Open the order below and choose Approve before stock is
+          received.
+        </div>
+      ) : null}
 
       {orders.length === 0 ? (
         <Card>
@@ -101,7 +110,7 @@ export default async function PurchaseOrdersPage() {
                       <Button type="submit" size="sm">Approve</Button>
                     </form>
                   ) : null}
-                  {["approved", "pending_approval"].includes(po.status) ? (
+                  {po.status === "approved" ? (
                     <form action={receivePurchaseOrderAction}>
                       <input type="hidden" name="id" value={po.id} />
                       <Button type="submit" size="sm" variant="outline">Mark received</Button>

@@ -47,6 +47,7 @@ export type ShellProps = {
   unread: number;
   lowStockCount: number;
   expiringCount: number;
+  pendingApprovals: number;
   verified: boolean;
   children: React.ReactNode;
 };
@@ -59,7 +60,7 @@ const NAV = [
   { href: "/low-stock", label: "Low stock", icon: BellRing, badgeKey: "low" as const },
   { href: "/automations", label: "Automations", icon: Zap },
   { href: "/chat", label: "Team chat", icon: MessagesSquare, teamChat: true },
-  { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
+  { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart, badgeKey: "approvals" as const },
   { href: "/assistant", label: "AI assistant", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/reports", label: "Reports", icon: FileText },
@@ -82,7 +83,14 @@ export function AppShell(props: ShellProps) {
     <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        const badge = item.badgeKey === "low" ? props.lowStockCount : item.badgeKey === "expiring" ? props.expiringCount : 0;
+        const badge =
+          item.badgeKey === "low"
+            ? props.lowStockCount
+            : item.badgeKey === "expiring"
+              ? props.expiringCount
+              : item.badgeKey === "approvals"
+                ? props.pendingApprovals
+                : 0;
         return (
           <Link
             key={item.href}
