@@ -1,14 +1,14 @@
 -- Base seed data: subscription plans (pricing is editable from the super-admin dashboard),
 -- FAQ knowledge base and global platform settings.
 
-insert into plans (code, name, description, monthly_price, annual_price, currency, product_limit, staff_limit, features, ai_enabled, whatsapp_enabled, advanced_analytics, trial_days, sort_order)
+insert into plans (code, name, description, monthly_price, annual_price, currency, product_limit, staff_limit, features, ai_enabled, whatsapp_enabled, advanced_analytics, team_chat_enabled, trial_days, sort_order)
 values
   ('starter', 'Starter', 'For small shops that need expiry and low-stock alerts.', 15, 150, 'USD', 100, 1,
-   '["100 products","Basic inventory","Expiry alerts","Low-stock alerts","Monthly reports"]', false, false, false, 14, 1),
+   '["100 products","Basic inventory","Expiry alerts","Low-stock alerts","Monthly reports"]', false, false, false, false, 14, 1),
   ('business', 'Business', 'Full inventory control with AI assistant and WhatsApp alerts.', 29, 290, 'USD', 1000, 5,
-   '["1,000 products","Full inventory management","AI assistant","WhatsApp alerts","Automated reports","Reorder recommendations"]', true, true, false, 14, 2),
+   '["1,000 products","Full inventory management","AI assistant","WhatsApp alerts","Automated reports","Reorder recommendations"]', true, true, false, false, 14, 2),
   ('professional', 'Professional', 'Advanced analytics, more staff and priority support.', 59, 590, 'USD', 10000, 25,
-   '["Higher product limits","Advanced analytics","Multiple staff accounts","Advanced reporting","Priority support","Additional automation","Team chat"]', true, true, true, 14, 3)
+   '["Higher product limits","Advanced analytics","Multiple staff accounts","Advanced reporting","Priority support","Additional automation","Team chat"]', true, true, true, true, 14, 3)
 on conflict (code) do nothing;
 
 insert into faq_articles (slug, question, answer, category, sort_order) values

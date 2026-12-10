@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireBusiness } from "@/lib/auth";
-import { TEAM_CHAT_PLANS } from "@/lib/domain";
 import { listTeamMessages, postTeamMessage } from "@/lib/chat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PLAN_ERROR = `Team chat is included in the ${TEAM_CHAT_PLANS.map((code) => code[0].toUpperCase() + code.slice(1)).join(" and ")} plans.`;
+const PLAN_ERROR = "Team chat is not included in your plan.";
 
 /** New messages since a timestamp, for the open chat page. */
 export async function GET(request: Request) {

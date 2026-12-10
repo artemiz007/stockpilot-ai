@@ -128,7 +128,7 @@ export async function loadEntitlements(businessId: string): Promise<{
 }> {
   const row = await sqlOne<any>(
     `select s.*, p.id as plan_id, p.code, p.name as plan_name, p.product_limit, p.staff_limit,
-            p.ai_enabled, p.whatsapp_enabled, p.advanced_analytics, p.trial_days, p.monthly_price, p.annual_price, p.currency as plan_currency
+            p.ai_enabled, p.whatsapp_enabled, p.advanced_analytics, p.team_chat_enabled, p.trial_days, p.monthly_price, p.annual_price, p.currency as plan_currency
      from subscriptions s join plans p on p.id = s.plan_id
      where s.business_id = $1`,
     [businessId],
@@ -144,6 +144,7 @@ export async function loadEntitlements(businessId: string): Promise<{
     ai_enabled: row.ai_enabled,
     whatsapp_enabled: row.whatsapp_enabled,
     advanced_analytics: row.advanced_analytics,
+    team_chat_enabled: row.team_chat_enabled,
     trial_days: row.trial_days,
     monthly_price: Number(row.monthly_price),
     annual_price: Number(row.annual_price),

@@ -20,8 +20,8 @@ export default async function ChatPage() {
         <Card>
           <CardContent className="space-y-3 p-6 text-sm">
             <p className="text-muted-foreground">
-              Team chat is included in the Professional and Enterprise plans. Your {ctx.entitlements.planName} plan does
-              not include it. Upgrade in Billing to open one room for your whole team.
+              Team chat is not included in your {ctx.entitlements.planName} plan. Upgrade in Billing to open one room
+              for your whole team.
             </p>
             <Button asChild>
               <Link href="/billing">Compare plans</Link>

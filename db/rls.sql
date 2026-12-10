@@ -64,6 +64,12 @@ alter table sessions enable row level security;
 alter table plans enable row level security;
 alter table faq_articles enable row level security;
 alter table app_settings enable row level security;
+alter table automation_rules enable row level security;
+alter table automation_findings enable row level security;
+alter table team_messages enable row level security;
+alter table plan_quotes enable row level security;
+alter table customers enable row level security;
+alter table rate_limits enable row level security;
 
 -- ---- identity -------------------------------------------------------------
 drop policy if exists users_self on users;
@@ -95,7 +101,7 @@ begin
   foreach t in array array[
     'product_categories','suppliers','products','inventory_batches','stock_transactions','stock_alerts',
     'purchase_orders','notifications','notification_preferences','subscriptions','invoices','reports',
-    'ai_usage_logs','audit_logs','automation_jobs','invites'
+    'ai_usage_logs','audit_logs','automation_jobs','invites','automation_rules','automation_findings','team_messages'
   ] loop
     execute format('drop policy if exists %I_member_select on %I', t, t);
     execute format('create policy %I_member_select on %I for select using (is_business_member(business_id))', t, t);
@@ -145,6 +151,7 @@ create policy plans_public_read on plans for select using (is_active = true);
 drop policy if exists faq_public_read on faq_articles;
 create policy faq_public_read on faq_articles for select using (is_public = true);
 
+-- plan_quotes, customers and rate_limits are service-role only: no tenant policy on purpose.
 -- payment_events and app_settings are intentionally NOT readable by tenants;
 -- only the service role (server) touches them.
 

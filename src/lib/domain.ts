@@ -257,13 +257,6 @@ export function localDateParts(date: Date, timezone: string) {
 
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "canceled" | "incomplete" | "paused";
 
-/** Team chat is a Professional and Enterprise feature. */
-export const TEAM_CHAT_PLANS = ["professional", "enterprise"];
-
-export function teamChatEnabled(planCode: string | null | undefined): boolean {
-  return TEAM_CHAT_PLANS.includes(String(planCode || "").toLowerCase());
-}
-
 export type Entitlements = {
   access: "full" | "read_only" | "none";
   planCode: string;
@@ -280,7 +273,7 @@ export type Entitlements = {
 
 /** Derive entitlements from plan + subscription rows. Never trust the client for this. */
 export function computeEntitlements(
-  plan: { code: string; name: string; product_limit: number; staff_limit: number; ai_enabled: boolean; whatsapp_enabled: boolean; advanced_analytics: boolean; trial_days: number } | null,
+  plan: { code: string; name: string; product_limit: number; staff_limit: number; ai_enabled: boolean; whatsapp_enabled: boolean; advanced_analytics: boolean; team_chat_enabled: boolean; trial_days: number } | null,
   subscription:
     | { status: SubscriptionStatus; trial_ends_at?: string | Date | null; current_period_end?: string | Date | null }
     | null,
@@ -310,11 +303,11 @@ export function computeEntitlements(
     aiEnabled: plan.ai_enabled,
     whatsappEnabled: plan.whatsapp_enabled,
     advancedAnalytics: plan.advanced_analytics,
-    teamChat: teamChatEnabled(plan.code),
+    teamChat: plan.team_chat_enabled,
   };
 
   if (!subscription) {
-    return { ...base, access: "read_only", trialDaysLeft: null, status: "none", aiEnabled: false, whatsappEnabled: false };
+    return { ...base, access: "read_only", trialDaysLeft: null, status: "none", aiEnabled: false, whatsappEnabled: false, teamChat: false };
   }
 
   const trialEnd = subscription.trial_ends_at ? new Date(subscription.trial_ends_at) : null;
@@ -325,21 +318,21 @@ export function computeEntitlements(
       const days = Math.ceil((trialEnd.getTime() - now.getTime()) / 86_400_000);
       return { ...base, access: "full", trialDaysLeft: days, status: "trialing" };
     }
-    return { ...base, access: "read_only", trialDaysLeft: 0, status: "past_due", aiEnabled: false, whatsappEnabled: false };
+    return { ...base, access: "read_only", trialDaysLeft: 0, status: "past_due", aiEnabled: false, whatsappEnabled: false, teamChat: false };
   }
 
   if (subscription.status === "active") {
     if (periodEnd && periodEnd.getTime() < now.getTime() - 3 * 86_400_000) {
-      return { ...base, access: "read_only", trialDaysLeft: null, status: "past_due" };
+      return { ...base, access: "read_only", trialDaysLeft: null, status: "past_due", aiEnabled: false, whatsappEnabled: false, teamChat: false };
     }
     return { ...base, access: "full", trialDaysLeft: null, status: "active" };
   }
 
   if (subscription.status === "past_due") {
-    return { ...base, access: "read_only", trialDaysLeft: null, status: "past_due", aiEnabled: false, whatsappEnabled: false };
+    return { ...base, access: "read_only", trialDaysLeft: null, status: "past_due", aiEnabled: false, whatsappEnabled: false, teamChat: false };
   }
 
-  return { ...base, access: "read_only", trialDaysLeft: null, status: subscription.status, aiEnabled: false, whatsappEnabled: false };
+  return { ...base, access: "read_only", trialDaysLeft: null, status: subscription.status, aiEnabled: false, whatsappEnabled: false, teamChat: false };
 }
 
 export function nextPeriodEnd(from: Date, interval: "month" | "year"): Date {

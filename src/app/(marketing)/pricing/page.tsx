@@ -9,7 +9,13 @@ import { PlanBuilder } from "@/components/marketing/plan-builder";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pricing" };
 
-const COMPARISON: { label: string; starter: boolean | string; business: boolean | string; professional: boolean | string }[] = [
+const COMPARISON: {
+  label: string;
+  starter?: boolean | string;
+  business?: boolean | string;
+  professional?: boolean | string;
+  flag?: "team_chat_enabled";
+}[] = [
   { label: "Tracked products", starter: "100", business: "1,000", professional: "10,000" },
   { label: "Staff accounts", starter: "1", business: "5", professional: "25" },
   { label: "Batch & expiry tracking", starter: true, business: true, professional: true },
@@ -20,6 +26,7 @@ const COMPARISON: { label: string; starter: boolean | string; business: boolean 
   { label: "WhatsApp alerts", starter: false, business: true, professional: true },
   { label: "Reorder recommendations", starter: false, business: true, professional: true },
   { label: "Advanced analytics", starter: false, business: false, professional: true },
+  { label: "Team chat", flag: "team_chat_enabled" },
   { label: "Audit log & exports", starter: false, business: true, professional: true },
   { label: "Priority support", starter: false, business: false, professional: true },
 ];
@@ -100,17 +107,21 @@ export default async function PricingPage() {
                 {COMPARISON.map((row) => (
                   <tr key={row.label}>
                     <td className="py-3 pr-4 text-sm">{row.label}</td>
-                    {[row.starter, row.business, row.professional].map((value, i) => (
-                      <td key={i} className="py-3 text-center">
-                        {typeof value === "string" ? (
-                          <span className="text-sm font-medium">{value}</span>
-                        ) : value ? (
-                          <CheckCircle2 className="mx-auto h-4 w-4 text-primary" />
-                        ) : (
-                          <Minus className="mx-auto h-4 w-4 text-muted-foreground/50" />
-                        )}
-                      </td>
-                    ))}
+                    {plans.map((plan) => {
+                      const values = row as Record<string, boolean | string | undefined>;
+                      const value = row.flag ? Boolean((plan as any)[row.flag]) : (values[plan.code] ?? false);
+                      return (
+                        <td key={plan.code} className="py-3 text-center">
+                          {typeof value === "string" ? (
+                            <span className="text-sm font-medium">{value}</span>
+                          ) : value ? (
+                            <CheckCircle2 className="mx-auto h-4 w-4 text-primary" />
+                          ) : (
+                            <Minus className="mx-auto h-4 w-4 text-muted-foreground/50" />
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

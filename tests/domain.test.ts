@@ -196,6 +196,7 @@ describe("entitlements", () => {
     ai_enabled: true,
     whatsapp_enabled: true,
     advanced_analytics: false,
+    team_chat_enabled: true,
     trial_days: 14,
   };
 
@@ -207,6 +208,7 @@ describe("entitlements", () => {
     expect(ent.access).toBe("full");
     expect(ent.trialDaysLeft).toBe(9);
     expect(ent.aiEnabled).toBe(true);
+    expect(ent.teamChat).toBe(true);
   });
 
   it("downgrades to read-only after the trial expires and disables paid features", () => {
@@ -214,6 +216,7 @@ describe("entitlements", () => {
     expect(ent.access).toBe("read_only");
     expect(ent.aiEnabled).toBe(false);
     expect(ent.whatsappEnabled).toBe(false);
+    expect(ent.teamChat).toBe(false);
   });
 
   it("keeps paid features for active subscriptions", () => {
@@ -225,6 +228,12 @@ describe("entitlements", () => {
   it("treats a long-expired paid period as past due", () => {
     const ent = computeEntitlements(plan, { status: "active", current_period_end: "2026-01-01T00:00:00Z" }, new Date("2026-12-01"));
     expect(ent.access).toBe("read_only");
+  });
+
+  it("follows the team chat flag on the plan row", () => {
+    const off = computeEntitlements({ ...plan, team_chat_enabled: false }, { status: "active", current_period_end: "2027-01-01T00:00:00Z" }, new Date("2026-12-01"));
+    expect(off.access).toBe("full");
+    expect(off.teamChat).toBe(false);
   });
 
   it("returns no access without a plan", () => {

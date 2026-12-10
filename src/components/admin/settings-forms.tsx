@@ -24,6 +24,9 @@ export function PlanEditor({ plan, subscribers }: { plan: any; subscribers: numb
         <Field label="Product limit"><Input name="productLimit" type="number" min="0" step="1" defaultValue={plan.product_limit} /></Field>
         <Field label="Staff limit"><Input name="staffLimit" type="number" min="0" step="1" defaultValue={plan.staff_limit} /></Field>
         <div className="flex items-end pb-1">
+          <Checkbox name="teamChatEnabled" label="Team chat" defaultChecked={plan.team_chat_enabled} />
+        </div>
+        <div className="flex items-end pb-1">
           <Checkbox name="isActive" label="Active" defaultChecked={plan.is_active} />
         </div>
       </div>

@@ -91,6 +91,7 @@ export async function updatePlanAction(_prev: Result | null, formData: FormData)
   const productLimit = Number(formData.get("productLimit"));
   const staffLimit = Number(formData.get("staffLimit"));
   const trialDays = Number(formData.get("trialDays"));
+  const teamChatEnabled = formData.get("teamChatEnabled") === "on";
   const isActive = formData.get("isActive") === "on";
 
   if (![monthly, annual, productLimit, staffLimit, trialDays].every((n) => Number.isFinite(n) && n >= 0)) {
@@ -98,10 +99,24 @@ export async function updatePlanAction(_prev: Result | null, formData: FormData)
   }
   if (annual > 0 && annual > monthly * 12) return { error: "Annual price should not exceed 12× the monthly price." };
 
+  const current = await sqlOne<{ features: unknown }>(`select features from plans where id=$1`, [id]);
+  if (!current) return { error: "That plan does not exist." };
+  let currentFeatures: string[] = [];
+  try {
+    currentFeatures = Array.isArray(current.features)
+      ? current.features.filter((feature): feature is string => typeof feature === "string")
+      : JSON.parse(String(current.features ?? "[]"));
+  } catch {
+    currentFeatures = [];
+  }
+  if (!Array.isArray(currentFeatures)) currentFeatures = [];
+  const features = currentFeatures.filter((feature) => feature !== "Team chat");
+  if (teamChatEnabled) features.push("Team chat");
+
   await execute(
-    `update plans set monthly_price=$2, annual_price=$3, product_limit=$4, staff_limit=$5, trial_days=$6, is_active=$7, updated_at=now()
+    `update plans set monthly_price=$2, annual_price=$3, product_limit=$4, staff_limit=$5, trial_days=$6, team_chat_enabled=$7, is_active=$8, features=$9, updated_at=now()
      where id=$1`,
-    [id, monthly, annual, productLimit, staffLimit, trialDays, isActive],
+    [id, monthly, annual, productLimit, staffLimit, trialDays, teamChatEnabled, isActive, JSON.stringify(features)],
   );
   await audit({ actorId: adminUser.id, actorEmail: adminUser.email, action: "admin.plan_updated", entity: "plan", entityId: id, metadata: { monthly, annual, productLimit } });
   revalidatePath("/admin/settings");

@@ -255,6 +255,7 @@ create table if not exists plans (
   ai_enabled boolean not null default false,
   whatsapp_enabled boolean not null default false,
   advanced_analytics boolean not null default false,
+  team_chat_enabled boolean not null default false,
   trial_days integer not null default 14,
   is_active boolean not null default true,
   sort_order integer not null default 0,
@@ -330,7 +331,9 @@ alter table businesses drop column if exists vat_rate;
 alter table businesses add column if not exists tax_number text;
 alter table invoices add column if not exists subtotal numeric(12,2);
 alter table invoices add column if not exists vat_amount numeric(12,2) not null default 0;
+alter table plans add column if not exists team_chat_enabled boolean not null default false;
 alter table invoices add column if not exists vat_rate numeric(5,2) not null default 0;
+
 
 -- ============ reports / AI ============
 create table if not exists reports (
@@ -449,6 +452,16 @@ create table if not exists app_settings (
   value jsonb not null,
   updated_at timestamptz not null default now()
 );
+
+-- one-time backfill: Professional and Enterprise plans get team chat on old databases
+with marker as (
+  insert into app_settings (key, value) values ('team_chat_backfill', 'true'::jsonb)
+  on conflict (key) do nothing
+  returning key
+)
+update plans set team_chat_enabled = true
+where code in ('professional', 'enterprise') and exists (select 1 from marker);
+
 
 create table if not exists rate_limits (
   key text primary key,
