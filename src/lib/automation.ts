@@ -2,6 +2,7 @@ import "server-only";
 import { sql, sqlOne, execute } from "@/lib/db";
 import { dailyRunKey, localDateParts, monthlyRunKey, weeklyRunKey } from "@/lib/domain";
 import { runExpiryScan } from "@/lib/inventory";
+import { runAutomations } from "@/lib/automations";
 import { generateReport } from "@/lib/reports";
 import { notifyOwner } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
@@ -10,6 +11,7 @@ export type JobName =
   | "expiry_scan"
   | "low_stock_scan"
   | "alert_digest"
+  | "automations"
   | "daily_report"
   | "weekly_report"
   | "monthly_report"
@@ -126,6 +128,13 @@ export async function runScheduledJob(
           return { checked: rows.length, alerts: created };
         });
         results.push({ businessId: business.id, ...res });
+      } else if (name === "automations") {
+        try {
+          const run = await runAutomations(business.id, { now });
+          results.push({ businessId: business.id, status: run.actions > 0 ? "success" : "skipped" });
+        } catch (error: any) {
+          results.push({ businessId: business.id, status: "failed", error: String(error?.message ?? error) });
+        }
       } else if (name === "alert_digest") {
         const res = await executeJob(name, dailyRunKey(name, now, tz), business.id, async () => {
           const rows = await sql<any>(
@@ -271,6 +280,7 @@ export async function runScheduledJob(
 export const SCHEDULED_JOBS: JobName[] = [
   "expiry_scan",
   "low_stock_scan",
+  "automations",
   "alert_digest",
   "daily_report",
   "weekly_report",

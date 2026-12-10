@@ -13,6 +13,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  MessagesSquare,
   PackageSearch,
   Plug,
   ScanBarcode,
@@ -22,6 +23,7 @@ import {
   Sparkles,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +56,8 @@ const NAV = [
   { href: "/movements", label: "Stock movements", icon: ScanBarcode },
   { href: "/expiry", label: "Expiry dates", icon: CalendarClock, badgeKey: "expiring" as const },
   { href: "/low-stock", label: "Low stock", icon: BellRing, badgeKey: "low" as const },
+  { href: "/automations", label: "Automations", icon: Zap },
+  { href: "/chat", label: "Team chat", icon: MessagesSquare },
   { href: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
   { href: "/assistant", label: "AI assistant", icon: Sparkles },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },

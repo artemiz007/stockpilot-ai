@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ShieldCheck, CalendarClock, Bot } from "lucide-react";
 import { BrandMark } from "@/components/brand-logo";
+import { ThemePicker } from "@/components/theme-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -40,12 +42,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-sm">
-          <Link href="/" className="mb-8 flex items-center gap-2 text-sm font-semibold lg:hidden">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <BrandMark className="h-[18px] w-[18px]" />
-            </span>
-            StockPilot AI
-          </Link>
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <Link href="/" className="flex items-center gap-2 text-sm font-semibold lg:hidden">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <BrandMark className="h-[18px] w-[18px]" />
+              </span>
+              StockPilot AI
+            </Link>
+            <div className="ml-auto flex items-center gap-1.5">
+              <ThemePicker />
+              <ThemeToggle />
+            </div>
+          </div>
           {children}
         </div>
       </div>

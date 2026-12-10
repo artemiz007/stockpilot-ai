@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ClickRipple } from "@/components/ui/click-ripple";
+import { CursorGlow } from "@/components/ui/cursor-glow";
 
 export const metadata: Metadata = {
   title: {
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         {/* Slow colour field. It sits behind the page and ignores the pointer. */}
         <div className="aurora" aria-hidden="true" />
+        <CursorGlow />
         <ClickRipple />
         <div className="relative z-10">{children}</div>
       </body>

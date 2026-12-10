@@ -455,3 +455,64 @@ create table if not exists rate_limits (
   count integer not null default 0,
   window_start timestamptz not null default now()
 );
+
+-- ============ automations ============
+create table if not exists automation_rules (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references businesses(id) on delete cascade,
+  kind text not null,
+  enabled boolean not null default false,
+  config jsonb not null default '{}'::jsonb,
+  last_run_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists uq_automation_rule on automation_rules (business_id, kind);
+
+create table if not exists automation_findings (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references businesses(id) on delete cascade,
+  kind text not null,
+  severity text not null default 'warning' check (severity in ('info','warning','critical')),
+  dedupe_key text not null,
+  title text not null,
+  detail text,
+  suggestion text,
+  product_id uuid references products(id) on delete cascade,
+  purchase_order_id uuid references purchase_orders(id) on delete set null,
+  value_at_risk numeric(14,2) not null default 0,
+  status text not null default 'open' check (status in ('open','done','dismissed')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+create unique index if not exists uq_automation_finding on automation_findings (business_id, dedupe_key);
+create index if not exists idx_automation_finding_open on automation_findings (business_id, status, created_at desc);
+
+-- ============ team chat ============
+create table if not exists team_messages (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null references businesses(id) on delete cascade,
+  author_id uuid references users(id) on delete set null,
+  author_name text not null,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_team_message_room on team_messages (business_id, created_at desc);
+
+-- ============ custom plan quotes ============
+create table if not exists plan_quotes (
+  id uuid primary key default gen_random_uuid(),
+  contact_name text not null,
+  email text not null,
+  business_name text,
+  products integer not null check (products > 0),
+  seats integer not null default 1 check (seats > 0),
+  months integer not null check (months > 0),
+  features jsonb not null default '[]'::jsonb,
+  monthly numeric(12,2) not null,
+  total numeric(12,2) not null,
+  message text,
+  status text not null default 'new' check (status in ('new','contacted','closed')),
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_plan_quotes_created on plan_quotes (status, created_at desc);

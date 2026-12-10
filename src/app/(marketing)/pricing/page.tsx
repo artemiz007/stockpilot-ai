@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { listPlans } from "@/lib/billing";
 import { annualSavingPercent, formatMoney } from "@/lib/domain";
+import { PlanBuilder } from "@/components/marketing/plan-builder";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pricing" };
@@ -114,6 +115,22 @@ export default async function PricingPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="custom-plan" className="border-t border-border py-14">
+        <div className="container-page">
+          <div className="max-w-2xl">
+            <Badge tone="default" className="mb-3">Custom plan</Badge>
+            <h2 className="text-2xl font-semibold tracking-tight">Build a plan around your business</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Track more products, add more staff seats, pick only the features you use and choose how long you want to
+              pay for. The price updates as you change it. We confirm every quote in writing before anything is charged.
+            </p>
+          </div>
+          <div className="mt-6">
+            <PlanBuilder />
           </div>
         </div>
       </section>

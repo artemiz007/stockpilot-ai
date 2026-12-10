@@ -505,6 +505,25 @@ html:not(.dark)[data-accent="violet"] {
   }
 }
 
+/* A soft glow that follows the mouse. It sits behind content and never blocks a click. */
+.cursor-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+  background-image: radial-gradient(
+    300px circle at var(--glow-x, 50%) var(--glow-y, 35%),
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    transparent 70%
+  );
+}
+.cursor-glow[data-on="true"] { opacity: 1; }
+@media (pointer: coarse) {
+  .cursor-glow { display: none; }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
@@ -522,6 +541,7 @@ html:not(.dark)[data-accent="violet"] {
     animation: none !important;
   }
   .ripple-dot { display: none !important; }
+  .cursor-glow { display: none !important; }
   .lift,
   .lift:hover,
   .lift:active {
