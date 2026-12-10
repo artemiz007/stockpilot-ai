@@ -144,6 +144,18 @@ html:not(.dark)[data-accent="violet"] {
   --primary-foreground: #140a26;
 }
 
+/* Theme colour in the page field itself: each theme gets its own paper tint,
+   so the choice is clear on every screen, not only on buttons. */
+html:not(.dark)[data-accent="emerald"] { --background: #f2faf6; --background-2: #e2f4ec; --aurora-1: rgba(16, 185, 129, 0.26); --aurora-2: rgba(45, 212, 191, 0.20); }
+html:not(.dark)[data-accent="ocean"]   { --background: #f1f9fc; --background-2: #e1f2f9; --aurora-1: rgba(14, 165, 233, 0.26); --aurora-2: rgba(6, 182, 212, 0.20); }
+html:not(.dark)[data-accent="rose"]    { --background: #fdf4f8; --background-2: #fae7ef; --aurora-1: rgba(244, 63, 94, 0.24); --aurora-2: rgba(217, 70, 239, 0.18); }
+html:not(.dark)[data-accent="violet"]  { --background: #f7f3fe; --background-2: #eee7fd; --aurora-1: rgba(139, 92, 246, 0.26); --aurora-2: rgba(217, 70, 239, 0.20); }
+
+.dark[data-accent="emerald"] { --background: #06130e; --background-2: #0a1d16; --aurora-1: rgba(16, 185, 129, 0.26); --aurora-2: rgba(45, 212, 191, 0.18); }
+.dark[data-accent="ocean"]   { --background: #05141b; --background-2: #071f29; --aurora-1: rgba(14, 165, 233, 0.26); --aurora-2: rgba(6, 182, 212, 0.19); }
+.dark[data-accent="rose"]    { --background: #150910; --background-2: #211018; --aurora-1: rgba(244, 63, 94, 0.24); --aurora-2: rgba(217, 70, 239, 0.17); }
+.dark[data-accent="violet"]  { --background: #0b0817; --background-2: #150f26; --aurora-1: rgba(139, 92, 246, 0.26); --aurora-2: rgba(217, 70, 239, 0.19); }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -240,7 +252,9 @@ html:not(.dark)[data-accent="violet"] {
     backdrop-filter: blur(18px) saturate(160%);
   }
   .glass-sidebar {
-    background: var(--glass-sidebar);
+    background:
+      radial-gradient(130% 90% at 0% 0%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 62%),
+      var(--glass-sidebar);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
   }
