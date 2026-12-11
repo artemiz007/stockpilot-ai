@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   BellRing,
@@ -75,12 +75,27 @@ export function AppShell(props: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // While the drawer is open, the page behind it must not scroll.
+  // Both the root and the body need the lock: either one can be the scroller.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement;
+    const previousHtml = html.style.overflow;
+    const previousBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = previousHtml;
+      document.body.style.overflow = previousBody;
+    };
+  }, [open]);
+
   const items = NAV.filter(
     (item) => (!item.ownerOnly || props.role === "owner") && (!("teamChat" in item) || props.teamChatEnabled),
   );
 
   const nav = (
-    <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3">
+    <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3">
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         const badge =
@@ -181,7 +196,7 @@ export function AppShell(props: ShellProps) {
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="overlay-fade absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
-          <div className="drawer-slide absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-sidebar shadow-xl">
+          <div className="drawer-slide absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-r border-border bg-sidebar shadow-xl">
             <button
               onClick={() => setOpen(false)}
               className="absolute right-3 top-4 z-10 rounded-md p-1 text-sidebar-muted hover:text-white"
