@@ -12,6 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { requireBusiness } from "@/lib/auth";
+import { sqlOne } from "@/lib/db";
 import {
   categoryDistribution,
   dashboardStats,
@@ -52,6 +53,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const expiringSoon = [...expiry.d3, ...expiry.d7, ...expiry.d30].slice(0, 6);
   const estimatedReorderCost = reorders.reduce((sum, r) => sum + r.estimatedCost, 0);
+  const pendingApprovals =
+    ctx.membership.role === "owner"
+      ? Number(
+          (
+            await sqlOne<{ count: string }>(
+              `select count(*)::text as count from purchase_orders where business_id=$1 and status='pending_approval'`,
+              [id],
+            )
+          )?.count ?? 0,
+        )
+      : 0;
 
   return (
     <div>
@@ -91,6 +103,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           No products yet.{" "}
           <Link href="/inventory/import" className="underline">Import a CSV</Link> from Excel/Sheets, or{" "}
           <Link href="/inventory/new" className="underline">add your first product</Link>.
+        </Banner>
+      ) : null}
+
+      {pendingApprovals > 0 ? (
+        <Banner tone="warning" className="mb-4">
+          {pendingApprovals} purchase order(s) wait for your approval.{" "}
+          <Link href="/purchase-orders" className="underline">Review and approve</Link> before stock is received.
         </Banner>
       ) : null}
 
