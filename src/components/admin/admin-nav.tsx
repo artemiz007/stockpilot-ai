@@ -18,7 +18,7 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav className="mx-auto flex w-full min-w-0 max-w-7xl gap-1 overflow-x-auto overscroll-x-contain px-4 pb-2 text-xs no-scrollbar">
+    <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto overscroll-x-contain px-4 pb-2 text-xs no-scrollbar">
       {ITEMS.map((item) => {
         const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
         return (
