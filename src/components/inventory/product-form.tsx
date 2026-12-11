@@ -60,7 +60,7 @@ export function ProductForm({
   }, [state, editing, router]);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="form-scroll space-y-5">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok && state.message ? <Banner tone="success">{state.message}</Banner> : null}
       {editing ? <input type="hidden" name="id" value={values?.id} /> : null}

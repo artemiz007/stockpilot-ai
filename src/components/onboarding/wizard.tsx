@@ -71,7 +71,7 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
         ))}
       </ol>
 
-      <form action={action} className="space-y-5">
+      <form action={action} className="form-scroll space-y-5">
         {clientError || state?.error ? <Banner tone="danger">{clientError ?? state?.error}</Banner> : null}
 
         <div className={step === 0 ? "space-y-4" : "hidden"}>

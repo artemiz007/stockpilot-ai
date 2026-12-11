@@ -31,7 +31,7 @@ export function SettingsForm({
   const [state, action] = useActionState(updateSettingsAction, null);
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="form-scroll space-y-5">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok ? <Banner tone="success">{state.message}</Banner> : null}
 

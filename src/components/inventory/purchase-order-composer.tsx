@@ -23,7 +23,7 @@ export function PurchaseOrderComposer({
   const total = items.reduce((sum, item) => sum + (quantities[item.productId] || 0) * item.unitCost, 0);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="form-scroll space-y-4">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok && state.message ? <Banner tone="success">{state.message}</Banner> : null}
 

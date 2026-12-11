@@ -38,7 +38,7 @@ export function MovementForm({
   const inbound = type === "received" || type === "return";
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="form-scroll space-y-4">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok && state.message ? <Banner tone="success">{state.message}</Banner> : null}
       <input type="hidden" name="productId" value={productId} />

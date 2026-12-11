@@ -46,7 +46,7 @@ function PlanEditorFields({
   action: (formData: FormData) => void;
 }) {
   return (
-    <form action={action} className="space-y-2">
+    <form action={action} className="form-scroll space-y-2">
       <input type="hidden" name="id" value={plan.id} />
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{plan.name}</p>
@@ -58,12 +58,10 @@ function PlanEditorFields({
         <Field label="Trial days"><Input name="trialDays" type="number" min="0" step="1" defaultValue={plan.trial_days} /></Field>
         <Field label="Product limit"><Input name="productLimit" type="number" min="0" step="1" defaultValue={plan.product_limit} /></Field>
         <Field label="Staff limit"><Input name="staffLimit" type="number" min="0" step="1" defaultValue={plan.staff_limit} /></Field>
-        <div className="flex items-end pb-1">
-          <Checkbox name="teamChatEnabled" label="Team chat" defaultChecked={plan.team_chat_enabled} />
-        </div>
-        <div className="flex items-end pb-1">
-          <Checkbox name="isActive" label="Active" defaultChecked={plan.is_active} />
-        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Checkbox name="teamChatEnabled" label="Team chat" defaultChecked={plan.team_chat_enabled} />
+        <Checkbox name="isActive" label="Active" defaultChecked={plan.is_active} />
       </div>
       <SubmitButton size="sm" variant="outline">Save {plan.name}</SubmitButton>
     </form>
@@ -79,7 +77,7 @@ export function PlatformSettingsForm({
 }) {
   const [state, action] = useActionState(updatePlatformSettingsAction, null);
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="form-scroll space-y-3">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok ? <Banner tone="success">{state.message}</Banner> : null}
       <div className="grid gap-3 sm:grid-cols-2">

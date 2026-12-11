@@ -181,7 +181,7 @@ export function AppShell(props: ShellProps) {
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="overlay-fade absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
-          <div className="drawer-slide absolute inset-y-0 left-0 w-64 shadow-xl">
+          <div className="drawer-slide absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-sidebar shadow-xl">
             <button
               onClick={() => setOpen(false)}
               className="absolute right-3 top-4 z-10 rounded-md p-1 text-sidebar-muted hover:text-white"

@@ -8,7 +8,7 @@ import { Banner, SubmitButton } from "@/components/ui/feedback";
 export function ImportForm() {
   const [state, action] = useActionState(importProductsAction, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="form-scroll space-y-4">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok && state.message ? <Banner tone="success">{state.message}</Banner> : null}
 

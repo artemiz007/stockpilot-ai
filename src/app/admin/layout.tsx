@@ -15,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2">
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-2 text-sm font-semibold text-white">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -26,8 +26,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Badge tone="warning">platform</Badge>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="text-xs text-sidebar-muted hover:text-white">Business dashboard</Link>
-            <Link href="/account" className="text-xs text-sidebar-muted hover:text-white">Profile</Link>
+            <Link href="/dashboard" className="hidden text-xs text-sidebar-muted hover:text-white sm:inline">Business dashboard</Link>
+            <Link href="/account" className="hidden text-xs text-sidebar-muted hover:text-white sm:inline">Profile</Link>
             <span className="hidden text-xs text-sidebar-muted sm:inline">{user.email}</span>
             <ThemePicker />
             <ThemeToggle />
