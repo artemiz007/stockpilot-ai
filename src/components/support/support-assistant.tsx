@@ -10,7 +10,7 @@ export function SupportAssistant() {
   const [state, action] = useActionState(askSupportAssistantAction, null);
 
   return (
-    <form action={action} className="form-scroll space-y-3">
+    <form action={action} className="space-y-3">
       {state?.answer ? (
         <div className="rounded-lg border border-border bg-muted/40 p-3">
           <p className="whitespace-pre-wrap text-xs leading-relaxed">{state.answer}</p>

@@ -46,7 +46,7 @@ function PlanEditorFields({
   action: (formData: FormData) => void;
 }) {
   return (
-    <form action={action} className="form-scroll space-y-2">
+    <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={plan.id} />
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{plan.name}</p>

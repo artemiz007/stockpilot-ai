@@ -38,7 +38,7 @@ export function RuleCard(props: RuleCardProps) {
         {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
         {state?.ok ? <Banner tone="success">{state.message}</Banner> : null}
 
-        <form action={action} className="form-scroll space-y-3">
+        <form action={action} className="space-y-3">
           <input type="hidden" name="kind" value={props.kind} />
           <Checkbox name="enabled" label="Run this rule" defaultChecked={props.enabled} disabled={!props.canEdit} />
           <div className="grid gap-2 sm:grid-cols-2">

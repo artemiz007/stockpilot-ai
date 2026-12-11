@@ -8,7 +8,7 @@ import { Banner, SubmitButton } from "@/components/ui/feedback";
 export function InviteForm() {
   const [state, action] = useActionState(inviteMemberAction, null);
   return (
-    <form action={action} className="form-scroll space-y-3">
+    <form action={action} className="space-y-3">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok ? (
         <Banner tone="success">

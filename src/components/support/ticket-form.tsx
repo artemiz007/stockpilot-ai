@@ -8,7 +8,7 @@ import { Banner, SubmitButton } from "@/components/ui/feedback";
 export function TicketForm() {
   const [state, action] = useActionState(createTicketAction, null);
   return (
-    <form action={action} className="form-scroll space-y-3">
+    <form action={action} className="space-y-3">
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       <Field label="Subject">
         <Input name="subject" required placeholder="Cannot import my CSV" maxLength={140} />
