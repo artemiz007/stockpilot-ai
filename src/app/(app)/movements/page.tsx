@@ -34,7 +34,7 @@ export default async function MovementsPage({
       />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
-        <div>
+        <div className="min-w-0">
           <Card className="mb-3 p-3">
             <form method="get" className="flex flex-wrap items-end gap-2">
               <Select name="type" defaultValue={params.type} className="w-auto min-w-[150px]">

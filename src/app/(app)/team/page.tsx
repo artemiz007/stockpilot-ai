@@ -41,7 +41,7 @@ export default async function TeamPage() {
       />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader className="flex-row items-center justify-between">
               <CardTitle>Members</CardTitle>
@@ -127,7 +127,7 @@ export default async function TeamPage() {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader><CardTitle>Invite a team member</CardTitle></CardHeader>
             <CardContent>
