@@ -577,9 +577,83 @@ html:not(.dark)[data-accent="violet"]  { --background: #f7f3fe; --background-2: 
   .cursor-glow { display: none; }
 }
 
+/* ------------------------------------------------------------ theme change */
+
+/* The new palette grows out of the control the user pressed. The old picture
+   stays behind it, so the circle looks like a wave of colour, not a fade. */
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-reveal 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0% at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 160vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+}
+
+/* A thin ring opens from the same point and fades, so the change has an origin. */
+.theme-burst {
+  position: fixed;
+  z-index: 60;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--primary) 70%, transparent);
+  box-shadow: 0 0 24px 6px var(--glow);
+  pointer-events: none;
+  animation: theme-burst 680ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes theme-burst {
+  from { opacity: 0.9; transform: scale(1); }
+  to   { opacity: 0; transform: scale(16); }
+}
+
+/* Browsers without View Transitions cross-fade the page for a moment. */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke, opacity !important;
+  transition-duration: 420ms !important;
+  transition-delay: 0s !important;
+  transition-timing-function: ease !important;
+}
+
+/* The moon turns into the sun instead of popping in. */
+.icon-swap {
+  animation: icon-swap 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes icon-swap {
+  from { opacity: 0; transform: rotate(-70deg) scale(0.6); }
+  to   { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .icon-swap,
+  .theme-burst {
+    animation: none !important;
+  }
+  .theme-burst { display: none !important; }
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
+  .theme-burst { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

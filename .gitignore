@@ -40,3 +40,5 @@ backups/
 
 # Local preview screenshots
 .preview
+
+.screenshots/

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { applyColorMode, runThemeTransition } from "@/lib/theme-transition";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
@@ -15,16 +16,21 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", isDark);
   }, []);
 
-  function toggle() {
+  function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("sp-theme", next ? "dark" : "light");
+    const button = event.currentTarget;
+    runThemeTransition(() => {
+      applyColorMode(next);
+      setDark(next);
+    }, button);
   }
 
   return (
     <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title="Toggle theme">
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {/* The icon swaps with a short turn, so the press has a visible answer. */}
+      <span key={dark ? "sun" : "moon"} className="icon-swap inline-flex">
+        {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      </span>
     </Button>
   );
 }

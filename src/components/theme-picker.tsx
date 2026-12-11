@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { applyAccent, runThemeTransition } from "@/lib/theme-transition";
 
 /** The colour themes. The id is written to data-accent on <html> and to localStorage. */
 export const THEMES = [
@@ -41,11 +42,17 @@ export function ThemePicker() {
     };
   }, [open]);
 
-  function choose(id: string) {
-    setAccent(id);
-    localStorage.setItem(STORAGE_KEY, id);
-    document.documentElement.setAttribute("data-accent", id);
-    setOpen(false);
+  function choose(id: string, event: React.MouseEvent<HTMLButtonElement>) {
+    if (id === accent) {
+      setOpen(false);
+      return;
+    }
+    const swatch = event.currentTarget;
+    runThemeTransition(() => {
+      applyAccent(id);
+      setAccent(id);
+      setOpen(false);
+    }, swatch);
   }
 
   return (
@@ -71,7 +78,7 @@ export function ThemePicker() {
               type="button"
               role="menuitemradio"
               aria-checked={accent === theme.id}
-              onClick={() => choose(theme.id)}
+              onClick={(event) => choose(theme.id, event)}
               className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted"
             >
               <span
