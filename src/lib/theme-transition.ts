@@ -43,10 +43,21 @@ function flashBurst(x: number, y: number) {
   window.setTimeout(() => burst.remove(), BURST_MS);
 }
 
-/** Wait two frames so React has committed the new class before the new picture is taken. */
+/**
+ * Wait two frames so React has committed the new class before the new picture
+ * is taken. A hidden tab stops animation frames, so a short timer also lets us
+ * go. Without that, the browser aborts the whole change after a few seconds.
+ */
 function afterPaint() {
   return new Promise<void>((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    requestAnimationFrame(() => requestAnimationFrame(finish));
+    window.setTimeout(finish, 90);
   });
 }
 
@@ -66,6 +77,7 @@ export function runThemeTransition(apply: () => void, origin?: HTMLElement | nul
 
   if (typeof doc.startViewTransition !== "function") {
     root.classList.add("theme-fade");
+    flashBurst(x, y);
     apply();
     window.setTimeout(() => root.classList.remove("theme-fade"), FALLBACK_MS);
     return;
@@ -81,8 +93,6 @@ export function runThemeTransition(apply: () => void, origin?: HTMLElement | nul
     apply();
     await afterPaint();
   });
-
-  flashBurst(x, y);
 
   transition.finished.finally(() => {
     root.style.removeProperty("--theme-x");

@@ -587,7 +587,7 @@ html:not(.dark)[data-accent="violet"]  { --background: #f7f3fe; --background-2: 
 }
 ::view-transition-new(root) {
   z-index: 2;
-  animation: theme-reveal 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: theme-reveal 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes theme-reveal {
   from {
@@ -609,11 +609,11 @@ html:not(.dark)[data-accent="violet"]  { --background: #f7f3fe; --background-2: 
   border: 2px solid color-mix(in srgb, var(--primary) 70%, transparent);
   box-shadow: 0 0 24px 6px var(--glow);
   pointer-events: none;
-  animation: theme-burst 680ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: theme-burst 620ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 @keyframes theme-burst {
   from { opacity: 0.9; transform: scale(1); }
-  to   { opacity: 0; transform: scale(16); }
+  to   { opacity: 0; transform: scale(12); }
 }
 
 /* Browsers without View Transitions cross-fade the page for a moment. */
