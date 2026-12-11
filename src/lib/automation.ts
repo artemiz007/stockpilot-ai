@@ -292,6 +292,26 @@ export const SCHEDULED_JOBS: JobName[] = [
   "system_health",
 ];
 
+/** Readable names for the scheduled-jobs page. */
+export const JOB_LABELS: Record<JobName, string> = {
+  expiry_scan: "Expiry scan",
+  low_stock_scan: "Low stock scan",
+  automations: "Custom automations",
+  alert_digest: "Daily alert digest",
+  daily_report: "Daily report",
+  weekly_report: "Weekly report",
+  monthly_report: "Monthly report",
+  subscription_renewals: "Subscription renewals",
+  trial_reminders: "Trial reminders",
+  payment_reminders: "Payment reminders",
+  cleanup: "Cleanup",
+  system_health: "System health",
+};
+
+export function jobLabel(name: string) {
+  return JOB_LABELS[name as JobName] ?? name;
+}
+
 /** Entry point for the cron endpoint: runs every job once (each job self-deduplicates). */
 export async function runAllScheduled(now = new Date()) {
   const summary: Record<string, unknown> = {};
