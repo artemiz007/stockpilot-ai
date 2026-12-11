@@ -121,26 +121,50 @@ export default async function AdminAutomationPage() {
             {jobs.length === 0 ? (
               <EmptyState title="No runs yet" description="Trigger the scheduler or call /api/cron/all with your CRON_SECRET." />
             ) : (
-              <Table>
-                <THead>
-                  <TR><TH>Job</TH><TH>Business</TH><TH>Status</TH><TH>Started</TH><TH>Duration</TH><TH>Detail</TH></TR>
-                </THead>
-                <TBody>
+              <>
+                <div className="divide-y divide-border md:hidden">
                   {jobs.map((job) => {
                     const stats = typeof job.stats === "string" ? JSON.parse(job.stats || "{}") : job.stats;
                     return (
-                      <TR key={job.id}>
-                        <TD className="text-xs font-medium">{jobLabel(job.name)}</TD>
-                        <TD className="text-xs text-muted-foreground">{job.business_name || "Global"}</TD>
-                        <TD><Badge tone={job.status === "success" ? "success" : job.status === "failed" ? "danger" : "muted"}>{statusLabel(job.status)}</Badge></TD>
-                        <TD className="text-[11px] text-muted-foreground">{formatDateTime(job.started_at)}</TD>
-                        <TD className="text-[11px] text-muted-foreground">{stats?.durationMs ? `${stats.durationMs}ms` : "—"}</TD>
-                        <TD className="max-w-[320px] text-[11px] text-muted-foreground">{describeRun(job)}</TD>
-                      </TR>
+                      <div key={job.id} className="px-4 py-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="min-w-0 text-xs font-medium">{jobLabel(job.name)}</p>
+                          <Badge tone={job.status === "success" ? "success" : job.status === "failed" ? "danger" : "muted"}>
+                            {statusLabel(job.status)}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">{job.business_name || "Global"}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          {formatDateTime(job.started_at)} · {stats?.durationMs ? `${stats.durationMs}ms` : "—"}
+                        </p>
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">{describeRun(job)}</p>
+                      </div>
                     );
                   })}
-                </TBody>
-              </Table>
+                </div>
+                <div className="hidden md:block">
+                  <Table>
+                    <THead>
+                      <TR><TH>Job</TH><TH>Business</TH><TH>Status</TH><TH>Started</TH><TH>Duration</TH><TH>Detail</TH></TR>
+                    </THead>
+                    <TBody>
+                      {jobs.map((job) => {
+                        const stats = typeof job.stats === "string" ? JSON.parse(job.stats || "{}") : job.stats;
+                        return (
+                          <TR key={job.id}>
+                            <TD className="text-xs font-medium">{jobLabel(job.name)}</TD>
+                            <TD className="text-xs text-muted-foreground">{job.business_name || "Global"}</TD>
+                            <TD><Badge tone={job.status === "success" ? "success" : job.status === "failed" ? "danger" : "muted"}>{statusLabel(job.status)}</Badge></TD>
+                            <TD className="text-[11px] text-muted-foreground">{formatDateTime(job.started_at)}</TD>
+                            <TD className="text-[11px] text-muted-foreground">{stats?.durationMs ? `${stats.durationMs}ms` : "—"}</TD>
+                            <TD className="max-w-[320px] text-[11px] text-muted-foreground">{describeRun(job)}</TD>
+                          </TR>
+                        );
+                      })}
+                    </TBody>
+                  </Table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

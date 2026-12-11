@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Bot, CornerDownLeft, Sparkles, User } from "lucide-react";
 import { askAiAction } from "@/app/actions/ai";
 import { Banner } from "@/components/ui/feedback";
@@ -20,31 +20,41 @@ const SUGGESTIONS = [
 export function AssistantChat({ businessName }: { businessName: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
-  const [state, action] = useActionState(askAiAction, null);
+  const [state, dispatch] = useActionState(askAiAction, null);
+  const [, startTransition] = useTransition();
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const handled = useRef<typeof state>(null);
 
   useEffect(() => {
-    if (state?.answer && pendingQuestion) {
+    if (!state || state === handled.current) return;
+    handled.current = state;
+    setPendingQuestion(null);
+    if (state.answer) {
       setMessages((m) => [...m, { role: "assistant", content: state.answer as string, tools: state.toolsUsed }]);
-      setPendingQuestion(null);
     }
-    if (state?.error) setPendingQuestion(null);
-  }, [state, pendingQuestion]);
+  }, [state]);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length === 0) return;
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, state]);
 
   function submit(text: string) {
     const trimmed = text.trim();
     if (!trimmed) return;
-    setMessages((m) => [...m, { role: "user", content: trimmed }]);
+    const next: Message[] = [...messages, { role: "user", content: trimmed }];
+    setMessages(next);
     setQuestion("");
     setPendingQuestion(trimmed);
+    const formData = new FormData();
+    formData.set("question", trimmed);
+    formData.set(
+      "history",
+      JSON.stringify(messages.slice(-6).map((m) => ({ role: m.role, content: m.content }))),
+    );
+    startTransition(() => dispatch(formData));
   }
-
-  const history = JSON.stringify(messages.slice(-6).map((m) => ({ role: m.role, content: m.content })));
 
   return (
     <div className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-xl border border-border bg-card">
@@ -105,12 +115,12 @@ export function AssistantChat({ businessName }: { businessName: string }) {
       </div>
 
       <form
-        action={action}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit(question);
+        }}
         className="flex items-end gap-2 border-t border-border p-3"
-        onSubmit={() => submit(question)}
       >
-        <input type="hidden" name="history" value={history} />
-        <input type="hidden" name="question" value={question} />
         <textarea
           rows={1}
           value={question}
@@ -119,11 +129,10 @@ export function AssistantChat({ businessName }: { businessName: string }) {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
               submit(question);
-              (e.currentTarget.form as HTMLFormElement | null)?.requestSubmit();
             }
           }}
           placeholder="Ask about stock, expiry, wastage or reorders…"
-          className="max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button type="submit" size="icon" aria-label="Send question" disabled={!question.trim()}>
           <CornerDownLeft className="h-4 w-4" />

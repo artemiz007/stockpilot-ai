@@ -14,7 +14,7 @@ import { num } from "@/lib/inventory";
 import { rateLimit } from "@/lib/audit";
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
-const BASE_URL = process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
+const BASE_URL = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
 
 export function aiConfigured(): boolean {
   return Boolean(process.env.OPENAI_API_KEY);
@@ -313,7 +313,7 @@ export async function askAssistant(input: {
 Rules:
 1. Only state numbers that come from tool results. Never estimate or invent stock figures. If a tool returns no rows, say there is no such data.
 2. You can read data only. You cannot change stock, prices, or create orders. If the user asks for such an action, explain the exact screen and steps, and ask them to confirm.
-3. Be concise and practical. Use short paragraphs or bullet lists. Include product names and quantities.
+3. Be concise and practical. Use short paragraphs or a simple dash list. Plain text only: no Markdown symbols such as **, # or tables. Include product names and quantities.
 4. Clearly mark any estimate (e.g. reorder suggestions) as a recommendation, not a recorded fact.
 5. If the question is unrelated to inventory, say you only answer inventory questions.`,
     },
