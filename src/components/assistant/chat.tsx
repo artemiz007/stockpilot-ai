@@ -23,6 +23,20 @@ export function AssistantChat({ businessName }: { businessName: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  // Grow the box with its text. field-sizing does this in Chrome only, so set the height here.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    const grow = () => {
+      el.style.height = "auto";
+      el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+    };
+    grow();
+    window.addEventListener("resize", grow);
+    return () => window.removeEventListener("resize", grow);
+  }, [question]);
 
   useEffect(() => {
     if (messages.length === 0) return;
@@ -119,7 +133,8 @@ export function AssistantChat({ businessName }: { businessName: string }) {
         className="flex items-end gap-2 border-t border-border p-3"
       >
         <textarea
-          rows={1}
+          ref={input}
+          rows={2}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => {
@@ -129,7 +144,7 @@ export function AssistantChat({ businessName }: { businessName: string }) {
             }
           }}
           placeholder="Ask about stock, expiry, wastage or reorders…"
-          className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="max-h-32 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <Button type="submit" size="icon" aria-label="Send question" disabled={!question.trim() || pending}>
           <CornerDownLeft className="h-4 w-4" />
