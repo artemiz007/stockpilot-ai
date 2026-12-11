@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, CornerDownLeft, Sparkles, User } from "lucide-react";
 import { askAiAction } from "@/app/actions/ai";
 import { Banner } from "@/components/ui/feedback";
@@ -20,40 +20,37 @@ const SUGGESTIONS = [
 export function AssistantChat({ businessName }: { businessName: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
-  const [state, dispatch] = useActionState(askAiAction, null);
-  const [, startTransition] = useTransition();
-  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
-  const handled = useRef<typeof state>(null);
-
-  useEffect(() => {
-    if (!state || state === handled.current) return;
-    handled.current = state;
-    setPendingQuestion(null);
-    if (state.answer) {
-      setMessages((m) => [...m, { role: "assistant", content: state.answer as string, tools: state.toolsUsed }]);
-    }
-  }, [state]);
 
   useEffect(() => {
     if (messages.length === 0) return;
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [messages, state]);
+  }, [messages, pending]);
 
-  function submit(text: string) {
+  async function submit(text: string) {
     const trimmed = text.trim();
-    if (!trimmed) return;
-    const next: Message[] = [...messages, { role: "user", content: trimmed }];
-    setMessages(next);
-    setQuestion("");
-    setPendingQuestion(trimmed);
+    if (!trimmed || pending) return;
     const formData = new FormData();
     formData.set("question", trimmed);
-    formData.set(
-      "history",
-      JSON.stringify(messages.slice(-6).map((m) => ({ role: m.role, content: m.content }))),
-    );
-    startTransition(() => dispatch(formData));
+    formData.set("history", JSON.stringify(messages.slice(-6).map((m) => ({ role: m.role, content: m.content }))));
+
+    setMessages((m) => [...m, { role: "user", content: trimmed }]);
+    setQuestion("");
+    setError(null);
+    setPending(true);
+    try {
+      const result = await askAiAction(null, formData);
+      if (result.error) setError(result.error);
+      else if (result.answer) {
+        setMessages((m) => [...m, { role: "assistant", content: result.answer as string, tools: result.toolsUsed }]);
+      }
+    } catch {
+      setError("Could not reach the assistant. Try again.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -101,7 +98,7 @@ export function AssistantChat({ businessName }: { businessName: string }) {
           </div>
         ))}
 
-        {pendingQuestion ? (
+        {pending ? (
           <div className="flex gap-2.5">
             <span className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Bot className="h-3.5 w-3.5 animate-pulse" />
@@ -110,7 +107,7 @@ export function AssistantChat({ businessName }: { businessName: string }) {
           </div>
         ) : null}
 
-        {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
+        {error ? <Banner tone="danger">{error}</Banner> : null}
         <div ref={bottom} />
       </div>
 
@@ -134,7 +131,7 @@ export function AssistantChat({ businessName }: { businessName: string }) {
           placeholder="Ask about stock, expiry, wastage or reorders…"
           className="field-sizing-content max-h-32 min-h-10 flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <Button type="submit" size="icon" aria-label="Send question" disabled={!question.trim()}>
+        <Button type="submit" size="icon" aria-label="Send question" disabled={!question.trim() || pending}>
           <CornerDownLeft className="h-4 w-4" />
         </Button>
       </form>
