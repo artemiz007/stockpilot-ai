@@ -97,7 +97,7 @@ export function AppShell(props: ShellProps) {
             href={item.href}
             onClick={() => setOpen(false)}
             className={cn(
-              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+              "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
               active
                 ? "bg-white/10 font-medium text-white"
                 : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
@@ -116,7 +116,7 @@ export function AppShell(props: ShellProps) {
           href="/admin"
           onClick={() => setOpen(false)}
           className={cn(
-            "mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+            "mt-2 flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
             pathname.startsWith("/admin")
               ? "bg-white/10 font-medium text-white"
               : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
@@ -153,7 +153,7 @@ export function AppShell(props: ShellProps) {
       {nav}
 
       <div className="mt-3 shrink-0 space-y-2 px-3">
-        <Link href="/account" aria-label="Profile" className="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
+        <Link href="/account" aria-label="Profile" className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 hover:bg-white/5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold text-white">
             {initials(props.userName || props.userEmail)}
           </span>
@@ -165,7 +165,7 @@ export function AppShell(props: ShellProps) {
         <form action={logoutAction}>
           <button
             type="submit"
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs text-sidebar-foreground/80 hover:bg-white/5 hover:text-white"
+            className="flex w-full shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs text-sidebar-foreground/80 hover:bg-white/5 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" /> Sign out
           </button>

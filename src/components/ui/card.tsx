@@ -2,7 +2,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("card-surface", className)} {...props} />;
+  // min-w-0 keeps a wide table inside the card instead of stretching the grid.
+  return <div className={cn("card-surface min-w-0", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
