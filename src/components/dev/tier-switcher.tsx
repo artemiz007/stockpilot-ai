@@ -37,7 +37,7 @@ export function TierSwitcher({ options, current }: { options: TierOption[]; curr
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 print:hidden">
+    <div className="fixed bottom-20 right-4 z-50 print:hidden">
       {open ? (
         <div className="w-[280px] rounded-xl border border-border bg-card p-3 shadow-2xl">
           <div className="mb-2 flex items-start justify-between gap-2">
