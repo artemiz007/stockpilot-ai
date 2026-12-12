@@ -32,6 +32,7 @@ import { ThemePicker } from "@/components/theme-picker";
 import { logoutAction } from "@/app/actions/auth";
 import { cn, initials } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-logo";
+import { TierSwitcher } from "@/components/dev/tier-switcher";
 
 export type ShellProps = {
   businessName: string;
@@ -49,6 +50,8 @@ export type ShellProps = {
   expiringCount: number;
   pendingApprovals: number;
   verified: boolean;
+  devTester: boolean;
+  tierOptions: { code: string; name: string }[];
   children: React.ReactNode;
 };
 
@@ -241,6 +244,8 @@ export function AppShell(props: ShellProps) {
 
         <main className="flex-1 px-4 py-5 md:px-6 md:py-6">{props.children}</main>
       </div>
+
+      {props.devTester ? <TierSwitcher options={props.tierOptions} current={props.planCode} /> : null}
     </div>
   );
 }

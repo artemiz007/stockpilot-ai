@@ -2,6 +2,8 @@ import { requireBusiness } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { openAlerts } from "@/lib/queries";
 import { sqlOne } from "@/lib/db";
+import { isDevTester } from "@/lib/dev-access";
+import { listPlans } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )
       : 0;
 
+  const devTester = isDevTester(ctx.user);
+  let tierOptions: { code: string; name: string }[] = [];
+  if (devTester) {
+    tierOptions = (await listPlans()).map((plan) => ({ code: plan.code, name: plan.name }));
+  }
+
   return (
     <AppShell
       businessName={ctx.business.name}
@@ -39,6 +47,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       expiringCount={expiringCount}
       pendingApprovals={pendingApprovals}
       verified={Boolean(ctx.user.email_verified_at)}
+      devTester={devTester}
+      tierOptions={tierOptions}
     >
       {children}
     </AppShell>
