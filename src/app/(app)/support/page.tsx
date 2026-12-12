@@ -58,7 +58,7 @@ export default async function SupportPage() {
                   <TR key={t.id}>
                     <TD>
                       <Link href={`/support/${t.id}`} className="font-medium hover:text-primary">{t.subject}</Link>
-                      <p className="text-[11px] text-muted-foreground">{t.messages} message(s){t.escalated ? " · escalated" : ""}</p>
+                      <p className="text-[11px] text-muted-foreground">{t.messages} {t.messages === 1 ? "message" : "messages"}{t.escalated ? " · escalated" : ""}</p>
                     </TD>
                     <TD className="text-xs capitalize text-muted-foreground">{t.category}</TD>
                     <TD><Badge tone={t.status === "closed" || t.status === "resolved" ? "muted" : t.status === "open" ? "info" : "warning"}>{t.status.replace("_", " ")}</Badge></TD>

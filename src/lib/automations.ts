@@ -208,7 +208,14 @@ async function addFinding(input: {
 
 export type RuleResult = { actions: number; summary: string };
 
+/** Findings quote money in the business currency, never a hard-coded one. */
+async function businessCurrency(businessId: string): Promise<string> {
+  const row = await sqlOne<{ currency: string }>(`select currency from businesses where id=$1`, [businessId]);
+  return row?.currency || "AED";
+}
+
 async function runAutoReorder(businessId: string, config: Record<string, number>): Promise<RuleResult> {
+  const currency = await businessCurrency(businessId);
   const suggestions = (await reorderSuggestions(businessId)).filter((item) => item.suggestedQuantity > 0);
   if (suggestions.length === 0) return { actions: 0, summary: "Nothing needs restocking today." };
 
@@ -280,7 +287,7 @@ async function runAutoReorder(businessId: string, config: Record<string, number>
       kind: "auto_reorder",
       dedupeKey: `auto_reorder:${orderId}`,
       title: `Draft ${reference} for ${group.supplierName}`,
-      detail: `${chosen.length} product(s), ${formatMoney(total, "USD")} at cost. ${top}${chosen.length > 5 ? ", ..." : ""}`,
+      detail: `${chosen.length} product(s), ${formatMoney(total, currency)} at cost. ${top}${chosen.length > 5 ? ", ..." : ""}`,
       suggestion: "Open Purchase orders, check the quantities and approve it to send.",
       purchaseOrderId: orderId,
       valueAtRisk: total,
@@ -297,7 +304,7 @@ async function runAutoReorder(businessId: string, config: Record<string, number>
     title: `${created} draft purchase order(s) need approval`,
     body: `The automation prepared ${created} draft order(s) with ${lines} line(s):\n\n${notes.join("\n")}\n\nOpen StockPilot AI -> Purchase orders to review and approve.`,
   });
-  return { actions: created, summary: `${created} draft order(s), ${lines} line(s), ${formatMoney(value, "USD")} at cost.` };
+  return { actions: created, summary: `${created} draft order(s), ${lines} line(s), ${formatMoney(value, currency)} at cost.` };
 }
 
 function clearanceFor(daysLeft: number) {
@@ -311,6 +318,7 @@ function clearanceFor(daysLeft: number) {
 }
 
 async function runExpiryRescue(businessId: string, config: Record<string, number>): Promise<RuleResult> {
+  const currency = await businessCurrency(businessId);
   const batches = await sql<any>(
     `select b.id as batch_id, b.expiry_date, b.quantity, p.id as product_id, p.name, p.sku, p.purchase_price,
             (b.expiry_date - current_date)::int as days_left
@@ -338,7 +346,7 @@ async function runExpiryRescue(businessId: string, config: Record<string, number
         daysLeft <= 0
           ? `${batch.name} (${batch.sku}) expired ${Math.abs(daysLeft)} day(s) ago`
           : `${batch.name} (${batch.sku}) expires in ${daysLeft} day(s)`,
-      detail: `${num(batch.quantity)} unit(s) on hand, ${formatMoney(atRisk, "USD")} at cost. Suggested clearance: ${band.action}.`,
+      detail: `${num(batch.quantity)} unit(s) on hand, ${formatMoney(atRisk, currency)} at cost. Suggested clearance: ${band.action}.`,
       suggestion: band.action,
       productId: batch.product_id,
       valueAtRisk: atRisk,
@@ -357,12 +365,13 @@ async function runExpiryRescue(businessId: string, config: Record<string, number
   await notifyOwner(businessId, {
     category: "expiry",
     title: `${created} batch(es) need a clearance decision`,
-    body: `${created} batch(es) worth ${formatMoney(value, "USD")} at cost are close to expiry. Open StockPilot AI -> Automations for the suggested discount on each batch.`,
+    body: `${created} batch(es) worth ${formatMoney(value, currency)} at cost are close to expiry. Open StockPilot AI -> Automations for the suggested discount on each batch.`,
   });
-  return { actions: created, summary: `${created} batch(es) flagged, ${formatMoney(value, "USD")} at cost.` };
+  return { actions: created, summary: `${created} batch(es) flagged, ${formatMoney(value, currency)} at cost.` };
 }
 
 async function runDeadStock(businessId: string, config: Record<string, number>): Promise<RuleResult> {
+  const currency = await businessCurrency(businessId);
   const rows = await sql<any>(
     `select p.id, p.name, p.sku, p.unit, p.current_quantity, p.purchase_price, p.created_at,
             (select max(t.created_at) from stock_transactions t
@@ -388,7 +397,7 @@ async function runDeadStock(businessId: string, config: Record<string, number>):
       severity: "info",
       dedupeKey: `dead_stock:${row.id}:${month}`,
       title: `${row.name} (${row.sku}) has not moved for ${days} day(s)`,
-      detail: `${num(row.current_quantity)} ${row.unit} on hand, ${formatMoney(tied, "USD")} tied up. No sale or issue since ${new Date(lastOut).toISOString().slice(0, 10)}.`,
+      detail: `${num(row.current_quantity)} ${row.unit} on hand, ${formatMoney(tied, currency)} tied up. No sale or issue since ${new Date(lastOut).toISOString().slice(0, 10)}.`,
       suggestion: "Bundle it, discount it, or return it to the supplier.",
       productId: row.id,
       valueAtRisk: tied,
@@ -402,9 +411,9 @@ async function runDeadStock(businessId: string, config: Record<string, number>):
   await notifyOwner(businessId, {
     category: "low_stock",
     title: `${created} product(s) look like dead stock`,
-    body: `${created} product(s) with ${formatMoney(value, "USD")} tied up have not moved for ${config.days} days. Open StockPilot AI -> Automations to review them.`,
+    body: `${created} product(s) with ${formatMoney(value, currency)} tied up have not moved for ${config.days} days. Open StockPilot AI -> Automations to review them.`,
   });
-  return { actions: created, summary: `${created} product(s), ${formatMoney(value, "USD")} tied up.` };
+  return { actions: created, summary: `${created} product(s), ${formatMoney(value, currency)} tied up.` };
 }
 
 async function runReorderPointTune(businessId: string, config: Record<string, number>): Promise<RuleResult> {

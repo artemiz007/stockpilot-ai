@@ -15,7 +15,8 @@ export type RuleCardProps = {
   fields: { key: string; label: string; hint?: string; min: number; max: number }[];
   config: Record<string, number>;
   enabled: boolean;
-  lastRunAt: string | null;
+  /** Already formatted on the server, so server and browser render the same text. */
+  lastRunLabel: string | null;
   canEdit: boolean;
 };
 
@@ -58,7 +59,7 @@ export function RuleCard(props: RuleCardProps) {
           </div>
           {props.canEdit ? <SubmitButton size="sm">Save rule</SubmitButton> : null}
           <p className="text-[11px] text-muted-foreground">
-            {props.lastRunAt ? `Last ran ${new Date(props.lastRunAt).toLocaleString()}` : "Has not run yet."}
+            {props.lastRunLabel ? `Last ran ${props.lastRunLabel}` : "Has not run yet."}
           </p>
         </form>
       </CardContent>

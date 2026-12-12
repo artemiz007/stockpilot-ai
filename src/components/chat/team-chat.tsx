@@ -83,7 +83,7 @@ export function TeamChat({ initial, meId, roomName }: { initial: ChatMessageView
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <MessagesSquare className="h-4 w-4 text-primary" />
         <p className="text-sm font-medium">{roomName}</p>
-        <span className="ml-auto text-[11px] text-muted-foreground">{messages.length} message(s)</span>
+        <span className="ml-auto text-[11px] text-muted-foreground">{messages.length} {messages.length === 1 ? "message" : "messages"}</span>
       </div>
 
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">

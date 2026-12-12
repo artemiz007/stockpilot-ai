@@ -67,7 +67,7 @@ export async function createPurchaseOrderAction(_prev: Result | null, formData: 
   });
   revalidatePath("/purchase-orders");
   revalidatePath("/low-stock");
-  return { ok: true, message: `Draft ${reference} created with ${created.count} item(s), pending your approval.` };
+  return { ok: true, message: `Draft ${reference} created with ${created.count} ${created.count === 1 ? "item" : "items"}, pending your approval.` };
 }
 
 export async function approvePurchaseOrderAction(formData: FormData): Promise<void> {

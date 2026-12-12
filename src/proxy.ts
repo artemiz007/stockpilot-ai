@@ -19,7 +19,7 @@ const PROTECTED = [
   "/admin",
 ];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get("sp_session")?.value);
 

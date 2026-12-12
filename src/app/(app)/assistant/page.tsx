@@ -25,7 +25,7 @@ export default async function AssistantPage() {
         actions={
           <div className="flex items-center gap-2">
             <Badge tone={enabled ? "success" : "warning"}>{ctx.entitlements.planName}</Badge>
-            <Badge tone="muted">{usage.calls} questions this month</Badge>
+            <Badge tone="muted">{usage.calls} {usage.calls === 1 ? "question" : "questions"} this month</Badge>
           </div>
         }
       />

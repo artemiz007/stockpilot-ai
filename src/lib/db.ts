@@ -27,7 +27,8 @@ async function createPglite(): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   const fs = await import("node:fs/promises");
   const nodePath = await import("node:path");
-  const dataDir = nodePath.resolve(process.cwd(), process.env.PGLITE_PATH || "./.data/pg");
+  // turbopackIgnore stops the build tracing the whole project from this runtime path.
+  const dataDir = nodePath.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.PGLITE_PATH || "./.data/pg");
   await fs.mkdir(dataDir, { recursive: true });
   const client = await PGlite.create(dataDir);
   return {

@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ThemePicker } from "@/components/theme-picker";
 import { getCurrentUser } from "@/lib/auth";
 import { BrandMark } from "@/components/brand-logo";
+import { MobileNav } from "@/components/marketing/mobile-nav";
 
 const NAV = [
   { href: "/features", label: "Features" },
@@ -60,6 +61,7 @@ export async function SiteHeader() {
               </Button>
             </>
           )}
+          <MobileNav items={NAV} signedIn={signedIn} />
         </div>
       </div>
     </header>

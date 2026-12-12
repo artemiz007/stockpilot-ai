@@ -18,6 +18,19 @@ export const dynamic = "force-dynamic";
 
 const KIND_LABEL: Map<string, string> = new Map(RULES.map((rule) => [rule.kind as string, rule.name]));
 
+/** Formats a run time once, on the server, in the business timezone. */
+function formatLastRun(value: string, timezone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone || "UTC",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
+}
+
 export default async function AutomationsPage({
   searchParams,
 }: {
@@ -55,7 +68,8 @@ export default async function AutomationsPage({
 
       {params.ran ? (
         <Banner tone="success" className="mb-4">
-          Ran {params.rules ?? "0"} rule(s) and produced {params.ran} action(s). Open findings appear below.
+          Ran {params.rules ?? "0"} {Number(params.rules ?? 0) === 1 ? "rule" : "rules"} and produced {params.ran}{" "}
+          {Number(params.ran) === 1 ? "action" : "actions"}. Open findings appear below.
         </Banner>
       ) : null}
       {params.error === "subscription" ? (
@@ -101,7 +115,7 @@ export default async function AutomationsPage({
             fields={rule.fields.map((field) => ({ key: field.key, label: field.label, hint: field.hint, min: field.min, max: field.max }))}
             config={rule.config}
             enabled={rule.enabled}
-            lastRunAt={rule.lastRunAt ? new Date(rule.lastRunAt).toISOString() : null}
+            lastRunLabel={rule.lastRunAt ? formatLastRun(rule.lastRunAt, ctx.business.timezone) : null}
             canEdit={isOwner}
           />
         ))}
