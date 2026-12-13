@@ -1,6 +1,7 @@
 import "server-only";
 import { sql, sqlOne, execute } from "@/lib/db";
 import { formatMoney } from "@/lib/domain";
+import { loadEntitlements } from "@/lib/entitlements";
 
 /**
  * Notification delivery. Each channel is a real adapter that activates when its
@@ -85,32 +86,98 @@ export function whatsappConfigured(): boolean {
   return Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
 }
 
+/**
+ * WhatsApp is a paid-plan feature. Read the live subscription and plan so a
+ * downgrade or an expired trial stops delivery even when the box is still ticked
+ * in settings.
+ */
+async function whatsappPlanAllows(businessId: string): Promise<{ allowed: boolean; reason?: string }> {
+  const { plan, subscription, entitlements } = await loadEntitlements(businessId);
+  if (entitlements.whatsappEnabled) return { allowed: true };
+  if (!plan) return { allowed: false, reason: "WhatsApp requires a plan that includes it." };
+  if (!plan.whatsapp_enabled) return { allowed: false, reason: `WhatsApp is not included in the ${plan.name} plan.` };
+  return {
+    allowed: false,
+    reason: subscription ? "WhatsApp is paused until your subscription is active." : "WhatsApp requires an active subscription.",
+  };
+}
+
 async function sendWhatsApp(businessId: string, body: string): Promise<{ ok: boolean; error?: string }> {
   if (!whatsappConfigured()) {
     return { ok: false, error: "WhatsApp channel not configured (set WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID)." };
   }
+  const plan = await whatsappPlanAllows(businessId);
+  if (!plan.allowed) return { ok: false, error: plan.reason };
   const prefs = await sqlOne<{ whatsapp_number: string | null }>(
     `select whatsapp_number from notification_preferences where business_id=$1`,
     [businessId],
   );
   if (!prefs?.whatsapp_number) return { ok: false, error: "No WhatsApp number configured" };
-  try {
-    const res = await fetch(`https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to: prefs.whatsapp_number.replace(/[^\d+]/g, ""),
-        type: "text",
-        text: { body: body.slice(0, 4000) },
-      }),
-    });
-    if (!res.ok) return { ok: false, error: `WhatsApp ${res.status}: ${(await res.text()).slice(0, 200)}` };
-    return { ok: true };
-  } catch (error: any) {
-    return { ok: false, error: String(error?.message ?? error) };
+  const to = prefs.whatsapp_number.replace(/[^0-9+]/g, "");
+  const url = `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`;
+  const headers = { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, "Content-Type": "application/json" };
+
+  /**
+   * Templates deliver outside the 24-hour window. A template body parameter
+   * must be one line, so collapse the alert text into a single paragraph.
+   * Meta templates take either a positional ({{1}}) or a named
+   * ({{stock_alert}}) variable, and the language code must match the template
+   * exactly, so try both shapes and both English codes before free text.
+   */
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME || "stockpilot_alert";
+  const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || "en_US";
+  const paramName = (process.env.WHATSAPP_TEMPLATE_PARAM_NAME || "").trim();
+  const param = body.replace(/\s+/g, " ").trim().slice(0, 1000);
+  const languages = Array.from(new Set([templateLang, templateLang === "en" ? "en_US" : "en"]));
+
+  const post = async (payload: unknown): Promise<string> => {
+    try {
+      const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(payload) });
+      if (res.ok) return "";
+      return `${res.status}: ${(await res.text()).slice(0, 200)}`;
+    } catch (error: any) {
+      return String(error?.message ?? error);
+    }
+  };
+
+  const templatePayload = (code: string, named: boolean) => ({
+    messaging_product: "whatsapp",
+    to,
+    type: "template",
+    template: {
+      name: templateName,
+      language: { code },
+      components: [
+        {
+          type: "body",
+          parameters: [
+            named ? { type: "text", parameter_name: paramName, text: param } : { type: "text", text: param },
+          ],
+        },
+      ],
+    },
+  });
+
+  const failures: string[] = [];
+  for (const code of languages) {
+    for (const named of paramName ? [true, false] : [false]) {
+      const failure = await post(templatePayload(code, named));
+      if (!failure) return { ok: true };
+      failures.push(`template ${code}${named ? " named" : ""}: ${failure}`);
+    }
   }
+
+  // Fallback: free text works only inside the 24-hour customer service window.
+  const textFailure = await post({
+    messaging_product: "whatsapp",
+    to,
+    type: "text",
+    text: { body: body.slice(0, 4000) },
+  });
+  if (!textFailure) return { ok: true };
+  return { ok: false, error: `${failures.join(" | ")} | free text ${textFailure}` };
 }
+
 
 /** Owner-facing alert respecting notification_preferences. */
 export async function notifyOwner(businessId: string, opts: { title: string; body: string; category: "low_stock" | "expiry" | "report" | "system" }) {
