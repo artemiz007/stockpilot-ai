@@ -3,8 +3,8 @@
 Status legend: ✅ implemented and exercised · 🔑 implemented, requires external credentials · ⚠️ partial / documented limitation
 
 ## Phase 1 — Foundation
-- ✅ Next.js 15 App Router, TypeScript, Tailwind v4, component system, light/dark mode
-- ✅ PostgreSQL schema (24 tables) with UUID keys, FKs, checks, indexes, timestamps, soft delete
+- ✅ Next.js 16 App Router, TypeScript, Tailwind v4, component system, light/dark mode
+- ✅ PostgreSQL schema (33 tables) with UUID keys, FKs, checks, indexes, timestamps, soft delete
 - ✅ Migrations (`db/schema.sql`, `db/seed.sql`) and `bun run db:migrate`
 - ✅ Registration, login, logout, email verification, forgot/reset password
 - ✅ Session cookies (hashed tokens), server-side role checks, protected routes (middleware + per-action)
@@ -68,6 +68,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 ## Phase 7 — Quality
 - ✅ Unit tests for domain rules (movements, FIFO, expiry, reorder, run keys, entitlements, CSV)
 - ✅ Database tests (real Postgres engine): schema, tenant isolation, ledger immutability, dedupe, idempotency
+- ✅ Paddle price-map and webhook signature tests
 - ✅ Password hashing tests
 - ✅ TypeScript strict mode, production build
 - ✅ README, deployment guide, env template, this checklist

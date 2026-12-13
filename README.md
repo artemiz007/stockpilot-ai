@@ -194,6 +194,7 @@ bun run test
 
 - `tests/domain.test.ts` — movement direction, FIFO batch allocation and shortfalls, expiry ladder and dedupe thresholds, reorder maths (max target, lead time, pending POs, no-history), run keys across timezones, entitlements (trial, lapse, past due), pricing, CSV parsing/escaping.
 - `tests/database.test.ts` — applies the real schema to a real Postgres engine and asserts: plan seeds, cross-business SKU isolation, tenant-scoped queries, ledger immutability (update/delete rejected), zero-quantity rejection, low-stock predicate, alert dedupe, automation job claims, payment event idempotency.
+- `tests/paddle.test.ts` — price-map lookups and environment overrides, webhook signature accept/reject, stale timestamp, malformed header, missing secret.
 - `tests/password.test.ts` — hashing, salting, wrong password, malformed hash, policy, token entropy.
 
 Not covered by automated tests (verified manually during development): browser UI flows, Paddle live webhooks, Resend/WhatsApp delivery, PGlite-vs-Supabase parity of every query.
