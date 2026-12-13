@@ -97,7 +97,8 @@ A local run uses an embedded PostgreSQL in `.data/pg`. It needs no install, and 
 
 - **Use the live Supabase database for a local run:** find `DATABASE_URL` in `.env` or `.env.local` and delete the leading `#` from that line. Add the `#` back to return to the embedded database. While it is uncommented, everything you do in the app writes to the live database.
 - **Stop the dev server with `npm run dev:stop` (or `bun run dev:stop`), or with Ctrl+C.** Both close the embedded database before the process exits. `dev:stop` calls the local `/api/dev/stop` route, which only answers a request from this machine and does not exist in production.
-- **Never force-kill the dev server** (closing the window, `taskkill /F`, a crash). That can corrupt the embedded database. The next start then fails with `PGlite failed to initialize properly`, and that data cannot be opened again.
+- **Never force-kill the dev server** (closing the window, `taskkill /F`, a crash). That can corrupt the embedded database.
+- **If the database cannot be opened**, the app now explains it instead of printing a raw abort. Stop any other dev server, then run `npm run db:recover`. It moves `.data/pg` to `.data/pg-broken-<timestamp>` and the next start creates a new, empty database. Your remote database is not affected.
 
 The database schema and seeds are applied automatically on first request (embedded Postgres in `.data/pg`). Then:
 

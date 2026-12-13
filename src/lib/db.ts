@@ -27,6 +27,26 @@ export interface Db {
 
 let instance: Promise<Db> | null = null;
 
+/** Say what to do when the embedded database cannot be opened. */
+function embeddedDatabaseHelp(dataDir: string, detail: string): string {
+  return [
+    `The embedded database in ${dataDir} cannot be opened.`,
+    "",
+    "Likely causes: the dev server was force-killed while the database was writing,",
+    "or another dev server is still using the same folder.",
+    "",
+    "How to recover:",
+    "  1. Stop any other dev server with `npm run dev:stop`.",
+    "  2. Run `npm run db:recover`. It moves the folder aside and the next start",
+    "     creates a new, empty database.",
+    "  3. Or restore a backup of .data/pg.",
+    "",
+    "The remote database (DATABASE_URL) is not affected.",
+    "",
+    `Original error: ${detail}`,
+  ].join("\n");
+}
+
 async function createPglite(): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   const fs = await import("node:fs/promises");
@@ -34,7 +54,24 @@ async function createPglite(): Promise<Db> {
   // turbopackIgnore stops the build tracing the whole project from this runtime path.
   const dataDir = nodePath.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.PGLITE_PATH || "./.data/pg");
   await fs.mkdir(dataDir, { recursive: true });
-  const client = await PGlite.create(dataDir);
+
+  // An empty folder is a new database. A folder with files but no PG_VERSION was
+  // left half-written, and opening it would only produce a raw WASM abort.
+  const entries = await fs.readdir(dataDir);
+  if (entries.length > 0) {
+    const initialized = await fs.access(nodePath.join(dataDir, "PG_VERSION")).then(() => true, () => false);
+    if (!initialized) {
+      throw new Error(embeddedDatabaseHelp(dataDir, "the folder has files but no PG_VERSION"));
+    }
+  }
+
+  let client;
+  try {
+    client = await PGlite.create(dataDir);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(embeddedDatabaseHelp(dataDir, detail));
+  }
   return {
     async query<T = Row>(sql: string, params: any[] = []) {
       const res = await client.query<T>(sql, params);
