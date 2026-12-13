@@ -25,7 +25,7 @@ AI-powered inventory and expiry management for groceries, restaurants, cloud kit
 | Super-admin console (customers, subscriptions, revenue, automation, support, pricing) | ✅ Working |
 | Automation engine (10 jobs, dedup keys, retries, execution log, cron endpoint) | ✅ Working |
 | Audit logging, rate limiting, tenant isolation, RLS policies for Supabase | ✅ Working |
-| Automated tests (business rules, schema invariants, tenant isolation, ledger immutability) | ✅ 40+ assertions |
+| Automated tests (business rules, schema invariants, tenant isolation, ledger immutability) | ✅ 66 tests in 4 suites |
 
 See `FEATURE_CHECKLIST.md` for the detailed done/pending list and `DEPLOYMENT.md` for production steps.
 
@@ -33,7 +33,7 @@ See `FEATURE_CHECKLIST.md` for the detailed done/pending list and `DEPLOYMENT.md
 
 ## 2. Stack and architecture decisions
 
-- **Next.js 15 (App Router) + React 19 + TypeScript**, server components for reads and server actions for writes. Tailwind CSS v4 with a small shadcn-style component set, Lucide icons, Recharts for charts.
+- **Next.js 16 (App Router) + React 19 + TypeScript**, server components for reads and server actions for writes. Tailwind CSS v4 with a small shadcn-style component set, Lucide icons, Recharts for charts.
 - **PostgreSQL** as the single source of truth (`db/schema.sql`).
   - **Local development needs no database install**: the app uses an embedded PostgreSQL (PGlite, real Postgres compiled to WASM) persisted in `./.data/pg`.
   - **Production**: set `DATABASE_URL` to a Supabase (or any) Postgres connection string — the same SQL, the same schema. PGlite is never used in production if `DATABASE_URL` is set.
