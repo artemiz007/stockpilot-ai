@@ -9,6 +9,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 - ✅ Registration, login, logout, email verification, forgot/reset password
 - ✅ Session cookies (hashed tokens), server-side role checks, protected routes (middleware + per-action)
 - ✅ Business onboarding (name, category, location/timezone, currency, contact, alerts, plan, sample data)
+- ✅ Multiple businesses per owner: sidebar switcher, "Add business" wizard, active tenant stored on the session
 - ✅ Dashboard with real figures
 
 ## Phase 2 — Inventory

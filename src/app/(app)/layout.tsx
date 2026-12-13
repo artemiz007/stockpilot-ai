@@ -1,4 +1,4 @@
-import { requireBusiness } from "@/lib/auth";
+import { listMemberships, requireBusiness } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { openAlerts } from "@/lib/queries";
 import { sqlOne } from "@/lib/db";
@@ -24,6 +24,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )
       : 0;
 
+  const memberships = await listMemberships(ctx.user.id);
+  const businesses = memberships.map((m) => ({ id: m.business_id, name: m.business_name, role: m.role }));
+
   const devTester = isDevTester(ctx.user);
   let tierOptions: { code: string; name: string }[] = [];
   if (devTester) {
@@ -33,6 +36,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <AppShell
       businessName={ctx.business.name}
+      businesses={businesses}
+      currentBusinessId={ctx.business.id}
       userName={ctx.user.full_name}
       userEmail={ctx.user.email}
       role={ctx.membership.role}

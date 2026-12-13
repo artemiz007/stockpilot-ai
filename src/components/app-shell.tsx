@@ -33,9 +33,12 @@ import { logoutAction } from "@/app/actions/auth";
 import { cn, initials } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-logo";
 import { TierSwitcher } from "@/components/dev/tier-switcher";
+import { BusinessSwitcher, type SwitchableBusiness } from "@/components/business-switcher";
 
 export type ShellProps = {
   businessName: string;
+  businesses: SwitchableBusiness[];
+  currentBusinessId: string;
   userName: string;
   userEmail: string;
   role: "owner" | "staff";
@@ -174,7 +177,7 @@ export function AppShell(props: ShellProps) {
       </Link>
 
       <div className="mx-3 mb-4 shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
-        <p className="truncate text-xs font-medium text-white">{props.businessName}</p>
+        <BusinessSwitcher businesses={props.businesses} currentId={props.currentBusinessId} />
         <div className="mt-1 flex items-center gap-1.5">
           <span className="text-[10px] uppercase tracking-wide text-sidebar-muted">{props.planName}</span>
           {props.access === "full" && props.trialDaysLeft !== null ? (

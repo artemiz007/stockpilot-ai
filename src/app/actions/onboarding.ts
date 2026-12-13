@@ -24,7 +24,9 @@ export async function completeOnboardingAction(_prev: Result | null, formData: F
   if (!user) redirect("/login");
 
   const existing = await listMemberships(user.id);
-  if (existing.length > 0) redirect("/dashboard");
+  // An owner may add a second business from the sidebar switcher.
+  const adding = formData.get("newBusiness") === "1";
+  if (existing.length > 0 && !adding) redirect("/dashboard");
 
   const parsed = onboardingSchema.safeParse({
     businessName: formData.get("businessName"),

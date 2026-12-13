@@ -35,11 +35,13 @@ export function OnboardingWizard({
   email,
   defaultPlan,
   whatsappPlans,
+  adding = false,
 }: {
   defaultName: string;
   email: string;
   defaultPlan?: string;
   whatsappPlans: string[];
+  adding?: boolean;
 }) {
   const [state, action] = useActionState(completeOnboardingAction, null);
   const [step, setStep] = useState(0);
@@ -86,6 +88,7 @@ export function OnboardingWizard({
       </ol>
 
       <form action={action} className="space-y-5">
+        {adding ? <input type="hidden" name="newBusiness" value="1" /> : null}
         {clientError || state?.error ? <Banner tone="danger">{clientError ?? state?.error}</Banner> : null}
 
         <div className={step === 0 ? "space-y-4" : "hidden"}>
@@ -225,7 +228,7 @@ export function OnboardingWizard({
               Continue <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button type="submit">Create workspace</Button>
+            <Button type="submit">{adding ? "Create business" : "Create workspace"}</Button>
           )}
         </div>
       </form>

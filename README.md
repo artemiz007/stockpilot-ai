@@ -10,6 +10,7 @@ AI-powered inventory and expiry management for groceries, restaurants, cloud kit
 | --- | --- |
 | Authentication (register, login, logout, email verification, forgot/reset password, sessions) | ✅ Working |
 | Business onboarding (profile, timezone, currency, alert preferences, plan, CSV or sample data) | ✅ Working |
+| Multiple businesses per owner (sidebar switcher, add-business flow, session-scoped tenant) | ✅ Working |
 | Inventory (products, categories, suppliers, batches, barcodes, search/filter, archive) | ✅ Working |
 | Stock movements (received, sold, issued, damaged, expired, return, adjustment) with FIFO batches | ✅ Working |
 | CSV import + export (products, ledger, report CSV) | ✅ Working |
@@ -239,13 +240,12 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 
 1. **Image storage**: products accept an image URL; there is no upload/storage bucket wired yet (Supabase Storage is the intended target).
 2. **Excel**: `.xlsx` is not parsed directly — export to CSV UTF-8 first (template provided in-app).
-3. **One active business per owner** in the UI. Staff may belong to several businesses (the session stores the active one), but there is no business switcher yet.
-4. **Email templates** are HTML generated in code; the admin can edit subject lines and the footer, not the full body layout.
-5. **VAT** is applied at one platform-wide rate (`PLATFORM_VAT_RATE`, default 5%) and **only when a seller TRN (`PLATFORM_TRN`) is set** — without a TRN the platform is not VAT-registered, so invoices carry no VAT and are not titled "tax invoice". The buyer's TRN comes from Settings; seller details come from `PLATFORM_*` env vars. Multi-jurisdiction VAT and per-customer tax rules are not modelled.
-6. **Barcode scanning** uses camera input in the product search field at the OS level; there is no dedicated scanner component with continuous scanning.
-7. **Embedded Postgres is single-process**: it is for development and evaluation only. Production must set `DATABASE_URL`.
-8. **Refunds/credit notes** are not modelled in the database; cancellations stop future renewals only. The published refund policy (`/refunds`) describes the process, and refunds are issued manually against the original payment.
-9. **Support replies from the admin console** are stored in-app; outbound email notifications for ticket replies depend on the email integration.
+3. **Email templates** are HTML generated in code; the admin can edit subject lines and the footer, not the full body layout.
+4. **VAT** is applied at one platform-wide rate (`PLATFORM_VAT_RATE`, default 5%) and **only when a seller TRN (`PLATFORM_TRN`) is set** — without a TRN the platform is not VAT-registered, so invoices carry no VAT and are not titled "tax invoice". The buyer's TRN comes from Settings; seller details come from `PLATFORM_*` env vars. Multi-jurisdiction VAT and per-customer tax rules are not modelled.
+5. **Barcode scanning** uses camera input in the product search field at the OS level; there is no dedicated scanner component with continuous scanning.
+6. **Embedded Postgres is single-process**: it is for development and evaluation only. Production must set `DATABASE_URL`.
+7. **Refunds/credit notes** are not modelled in the database; cancellations stop future renewals only. The published refund policy (`/refunds`) describes the process, and refunds are issued manually against the original payment.
+8. **Support replies from the admin console** are stored in-app; outbound email notifications for ticket replies depend on the email integration.
 
 ---
 
@@ -253,6 +253,5 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 
 - Supabase Storage for product images and invoice PDFs.
 - Direct `.xlsx` import and column mapping UI.
-- Multi-business switcher for owners of several stores.
 - Barcode scanner component with continuous scanning.
 - WhatsApp template messages (instead of free-form text) for production-compliant messaging.

@@ -9,12 +9,13 @@ import { BrandMark } from "@/components/brand-logo";
 
 export const metadata = { title: "Set up your business" };
 
-export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ plan?: string; new?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/onboarding");
-  const memberships = await listMemberships(user.id);
-  if (memberships.length > 0) redirect("/dashboard");
   const params = await searchParams;
+  const adding = params.new === "1";
+  const memberships = await listMemberships(user.id);
+  if (memberships.length > 0 && !adding) redirect("/dashboard");
   const whatsappPlans = await sql<{ code: string }>(
     `select code from plans where is_active = true and whatsapp_enabled = true order by sort_order asc`,
   ).then((rows) => rows.map((row) => row.code));
@@ -36,9 +37,11 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       </header>
 
       <main className="container-page max-w-2xl py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Set up your workspace</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{adding ? "Add another business" : "Set up your workspace"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          A few details and your inventory automation is live. Everything here can be changed later in Settings.
+          {adding
+            ? "This business gets its own inventory, team and subscription. You can switch between them from the sidebar."
+            : "A few details and your inventory automation is live. Everything here can be changed later in Settings."}
         </p>
         <div className="mt-8 card-surface p-6">
           <OnboardingWizard
@@ -46,6 +49,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
             email={user.email}
             defaultPlan={params.plan}
             whatsappPlans={whatsappPlans}
+            adding={adding}
           />
         </div>
       </main>
