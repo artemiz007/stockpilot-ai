@@ -8,6 +8,8 @@
  * Both speak the same SQL, so the schema in db/schema.sql is the single source of truth.
  */
 
+import { setDatabaseCloser } from "./db-shutdown";
+
 type Row = Record<string, any>;
 
 export interface QueryResult<T = Row> {
@@ -19,6 +21,8 @@ export interface Db {
   query<T = Row>(sql: string, params?: any[]): Promise<QueryResult<T>>;
   /** Multi-statement execution (DDL, seeds). PGlite rejects multi-statement prepared queries. */
   exec(sql: string): Promise<void>;
+  /** Release the connection or close the embedded database cleanly. */
+  close?(): Promise<void>;
 }
 
 let instance: Promise<Db> | null = null;
@@ -39,6 +43,9 @@ async function createPglite(): Promise<Db> {
     async exec(sql: string) {
       await client.exec(sql);
     },
+    async close() {
+      await client.close();
+    },
   };
 }
 
@@ -57,6 +64,9 @@ async function createPg(url: string): Promise<Db> {
     },
     async exec(sql: string) {
       await pool.query(sql);
+    },
+    async close() {
+      await pool.end();
     },
   };
 }
@@ -109,6 +119,28 @@ export async function transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
     throw error;
   }
 }
+
+/**
+ * Close the database and let the next call open a fresh connection.
+ * The embedded database writes its files while it runs, so this is the safe way
+ * to stop the process: a hard kill can leave .data/pg unusable.
+ */
+export async function closeDb(): Promise<void> {
+  const current = instance;
+  instance = null;
+  schemaReady = null;
+  if (!current) return;
+  try {
+    const db = await current;
+    await db.close?.();
+  } catch {
+    // Already closed, or the process is going away anyway.
+  }
+}
+
+// Let the shutdown handlers close the database without importing this module
+// into the Edge runtime.
+setDatabaseCloser(closeDb);
 
 let schemaReady: Promise<void> | null = null;
 

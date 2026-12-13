@@ -96,7 +96,8 @@ bun run dev               # http://localhost:3000
 A local run uses an embedded PostgreSQL in `.data/pg`. It needs no install, and no `DATABASE_URL`.
 
 - **Use the live Supabase database for a local run:** find `DATABASE_URL` in `.env` or `.env.local` and delete the leading `#` from that line. Add the `#` back to return to the embedded database. While it is uncommented, everything you do in the app writes to the live database.
-- **Stop the dev server with Ctrl+C.** A hard kill (closing the window, a force kill, a crash) can corrupt the embedded database. The next start then fails with `PGlite failed to initialize properly`, and that data cannot be opened again.
+- **Stop the dev server with `npm run dev:stop` (or `bun run dev:stop`), or with Ctrl+C.** Both close the embedded database before the process exits. `dev:stop` calls the local `/api/dev/stop` route, which only answers a request from this machine and does not exist in production.
+- **Never force-kill the dev server** (closing the window, `taskkill /F`, a crash). That can corrupt the embedded database. The next start then fails with `PGlite failed to initialize properly`, and that data cannot be opened again.
 
 The database schema and seeds are applied automatically on first request (embedded Postgres in `.data/pg`). Then:
 

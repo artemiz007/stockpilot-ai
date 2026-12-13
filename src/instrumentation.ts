@@ -1,4 +1,20 @@
 /**
+ * Close the embedded database before the server stops.
+ *
+ * Local development keeps Postgres files open in .data/pg. A hard kill can
+ * corrupt them, so Ctrl+C and a normal termination close the database first.
+ * Requests from the dev-stop script are handled in /api/dev/stop.
+ */
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NODE_ENV === "production") return;
+  if (process.env.DATABASE_URL?.trim()) return;
+
+  // Node-only: the Edge runtime cannot register process signal handlers.
+  await (await import("@/lib/dev-shutdown")).installDevShutdown();
+}
+
+/**
  * Error monitoring. Next calls `onRequestError` for every unhandled error in a
  * route handler, server action, page render or proxy, so a failure that no user
  * reports still sends one email to PLATFORM_EMAIL.
