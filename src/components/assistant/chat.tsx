@@ -8,6 +8,79 @@ import { Button } from "@/components/ui/button";
 
 type Message = { role: "user" | "assistant"; content: string; tools?: string[] };
 
+const TOOL_LABELS: Record<string, string> = {
+  get_inventory_summary: "inventory summary",
+  list_low_stock: "low stock",
+  list_expiring: "expiry dates",
+  list_alerts: "alerts",
+  search_products: "product search",
+  get_wastage: "wastage",
+  get_recent_movements: "movements",
+  get_reorder_suggestions: "reorder suggestions",
+  get_stock_value: "stock value",
+};
+
+// A line that starts a list item: a dash, a bullet or a number.
+const LIST_LINE = /^([-•]|\d+[.)])\s+/;
+
+type Segment = { kind: "text"; value: string } | { kind: "list"; ordered: boolean; items: string[] };
+
+function toSegments(text: string): Segment[] {
+  const segments: Segment[] = [];
+
+  for (const raw of text.trim().split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+
+    if (LIST_LINE.test(line)) {
+      const ordered = /^\d+[.)]\s+/.test(line);
+      const item = line.replace(LIST_LINE, "");
+      const last = segments[segments.length - 1];
+      if (last?.kind === "list" && last.ordered === ordered) last.items.push(item);
+      else segments.push({ kind: "list", ordered, items: [item] });
+      continue;
+    }
+
+    const last = segments[segments.length - 1];
+    if (last?.kind === "text") last.value += `\n${line}`;
+    else segments.push({ kind: "text", value: line });
+  }
+
+  return segments;
+}
+
+/**
+ * Show an answer as readable blocks: list lines become a real list, and the
+ * rest stays in paragraphs. The model is asked to answer in plain text.
+ */
+function AnswerBody({ text }: { text: string }) {
+  return (
+    <div className="space-y-2 text-sm leading-relaxed">
+      {toSegments(text).map((segment, index) => {
+        if (segment.kind === "text") {
+          return (
+            <p key={index} className="whitespace-pre-wrap">
+              {segment.value}
+            </p>
+          );
+        }
+
+        const Tag = segment.ordered ? "ol" : "ul";
+        return (
+          <Tag
+            key={index}
+            className={`space-y-1 pl-5 ${segment.ordered ? "list-decimal" : "list-disc"} marker:text-muted-foreground`}
+          >
+            {segment.items.map((item, itemIndex) => (
+              <li key={itemIndex}>{item}</li>
+            ))}
+          </Tag>
+        );
+      })}
+    </div>
+  );
+}
+
 const SUGGESTIONS = [
   "Which products are expiring this week?",
   "What needs reordering right now?",
@@ -104,9 +177,15 @@ export function AssistantChat({ businessName }: { businessName: string }) {
               {message.role === "user" ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
-              {message.tools?.length ? (
-                <p className="mt-1 text-[10px] text-muted-foreground">tools: {[...new Set(message.tools)].join(", ")}</p>
+              {message.role === "assistant" ? (
+                <AnswerBody text={message.content} />
+              ) : (
+                <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
+              )}
+              {message.role === "assistant" && message.tools?.length ? (
+                <p className="mt-1.5 text-[10px] text-muted-foreground">
+                  Checked {[...new Set(message.tools)].map((tool) => TOOL_LABELS[tool] ?? tool).join(" · ")}
+                </p>
               ) : null}
             </div>
           </div>

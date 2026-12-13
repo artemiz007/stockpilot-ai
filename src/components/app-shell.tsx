@@ -74,20 +74,37 @@ const NAV = [
   { href: "/support", label: "Support", icon: LifeBuoy },
 ];
 
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
 export function AppShell(props: ShellProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // While the drawer is open, the page behind it must not scroll.
-  // Both the root and the body need the lock: either one can be the scroller.
+  // The drawer only exists on small screens. While it is open, lock the page
+  // behind it: both the root and the body can be the scroller.
+  // The lock breaks position: sticky, so close the drawer and drop the lock as
+  // soon as the window is wide enough for the desktop sidebar.
   useEffect(() => {
     if (!open) return;
+
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    if (desktop.matches) {
+      setOpen(false);
+      return;
+    }
+
     const html = document.documentElement;
     const previousHtml = html.style.overflow;
     const previousBody = document.body.style.overflow;
     html.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    desktop.addEventListener("change", closeOnDesktop);
+
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       html.style.overflow = previousHtml;
       document.body.style.overflow = previousBody;
     };
