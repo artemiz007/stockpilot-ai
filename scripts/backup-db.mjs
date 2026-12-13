@@ -3,8 +3,8 @@
  * Read-only database backup.
  *
  * Dumps every table in the `public` schema to a single timestamped JSON file
- * under backups/. Uses DATABASE_URL from the environment, or from .env when it
- * is not already exported.
+ * under backups/. Uses DATABASE_URL from the environment, or from .env.backup
+ * (the scheduled task) or .env when it is not already exported.
  *
  * Usage:
  *   node scripts/backup-db.mjs
@@ -21,27 +21,35 @@ import { Client } from "pg";
 
 function loadDatabaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  const envPath = path.join(process.cwd(), ".env");
-  if (!existsSync(envPath)) {
-    throw new Error("DATABASE_URL is not set and .env does not exist");
+
+  // .env.backup is the private file the scheduled task uses. .env is the fallback.
+  const candidates = [".env.backup", ".env"]
+    .map((name) => path.join(process.cwd(), name))
+    .filter((p) => existsSync(p));
+
+  if (candidates.length === 0) {
+    throw new Error("DATABASE_URL is not set and neither .env.backup nor .env exists");
   }
-  for (const raw of readFileSync(envPath, "utf8").split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const eq = line.indexOf("=");
-    if (eq === -1) continue;
-    const key = line.slice(0, eq).trim();
-    if (key !== "DATABASE_URL") continue;
-    let value = line.slice(eq + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
+
+  for (const envPath of candidates) {
+    for (const raw of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      const eq = line.indexOf("=");
+      if (eq === -1) continue;
+      const key = line.slice(0, eq).trim();
+      if (key !== "DATABASE_URL") continue;
+      let value = line.slice(eq + 1).trim();
+      if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+      ) {
+        value = value.slice(1, -1);
+      }
+      return value;
     }
-    return value;
   }
-  throw new Error("DATABASE_URL not found in .env");
+  throw new Error("DATABASE_URL not found in .env.backup or .env");
 }
 
 const TS = new Date().toISOString().replace(/[:.]/g, "-");
@@ -84,11 +92,17 @@ async function main() {
     );
     console.log("This file contains customer data: keep it private, do not commit it.");
   } finally {
-    await client.end();
+    // Do not wait for the close handshake: the pooler can leave the socket open
+    // and then the scheduled run never ends. The dump is already on disk.
+    client.end().catch(() => {});
   }
 }
 
-main().catch((err) => {
-  console.error("Backup failed:", err.message);
-  process.exit(1);
-});
+// Exit explicitly: the database socket can stay open after the dump is written, and
+// the scheduled task must see the run finish.
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("Backup failed:", err.message);
+    process.exit(1);
+  });
