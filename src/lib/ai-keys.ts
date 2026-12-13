@@ -38,6 +38,10 @@ export async function aiFetch(url: string, body: unknown): Promise<Response> {
       body: JSON.stringify(body),
     });
     if (res.ok || i === keys.length - 1 || !FALLBACK_STATUS.has(res.status)) return res;
+    // One short line in the server log. The admin can see that the working key
+    // is blocked or out of quota before all keys fail. No key value is written.
+    const reason = res.status === 429 ? "out of quota" : "blocked";
+    console.warn(`[ai] key ${i + 1} ${reason} (HTTP ${res.status}); retrying with key ${i + 2}.`);
     await res.text().catch(() => {});
   }
 

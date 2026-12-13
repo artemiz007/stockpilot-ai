@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runAllScheduled, runScheduledJob, SCHEDULED_JOBS, type JobName } from "@/lib/automation";
+import { sendPlatformAlert } from "@/lib/alerts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,15 +23,31 @@ async function handle(request: Request, job: string) {
   }
 
   const started = Date.now();
-  if (job === "all") {
-    const summary = await runAllScheduled(new Date());
-    return NextResponse.json({ ok: true, job: "all", durationMs: Date.now() - started, summary });
+  try {
+    if (job === "all") {
+      const summary = await runAllScheduled(new Date());
+      return NextResponse.json({ ok: true, job: "all", durationMs: Date.now() - started, summary });
+    }
+    if (!(SCHEDULED_JOBS as string[]).includes(job)) {
+      return NextResponse.json({ error: `Unknown job. Valid: all, ${SCHEDULED_JOBS.join(", ")}` }, { status: 404 });
+    }
+    const result = await runScheduledJob(job as JobName, { now: new Date() });
+    return NextResponse.json({ ok: true, job, durationMs: Date.now() - started, results: result.results });
+  } catch (error: any) {
+    const message = String(error?.message ?? error).slice(0, 500);
+    console.error(`[cron] ${job} threw: ${message}`);
+    await sendPlatformAlert({
+      key: `cron:${job}`,
+      subject: `StockPilot AI cron failed: ${job}`,
+      text: [
+        `/api/cron/${job} threw an error, so today's scheduled work may not have run.`,
+        "",
+        `Error: ${message}`,
+        `Took: ${Date.now() - started} ms`,
+      ].join("\n"),
+    });
+    return NextResponse.json({ ok: false, job, error: message }, { status: 500 });
   }
-  if (!(SCHEDULED_JOBS as string[]).includes(job)) {
-    return NextResponse.json({ error: `Unknown job. Valid: all, ${SCHEDULED_JOBS.join(", ")}` }, { status: 404 });
-  }
-  const result = await runScheduledJob(job as JobName, { now: new Date() });
-  return NextResponse.json({ ok: true, job, durationMs: Date.now() - started, results: result.results });
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ job: string }> }) {

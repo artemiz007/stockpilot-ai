@@ -1,0 +1,149 @@
+name: Cron watchdog
+
+# Checks from GitHub's servers that the daily automation really ran. An app
+# cannot report that it did not run, so this check lives outside Netlify.
+#
+# It calls /api/health/cron, which reads the newest row in automation_jobs.
+# 200 = a run in the last 26 hours with no failure; 503 = stale or failed.
+# One email when it goes stale, one email when it clears. The last result is
+# kept in the Actions cache, so a long outage sends one message, not twelve.
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate:
+        description: "Test switch. none = normal check, stale = fake failure, test = one test email"
+        type: choice
+        options: [none, stale, test]
+        default: none
+
+permissions:
+  contents: read
+
+jobs:
+  watchdog:
+    name: Daily cron check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Restore the last result
+        uses: actions/cache/restore@v4
+        with:
+          path: .cron-state
+          key: cron-state-${{ github.run_id }}
+          restore-keys: cron-state-
+
+      - name: Check the newest automation run
+        id: check
+        env:
+          SIMULATE: ${{ inputs.simulate }}
+        run: |
+          set -u
+          mkdir -p .cron-state
+
+          prev="ok"
+          old_since=""
+          if [ -f .cron-state/state.json ]; then
+            prev="$(jq -r '.status // "ok"' .cron-state/state.json)"
+            old_since="$(jq -r '.since // ""' .cron-state/state.json)"
+          fi
+          if [ "$prev" != "stale" ]; then prev="ok"; fi
+
+          now="ok"
+          detail="All good."
+          body=""
+
+          if [ "${SIMULATE:-none}" = "stale" ]; then
+            echo "Simulated stale cron. No request was sent."
+            now="stale"
+            detail="Simulated failure. The endpoint was not checked."
+          else
+            code="000"
+            for attempt in 1 2 3; do
+              code="$(curl -sS -o /tmp/cron.json -w '%{http_code}' --max-time 25 https://stockpilotai.trade/api/health/cron || echo 000)"
+              if [ "$code" = "200" ] || [ "$code" = "503" ]; then break; fi
+              echo "Attempt ${attempt}: HTTP ${code}"
+              if [ "$attempt" -lt 3 ]; then sleep 20; fi
+            done
+            body="$(head -c 2000 /tmp/cron.json 2>/dev/null | tr -d '\n' || true)"
+            echo "HTTP ${code}: ${body}"
+            if [ "$code" != "200" ]; then
+              now="stale"
+              detail="HTTP ${code} from /api/health/cron: ${body:-no answer}"
+            fi
+          fi
+
+          stamp="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          changed="false"
+          since="${old_since:-$stamp}"
+          if [ "$now" != "$prev" ]; then
+            changed="true"
+            since="$stamp"
+          fi
+
+          {
+            echo "now=${now}"
+            echo "prev=${prev}"
+            echo "changed=${changed}"
+            echo "since=${since}"
+            echo "detail=${detail}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "${SIMULATE:-none}" != "test" ]; then
+            jq -n --arg s "$now" --arg since "$since" --arg at "$stamp" \
+              '{status:$s, since:$since, checkedAt:$at}' > .cron-state/state.json
+            echo "Saved state:"
+            cat .cron-state/state.json
+          fi
+
+          echo "Previous: ${prev} | Now: ${now} | Changed: ${changed}"
+
+      - name: Email when the state changes
+        if: steps.check.outputs.changed == 'true' || inputs.simulate == 'test'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM: ${{ secrets.EMAIL_FROM }}
+          ALERT_TO: ${{ secrets.PLATFORM_EMAIL }}
+          NOW: ${{ steps.check.outputs.now }}
+          SINCE: ${{ steps.check.outputs.since }}
+          DETAIL: ${{ steps.check.outputs.detail }}
+          IS_TEST: ${{ inputs.simulate }}
+        run: |
+          set -eu
+          admin="Open https://stockpilotai.trade/admin/automation to see the run log."
+          checked="This check runs every hour. It reads https://stockpilotai.trade/api/health/cron, which reports the newest scheduled job run."
+
+          if [ "${IS_TEST:-none}" = "test" ]; then
+            subject="[TEST] StockPilot AI cron watchdog"
+            text="$(printf '%b' "This is a test of the cron watchdog. The endpoint was not checked and the saved result did not change.\n\n${checked}")"
+          elif [ "$NOW" = "stale" ]; then
+            subject="StockPilot AI daily jobs did not run"
+            text="$(printf '%b' "The daily automation looks stopped as of ${SINCE}.\n\nWhat the check found: ${DETAIL}\n\n${admin}\n\n${checked}\n\nThis is the only message for this problem. You will get one more email when runs are healthy again.")"
+          else
+            subject="StockPilot AI daily jobs are running again"
+            text="$(printf '%b' "The daily automation is healthy again as of ${SINCE}.\n\n${admin}\n\nNothing to do. No more emails until the next problem.")"
+          fi
+
+          payload="$(jq -n --arg f "$ALERT_FROM" --arg t "$ALERT_TO" --arg s "$subject" --arg b "$text" \
+            '{from:$f, to:[$t], subject:$s, text:$b}')"
+          curl -sS -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer ${RESEND_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$payload" \
+            -w '\nHTTP %{http_code}\n'
+
+      - name: Save the new result
+        if: always() && inputs.simulate != 'test'
+        uses: actions/cache/save@v4
+        with:
+          path: .cron-state
+          key: cron-state-${{ github.run_id }}
+
+      - name: Mark the run as failed while the cron is stale
+        if: steps.check.outputs.now == 'stale' && inputs.simulate != 'test'
+        run: |
+          echo "The daily jobs look stopped: ${{ steps.check.outputs.detail }}"
+          exit 1

@@ -147,6 +147,23 @@ Expected: `{"ok":true,"job":"expiry_scan","results":[...]}`. Re-running the same
 
 ---
 
+## 3b. Error alerts
+
+Three checks send one email to `PLATFORM_EMAIL` when something fails without telling anyone:
+
+| What can fail | What sends the email |
+| --- | --- |
+| A page, route or server action throws | `src/instrumentation.ts` catches every unhandled request error and calls `sendPlatformAlert` in `src/lib/alerts.ts` |
+| A cron job throws | `src/app/api/cron/[job]/route.ts` catches it, answers `500` and alerts |
+| The Netlify trigger fails, or the site cannot be reached | `netlify/functions/daily-cron.mjs` emails before it returns an error |
+| The daily run never starts at all | `.github/workflows/cron-watchdog.yml` checks `/api/health/cron` every hour and emails when the newest run is older than 26 hours, or a job failed in that window |
+
+Set `RESEND_API_KEY`, `EMAIL_FROM` and `PLATFORM_EMAIL` on Netlify, and as GitHub secrets `RESEND_API_KEY`, `EMAIL_FROM` and `PLATFORM_EMAIL` for the two workflows. `ALERT_THROTTLE_MINUTES` (default 60) caps how often the same error can email you. Development errors stay in the console; set `ALERT_IN_DEV=true` to send them too.
+
+Test it: `GET https://your-domain/api/health/cron` answers `200` with `{"status":"ok","lastRun":...,"ageHours":...}` while runs are healthy, and `503` with a `reason` when they stop. The watchdog workflow has a manual `stale` switch (fake failure) and a `test` switch (one test email) so you can see the email without breaking anything.
+
+---
+
 ## 4. Paddle (card subscriptions)
 
 Paddle is the merchant of record: it takes the card, handles tax and issues the buyer's receipt. The app never sees card data, so card processing stays out of its PCI scope. Three values are needed — two secrets and one publishable token.
