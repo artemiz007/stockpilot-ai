@@ -12,13 +12,12 @@ import {
 import { expiryOverview } from "@/lib/inventory";
 import { num } from "@/lib/inventory";
 import { rateLimit } from "@/lib/audit";
+import { aiConfigured, aiFetch } from "@/lib/ai-keys";
+
+export { aiConfigured };
 
 const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
 const BASE_URL = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-
-export function aiConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY);
-}
 
 type ToolContext = { businessId: string; currency: string; timezone: string };
 
@@ -328,17 +327,13 @@ Rules:
 
   try {
     for (let step = 0; step < 5; step++) {
-      const res = await fetch(`${BASE_URL}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: MODEL,
-          messages,
-          tools: TOOLS,
-          tool_choice: "auto",
-          temperature: 0.2,
-          max_tokens: 900,
-        }),
+      const res = await aiFetch(`${BASE_URL}/chat/completions`, {
+        model: MODEL,
+        messages,
+        tools: TOOLS,
+        tool_choice: "auto",
+        temperature: 0.2,
+        max_tokens: 900,
       });
 
       if (!res.ok) {

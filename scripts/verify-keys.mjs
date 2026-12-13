@@ -64,6 +64,14 @@ const checks = [
     check: () => hit(`gemini ${env.OPENAI_MODEL || "model"} list`, `${baseAi}/models`, bearer(env.OPENAI_API_KEY)),
     alive: (r) => r.status === 200,
   },
+  ...(env.OPENAI_API_KEY_2
+    ? [{
+        vendor: "Google AI (Gemini) backup key",
+        key: fingerprint(env.OPENAI_API_KEY_2),
+        check: () => hit("gemini backup key model list", `${baseAi}/models`, bearer(env.OPENAI_API_KEY_2)),
+        alive: (r) => r.status === 200,
+      }]
+    : []),
   {
     vendor: "Paddle billing",
     key: fingerprint(env.PADDLE_API_KEY),

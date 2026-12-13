@@ -1,6 +1,7 @@
 import "server-only";
 import { sql, sqlOne } from "@/lib/db";
 import { formatMoney } from "@/lib/domain";
+import { aiConfigured, aiFetch } from "@/lib/ai-keys";
 
 const ESCALATION_TERMS = [
   "refund", "charge", "charged", "invoice", "billing dispute", "double payment", "fraud",
@@ -48,7 +49,7 @@ export async function answerSupportQuestion(input: {
     };
   }
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     if (!scored.length) {
       return {
         answer:
@@ -69,21 +70,17 @@ export async function answerSupportQuestion(input: {
 
   try {
     const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        temperature: 0.2,
-        max_tokens: 400,
-        messages: [
-          {
-            role: "system",
-            content: `You are StockPilot AI's customer support assistant. Answer only from the knowledge base below. If the answer is not covered, say so and recommend creating a ticket. Never invent policies, prices, refunds or timings. The customer is on the ${input.planName} plan (prices: Starter US$15/month, Business US$29, Professional US$59). Keep answers under 120 words.\n\nKnowledge base:\n${context || "(no matching articles)"}`,
-          },
-          { role: "user", content: input.question },
-        ],
-      }),
+    const res = await aiFetch(`${baseUrl}/chat/completions`, {
+      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+      temperature: 0.2,
+      max_tokens: 400,
+      messages: [
+        {
+          role: "system",
+          content: `You are StockPilot AI's customer support assistant. Answer only from the knowledge base below. If the answer is not covered, say so and recommend creating a ticket. Never invent policies, prices, refunds or timings. The customer is on the ${input.planName} plan (prices: Starter US$15/month, Business US$29, Professional US$59). Keep answers under 120 words.\n\nKnowledge base:\n${context || "(no matching articles)"}`,
+        },
+        { role: "user", content: input.question },
+      ],
     });
     if (!res.ok) throw new Error(`OpenAI ${res.status}`);
     const data: any = await res.json();

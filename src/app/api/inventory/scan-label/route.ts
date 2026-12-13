@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireBusiness } from "@/lib/auth";
+import { aiConfigured, aiFetch } from "@/lib/ai-keys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,8 +18,7 @@ type ScanResult = {
 export async function POST(request: Request) {
   const ctx = await requireBusiness();
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+  if (!aiConfigured()) {
     return NextResponse.json({ configured: false, result: null, error: "AI assistant is not configured. Add OPENAI_API_KEY (a vision-capable model) to enable label scanning." }, { status: 503 });
   }
 
@@ -54,23 +54,19 @@ export async function POST(request: Request) {
     "If a field is not visible or unreadable, use null. Do not guess dates.";
 
   try {
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        temperature: 0,
-        max_tokens: 300,
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: prompt },
-              { type: "image_url", image_url: { url: dataUrl } },
-            ],
-          },
-        ],
-      }),
+    const res = await aiFetch(`${baseUrl}/chat/completions`, {
+      model,
+      temperature: 0,
+      max_tokens: 300,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: dataUrl } },
+          ],
+        },
+      ],
     });
     if (!res.ok) {
       const body = await res.text();
