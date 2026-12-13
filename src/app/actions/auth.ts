@@ -57,13 +57,17 @@ export async function loginAction(_prev: Result | null, formData: FormData): Pro
   const limit = await rateLimit(`login:${email.toLowerCase()}:${ip}`, 10, 600);
   if (!limit.ok) return { error: "Too many sign-in attempts. Wait a few minutes and try again." };
 
-  const user = await sqlOne<{ id: string; password_hash: string; is_super_admin: boolean; email_verified_at: string | null }>(
-    `select id, password_hash, is_super_admin, email_verified_at from users where lower(email) = lower($1)`,
+  const user = await sqlOne<{ id: string; password_hash: string; is_super_admin: boolean; email_verified_at: string | null; suspended_at: string | null }>(
+    `select id, password_hash, is_super_admin, email_verified_at, suspended_at from users where lower(email) = lower($1)`,
     [email],
   );
   if (!user || !verifyPassword(password, user.password_hash)) {
     await audit({ action: "auth.login_failed", actorEmail: email, ip });
     return { error: "Email or password is incorrect." };
+  }
+  if (user.suspended_at) {
+    await audit({ action: "auth.login_blocked", actorId: user.id, actorEmail: email, ip });
+    return { error: "This account is suspended. Contact support@stockpilotai.trade to resolve it." };
   }
 
   await execute(`update users set last_login_at = now() where id = $1`, [user.id]);

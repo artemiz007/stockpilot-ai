@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { Banner } from "@/components/ui/feedback";
 import { PlanActions, CancelButton } from "@/components/billing/plan-actions";
+import { PaymentCompleteBanner } from "@/components/billing/payment-complete-banner";
+import { WelcomeTour } from "@/components/onboarding/welcome-tour";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Billing" };
@@ -18,7 +20,14 @@ export const dynamic = "force-dynamic";
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ canceled?: string; changed?: string; dev_activated?: string; portal?: string }>;
+  searchParams: Promise<{
+    canceled?: string;
+    changed?: string;
+    dev_activated?: string;
+    portal?: string;
+    checkout?: string;
+    paid?: string;
+  }>;
 }) {
   const ctx = await requireBusiness();
   if (ctx.membership.role !== "owner") {
@@ -50,6 +59,18 @@ export default async function BillingPage({
         description="Change plan, download invoices and manage renewal."
       />
 
+      {params.checkout === "complete" ? (
+        <WelcomeTour
+          userName={ctx.user.full_name}
+          businessName={ctx.business.name}
+          planName={ctx.entitlements.planName}
+          paid
+          returnTo="/billing?paid=1"
+        />
+      ) : null}
+      {params.checkout === "complete" || params.paid === "1" ? (
+        <PaymentCompleteBanner planName={ctx.entitlements.planName} stripFlag={params.paid === "1"} />
+      ) : null}
       {params.canceled ? <Banner tone="warning" className="mb-3">Checkout was cancelled — nothing was charged.</Banner> : null}
       {params.changed ? <Banner tone="success" className="mb-3">Plan updated.</Banner> : null}
       {params.dev_activated ? (

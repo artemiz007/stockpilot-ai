@@ -105,7 +105,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
   const session = await getSessionRow();
   if (!session) return null;
   const user = await sqlOne<AuthUser>(
-    `select id, email, full_name, is_super_admin, email_verified_at from users where id = $1`,
+    `select id, email, full_name, is_super_admin, email_verified_at from users where id = $1 and suspended_at is null`,
     [session.user_id],
   );
   return user ?? null;

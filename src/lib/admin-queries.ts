@@ -142,6 +142,19 @@ export async function adminTicketList() {
   );
 }
 
+/** Accounts for the admin Users page: access flags, workspaces and last sign-in. */
+export async function userList() {
+  return sql<any>(
+    `select u.id, u.email, u.full_name, u.is_super_admin, u.suspended_at, u.email_verified_at,
+            u.last_login_at, u.created_at,
+            (select count(*) from business_members m join businesses b on b.id = m.business_id
+              where m.user_id = u.id and b.deleted_at is null)::int as workspaces
+     from users u
+     order by u.is_super_admin desc, u.created_at desc
+     limit 500`,
+  );
+}
+
 export async function systemHealthRow() {
   return sqlOne<any>(`select value from app_settings where key='system_health'`);
 }

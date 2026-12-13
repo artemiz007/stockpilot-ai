@@ -9,6 +9,7 @@ create table if not exists users (
   password_hash text not null,
   full_name text not null default '',
   is_super_admin boolean not null default false,
+  suspended_at timestamptz,
   email_verified_at timestamptz,
   verification_token text,
   reset_token text,
@@ -333,6 +334,7 @@ alter table invoices add column if not exists subtotal numeric(12,2);
 alter table invoices add column if not exists vat_amount numeric(12,2) not null default 0;
 alter table plans add column if not exists team_chat_enabled boolean not null default false;
 alter table invoices add column if not exists vat_rate numeric(5,2) not null default 0;
+alter table users add column if not exists suspended_at timestamptz;
 
 
 -- ============ reports / AI ============

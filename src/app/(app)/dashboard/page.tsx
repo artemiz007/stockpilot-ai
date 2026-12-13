@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TBody, TD, TH, THead, TR, EmptyState } from "@/components/ui/table";
 import { Banner } from "@/components/ui/feedback";
+import { WelcomeTour } from "@/components/onboarding/welcome-tour";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
@@ -87,9 +88,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       />
 
       {params.welcome ? (
-        <Banner tone="success" className="mb-4">
-          Workspace ready. Alerts, expiry checks and reports now run on a schedule — you can close this tab.
-        </Banner>
+        <WelcomeTour
+          userName={ctx.user.full_name}
+          businessName={ctx.business.name}
+          planName={ctx.entitlements.planName}
+        />
       ) : null}
       {params.error === "owner_only" ? <Banner tone="danger" className="mb-4">That area is restricted to the business owner.</Banner> : null}
       {ctx.entitlements.access === "read_only" ? (
@@ -288,7 +291,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <p className="mt-4 text-[11px] text-muted-foreground">
-        Figures are computed from recorded transactions. Last refresh {formatDate(new Date())}.
+        Figures are computed from recorded transactions. Last refresh {formatDate(new Date())}.{" "}
+        <Link href="/dashboard?welcome=1" className="text-primary hover:underline">
+          Show the tour again
+        </Link>
       </p>
     </div>
   );
