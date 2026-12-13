@@ -84,7 +84,10 @@ export default async function IntegrationsPage() {
             </p>
             <pre className="overflow-x-auto rounded-lg bg-muted p-3 text-[11px]">{`curl -X POST https://your-domain/api/cron/all \\
   -H "Authorization: Bearer $CRON_SECRET"`}</pre>
-            <p>Individual jobs: expiry_scan, low_stock_scan, daily_report, weekly_report, monthly_report, subscription_renewals, trial_reminders, payment_reminders, cleanup, system_health.</p>
+            <p>
+              Individual jobs: expiry_scan, low_stock_scan, automations, alert_digest, daily_report, weekly_report,
+              monthly_report, subscription_renewals, trial_reminders, payment_reminders, cleanup, system_health.
+            </p>
             <p>
               Each run is deduplicated per business per day (or week/month), retried up to three times and recorded in
               the automation log below.
