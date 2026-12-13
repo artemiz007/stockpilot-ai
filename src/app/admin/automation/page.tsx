@@ -187,6 +187,27 @@ export default async function AdminAutomationPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <CardHeader><CardTitle>Trigger from a scheduler</CardTitle></CardHeader>
+        <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            Any scheduler can drive the jobs: Netlify scheduled functions, n8n, GitHub Actions or a container cron. Set
+            <code> CRON_SECRET </code>(16 characters or more) and send it as a bearer header. <code>GET</code> works too.
+          </p>
+          <pre className="overflow-x-auto rounded-lg bg-muted p-3 text-[11px]">{`curl -X POST https://your-domain/api/cron/all \\
+  -H "Authorization: Bearer $CRON_SECRET"`}</pre>
+          <p>Individual jobs: {SCHEDULED_JOBS.join(", ")}.</p>
+          <p>
+            Each run claims a unique job and run-key pair, so a repeat run in the same day (or week/month) is skipped. A
+            failed run retries three times, and every run is recorded in the execution log above.
+          </p>
+          <p>
+            <span className="font-medium text-foreground">n8n:</span> create a scheduled workflow with an HTTP Request
+            node calling the endpoint above with the bearer header, then branch on the JSON response to alert your team.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
