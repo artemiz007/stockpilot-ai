@@ -13,8 +13,12 @@ const CATEGORIES = ["grocery", "supermarket", "restaurant", "cafeteria", "cloud_
 export function SettingsForm({
   business,
   prefs,
+  whatsappAllowed,
+  planName,
 }: {
   business: { name: string; category: string; timezone: string; currency: string; tax_number: string | null; contact_email: string | null; contact_phone: string | null; address: string | null };
+  whatsappAllowed: boolean;
+  planName: string;
   prefs: {
     lowStockEmail: boolean;
     expiryEmail: boolean;
@@ -72,11 +76,24 @@ export function SettingsForm({
           <Checkbox name="lowStockEmail" defaultChecked={prefs.lowStockEmail} label="Email me when a product reaches its minimum level" />
           <Checkbox name="expiryEmail" defaultChecked={prefs.expiryEmail} label="Email me about approaching and expired batches" />
           <Checkbox name="reportEmail" defaultChecked={prefs.reportEmail} label="Email scheduled reports" />
-          <Checkbox name="whatsappEnabled" defaultChecked={prefs.whatsappEnabled} label="Send alerts and reports to WhatsApp (Business plan and above)" />
+          <Checkbox
+            name="whatsappEnabled"
+            defaultChecked={prefs.whatsappEnabled && whatsappAllowed}
+            disabled={!whatsappAllowed}
+            label="Send alerts and reports to WhatsApp (Business plan and above)"
+          />
+          {!whatsappAllowed ? (
+            <p className="pl-6 text-[11px] leading-relaxed text-muted-foreground">
+              Your {planName} plan does not include WhatsApp, so it cannot be turned on here. Upgrade your plan to use it.
+            </p>
+          ) : null}
         </div>
         <div className="mt-3">
-          <Field label="WhatsApp number" hint="Include country code, e.g. +971501234567.">
-            <Input name="whatsappNumber" defaultValue={prefs.whatsappNumber} placeholder="+971 50 123 4567" />
+          <Field
+            label="WhatsApp number"
+            hint={whatsappAllowed ? "Include country code, e.g. +971501234567." : `Your ${planName} plan does not include WhatsApp.`}
+          >
+            <Input name="whatsappNumber" defaultValue={prefs.whatsappNumber} placeholder="+971 50 123 4567" disabled={!whatsappAllowed} />
           </Field>
         </div>
       </div>

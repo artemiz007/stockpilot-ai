@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, listMemberships } from "@/lib/auth";
+import { sql } from "@/lib/db";
 import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,9 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const memberships = await listMemberships(user.id);
   if (memberships.length > 0) redirect("/dashboard");
   const params = await searchParams;
+  const whatsappPlans = await sql<{ code: string }>(
+    `select code from plans where is_active = true and whatsapp_enabled = true order by sort_order asc`,
+  ).then((rows) => rows.map((row) => row.code));
 
   return (
     <div className="min-h-screen bg-background">
@@ -37,7 +41,12 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           A few details and your inventory automation is live. Everything here can be changed later in Settings.
         </p>
         <div className="mt-8 card-surface p-6">
-          <OnboardingWizard defaultName="" email={user.email} defaultPlan={params.plan} />
+          <OnboardingWizard
+            defaultName=""
+            email={user.email}
+            defaultPlan={params.plan}
+            whatsappPlans={whatsappPlans}
+          />
         </div>
       </main>
     </div>

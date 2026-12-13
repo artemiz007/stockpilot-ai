@@ -39,6 +39,8 @@ export default async function SettingsPage() {
             <CardContent>
               <SettingsForm
                 business={ctx.business}
+                whatsappAllowed={ctx.entitlements.whatsappEnabled}
+                planName={ctx.entitlements.planName}
                 prefs={{
                   lowStockEmail: prefs?.low_stock_email ?? true,
                   expiryEmail: prefs?.expiry_email ?? true,
@@ -81,8 +83,9 @@ export default async function SettingsPage() {
             <TestNotificationButton />
           </CardHeader>
           <CardContent className="text-xs leading-relaxed text-muted-foreground">
-            Sends an in-app notification and an email through the configured channels. Failures are recorded with the exact
-            provider response so you can tell “not configured” apart from “delivery failed”.
+            Sends a test through in-app, email and — when it is enabled in settings — WhatsApp. The result under the
+            button shows each channel's real outcome, and failures are recorded with the exact provider response so you
+            can tell “not configured” apart from “delivery failed”.
           </CardContent>
         </Card>
 

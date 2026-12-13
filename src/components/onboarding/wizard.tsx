@@ -30,9 +30,23 @@ const PLANS = [
 
 const STEPS = ["Business", "Inventory & alerts", "Plan"];
 
-export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultName: string; email: string; defaultPlan?: string }) {
+export function OnboardingWizard({
+  defaultName,
+  email,
+  defaultPlan,
+  whatsappPlans,
+}: {
+  defaultName: string;
+  email: string;
+  defaultPlan?: string;
+  whatsappPlans: string[];
+}) {
   const [state, action] = useActionState(completeOnboardingAction, null);
   const [step, setStep] = useState(0);
+  const [planCode, setPlanCode] = useState(defaultPlan || "business");
+  const [whatsappEnabled, setWhatsappEnabled] = useState(false);
+  const whatsappAllowed = whatsappPlans.includes(planCode);
+  const planLabel = (PLANS.find((p) => p.code === planCode)?.label ?? planCode).split(" — ")[0];
   const [expiryDays, setExpiryDays] = useState("30,14,7,3,0");
   const [businessName, setBusinessName] = useState(defaultName);
   const [clientError, setClientError] = useState<string | null>(null);
@@ -139,9 +153,25 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
           <div className="space-y-2.5 rounded-lg border border-border p-4">
             <Checkbox name="lowStockEmail" label="Email me when a product reaches its minimum stock level" defaultChecked />
             <Checkbox name="expiryEmail" label="Email me about batches approaching or past expiry" defaultChecked />
-            <Checkbox name="whatsappEnabled" label="Send alerts to WhatsApp as well (plan dependent)" />
-            <Field label="WhatsApp number" className="pt-1">
-              <Input name="whatsappNumber" placeholder="+971 50 000 0000" />
+            <Checkbox
+              name="whatsappEnabled"
+              checked={whatsappAllowed && whatsappEnabled}
+              disabled={!whatsappAllowed}
+              onChange={(e) => setWhatsappEnabled(e.target.checked)}
+              label="Send alerts to WhatsApp as well (plan dependent)"
+            />
+            {!whatsappAllowed ? (
+              <p className="pl-6 text-[11px] leading-relaxed text-muted-foreground">
+                The {planLabel} plan does not include WhatsApp, so it cannot be turned on here. Choose Business or
+                Professional on the next step to use it.
+              </p>
+            ) : null}
+            <Field
+              label="WhatsApp number"
+              className="pt-1"
+              hint={whatsappAllowed ? undefined : `The ${planLabel} plan does not include WhatsApp.`}
+            >
+              <Input name="whatsappNumber" placeholder="+971 50 000 0000" disabled={!whatsappAllowed} />
             </Field>
           </div>
           <div className="rounded-lg border border-border p-4">
@@ -161,7 +191,7 @@ export function OnboardingWizard({ defaultName, email, defaultPlan }: { defaultN
 
         <div className={step === 2 ? "space-y-4" : "hidden"}>
           <Field label="Starting plan">
-            <Select name="planCode" defaultValue={defaultPlan || "business"}>
+            <Select name="planCode" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
               {PLANS.map((p) => (
                 <option key={p.code} value={p.code}>{p.label}</option>
               ))}

@@ -46,6 +46,14 @@ export async function completeOnboardingAction(_prev: Result | null, formData: F
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the details" };
   const data = parsed.data;
 
+  // The chosen plan decides whether WhatsApp may be switched on; a hand-made
+  // request must not save the flag for a plan that does not include it.
+  const chosenPlan = await sqlOne<{ whatsapp_enabled: boolean }>(
+    `select whatsapp_enabled from plans where code=$1 and is_active=true`,
+    [data.planCode],
+  );
+  const whatsappEnabled = data.whatsappEnabled && Boolean(chosenPlan?.whatsapp_enabled);
+
   const baseSlug = slugify(data.businessName);
   let slug = baseSlug;
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -84,8 +92,8 @@ export async function completeOnboardingAction(_prev: Result | null, formData: F
       business.id,
       data.lowStockEmail,
       data.expiryEmail,
-      data.whatsappEnabled,
-      data.whatsappNumber || null,
+      whatsappEnabled,
+      whatsappEnabled ? data.whatsappNumber || null : null,
       `{${data.expiryAlertDays.join(",")}}`,
     ],
   );

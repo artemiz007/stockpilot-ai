@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireBusiness, requireOwner } from "@/lib/auth";
-import { sql, execute } from "@/lib/db";
+import { sql, sqlOne, execute } from "@/lib/db";
 import { settingsSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
-import { notify, emailConfigured, whatsappConfigured } from "@/lib/notifications";
+import { notify } from "@/lib/notifications";
 
 type Result = { error?: string; ok?: boolean; message?: string };
 
@@ -40,6 +40,10 @@ export async function updateSettingsAction(_prev: Result | null, formData: FormD
 
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the form" };
   const data = parsed.data;
+
+  if (data.whatsappEnabled && !ctx.entitlements.whatsappEnabled) {
+    return { error: `Your ${ctx.entitlements.planName} plan does not include WhatsApp. Upgrade to enable it.` };
+  }
 
   await execute(
     `update businesses set name=$2, category=$3, contact_email=$4, contact_phone=$5, address=$6, timezone=$7, currency=$8,
@@ -103,10 +107,28 @@ export async function sendTestNotificationAction(): Promise<Result> {
     title: "StockPilot AI test email",
     body: "If you received this, email delivery is working.",
   });
-  results.push(email.ok ? "email sent" : `email: ${email.error}`);
+  results.push(email.ok ? "email sent" : `email failed (${email.error})`);
+
+  const prefs = await sqlOne<{ whatsapp_enabled: boolean }>(
+    `select whatsapp_enabled from notification_preferences where business_id=$1`,
+    [ctx.business.id],
+  );
+  if (!prefs?.whatsapp_enabled) {
+    results.push("WhatsApp skipped (not enabled in settings)");
+  } else {
+    const whatsapp = await notify({
+      businessId: ctx.business.id,
+      userId: ctx.user.id,
+      channel: "whatsapp",
+      category: "system",
+      title: "StockPilot AI test message",
+      body: "If you received this, WhatsApp delivery is working.",
+    });
+    results.push(whatsapp.ok ? "WhatsApp sent" : `WhatsApp failed (${whatsapp.error})`);
+  }
 
   return {
     ok: true,
-    message: `Test sent — ${results.join(" · ")}. Email configured: ${emailConfigured() ? "yes" : "no"}. WhatsApp configured: ${whatsappConfigured() ? "yes" : "no"}.`,
+    message: `Test results — ${results.join(" · ")}.`,
   };
 }
