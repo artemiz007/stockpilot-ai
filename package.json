@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "postinstall": "node scripts/patch-opennext-windows.mjs",
     "dev:stop": "node scripts/dev-stop.mjs",
     "build": "next build",
     "start": "next start",

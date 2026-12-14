@@ -1,15 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite", "pg", "stripe"],
+  // No server external packages: on Windows Next creates junctions for them in
+  // .next/standalone, and the Cloudflare bundler cannot copy those. PGlite is
+  // loaded at run time for local development only (see src/lib/db.ts).
   // The dev tools badge in the corner looks like part of the app. Hide it.
   devIndicators: false,
-  // PGlite (WASM Postgres) is only used for local development. Keep its files
-  // out of the server bundle: production connects through DATABASE_URL, and the
-  // large WASM binary also breaks the Cloudflare build on Windows.
-  outputFileTracingExcludes: {
-    "/*": ["./node_modules/@electric-sql/pglite/**/*"],
-    "next-server": ["./node_modules/@electric-sql/pglite/**/*"],
+  // Node Postgres uses pg-cloudflare to open TCP sockets on Workers. Next only
+  // traces dist/empty.js, so ask for the whole package including the real
+  // workerd entry points.
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/pg-cloudflare/**/*"],
   },
 };
 
