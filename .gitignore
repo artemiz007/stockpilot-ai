@@ -46,3 +46,7 @@ backups/
 
 # local dev server log
 /.devserver.log
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+/.open-next-build.log

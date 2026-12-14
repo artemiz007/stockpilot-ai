@@ -39,7 +39,7 @@ export async function switchBusinessAction(formData: FormData): Promise<void> {
     });
   }
 
-  // Every page reads the tenant from the session, so refresh the whole tree.
+  // Every page reads the tenant from the session. The caller refreshes the
+  // current page, because a redirect to the page you are on does not reload it.
   revalidatePath("/", "layout");
-  redirect("/dashboard");
 }

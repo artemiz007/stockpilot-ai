@@ -57,6 +57,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 ## Phase 6 — Platform administration
 - ✅ Separate `/admin` area with server-side super-admin verification
 - ✅ Overview: businesses, active/trial/past-due/cancelled, MRR/ARR, churn, new registrations, system health
+- ✅ Users: create super admin, grant/revoke admin, reset password, suspend/reactivate sign-in, delete test account
 - ✅ Customers: suspend/reactivate, change plan, inspect usage
 - ✅ Subscriptions: status, provider, period end, extend trial
 - ✅ Revenue: MRR, collected, outstanding, monthly invoiced chart, failed payments

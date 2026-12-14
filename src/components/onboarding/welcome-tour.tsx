@@ -82,7 +82,9 @@ export function WelcomeTour({
     },
     {
       title: "You're all set",
-      body: "You can change every setting later, and Billing has your plan and invoices. Press Start exploring to open the dashboard.",
+      body: paid
+        ? "You can change every setting later, and Billing has your plan and invoices. Press Start exploring to see your plan."
+        : "You can change every setting later, and Billing has your plan and invoices. Press Start exploring to open the dashboard.",
       icon: CheckCircle2,
     },
   ];

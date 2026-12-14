@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { switchBusinessAction } from "@/app/actions/business";
 import { cn } from "@/lib/utils";
@@ -19,6 +21,17 @@ export function BusinessSwitcher({
   currentId: string;
 }) {
   const current = businesses.find((b) => b.id === currentId) ?? businesses[0];
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  // The action stores the new business on the session. Refresh afterwards so the
+  // sidebar and the page read the new tenant (a same-page redirect would not).
+  function switchTo(formData: FormData) {
+    startTransition(async () => {
+      await switchBusinessAction(formData);
+      router.refresh();
+    });
+  }
 
   if (businesses.length <= 1) {
     return (
@@ -44,10 +57,11 @@ export function BusinessSwitcher({
         {businesses.map((business) => {
           const active = business.id === currentId;
           return (
-            <form key={business.id} action={switchBusinessAction}>
+            <form key={business.id} action={switchTo}>
               <input type="hidden" name="businessId" value={business.id} />
               <button
                 type="submit"
+                disabled={pending}
                 className={cn(
                   "flex w-full items-center gap-1.5 rounded px-1.5 py-1 text-left text-[11px]",
                   active ? "text-white" : "text-sidebar-foreground/85 hover:bg-white/10 hover:text-white",

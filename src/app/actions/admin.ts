@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth";
-import { sql, sqlOne, execute } from "@/lib/db";
+import { sql, sqlOne, execute, transaction } from "@/lib/db";
 import { audit, setSetting } from "@/lib/audit";
+import { generateToken, hashPassword, passwordProblem } from "@/lib/password";
 import { runScheduledJob, SCHEDULED_JOBS, type JobName } from "@/lib/automation";
 import { nextPeriodEnd } from "@/lib/domain";
 import { notifyOwner } from "@/lib/notifications";
@@ -172,6 +173,190 @@ export async function runAutomationAction(formData: FormData): Promise<void> {
   }
   await audit({ actorId: adminUser.id, actorEmail: adminUser.email, action: "admin.automation_triggered", metadata: { job } });
   revalidatePath("/admin/automation");
+}
+
+/* ------------------------------------------------------- user management */
+
+/** Is this the only active super admin? Removing them would lock the console. */
+async function isLastSuperAdmin(userId: string): Promise<boolean> {
+  const row = await sqlOne<{ count: number }>(
+    `select count(*)::int as count from users where is_super_admin = true and suspended_at is null and id <> $1`,
+    [userId],
+  );
+  return Number(row?.count ?? 0) === 0;
+}
+
+async function findUser(userId: string) {
+  return sqlOne<{ id: string; email: string; is_super_admin: boolean; suspended_at: string | null }>(
+    `select id, email, is_super_admin, suspended_at from users where id = $1`,
+    [userId],
+  );
+}
+
+function tempPassword(): string {
+  return `Sp-${generateToken(6)}!`;
+}
+
+export async function createSuperAdminAction(_prev: Result | null, formData: FormData): Promise<Result> {
+  const adminUser = await admin();
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const fullName = String(formData.get("fullName") || "").trim().slice(0, 80) || "Platform Admin";
+  const suppliedPassword = String(formData.get("password") || "");
+
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (suppliedPassword) {
+    const problem = passwordProblem(suppliedPassword);
+    if (problem) return { error: problem };
+  }
+
+  const existing = await sqlOne<{ id: string }>(`select id from users where lower(email) = lower($1)`, [email]);
+  if (existing) return { error: "That email already has an account. Use 'Make super admin' next to it instead." };
+
+  const password = suppliedPassword || tempPassword();
+  await execute(
+    `insert into users (email, password_hash, full_name, is_super_admin, email_verified_at)
+     values ($1,$2,$3,true,now())`,
+    [email, hashPassword(password), fullName],
+  );
+  await audit({
+    actorId: adminUser.id,
+    actorEmail: adminUser.email,
+    action: "admin.user_created",
+    entity: "user",
+    metadata: { email, superAdmin: true },
+  });
+  revalidatePath("/admin/users");
+  return {
+    ok: true,
+    message: `Super admin created for ${email}.`,
+    saved: suppliedPassword ? { password: null } : { password },
+  };
+}
+
+export async function resetUserPasswordAction(_prev: Result | null, formData: FormData): Promise<Result> {
+  const adminUser = await admin();
+  const userId = String(formData.get("userId") || "");
+  const user = await findUser(userId);
+  if (!user) return { error: "That user no longer exists." };
+  if (user.id === adminUser.id) return { error: "Change your own password in Profile instead." };
+
+  const password = tempPassword();
+  await execute(
+    `update users set password_hash=$2, reset_token=null, reset_expires_at=null, updated_at=now() where id=$1`,
+    [user.id, hashPassword(password)],
+  );
+  // Old sessions had the previous password: sign them out everywhere.
+  await execute(`delete from sessions where user_id=$1`, [user.id]);
+  await audit({
+    actorId: adminUser.id,
+    actorEmail: adminUser.email,
+    action: "admin.user_password_reset",
+    entity: "user",
+    entityId: user.id,
+    metadata: { email: user.email },
+  });
+  revalidatePath("/admin/users");
+  return { ok: true, saved: { password } };
+}
+
+export async function setUserSuspendedAction(_prev: Result | null, formData: FormData): Promise<Result> {
+  const adminUser = await admin();
+  const userId = String(formData.get("userId") || "");
+  const suspend = String(formData.get("suspended") || "") === "1";
+  const user = await findUser(userId);
+  if (!user) return { error: "That user no longer exists." };
+  if (user.id === adminUser.id) return { error: "You cannot suspend your own account." };
+  if (suspend && user.is_super_admin && (await isLastSuperAdmin(user.id))) {
+    return { error: "This is the last active super admin. Make another admin first." };
+  }
+
+  await execute(
+    `update users set suspended_at = case when $2::boolean then now() else null end, updated_at=now() where id=$1`,
+    [user.id, suspend],
+  );
+  if (suspend) await execute(`delete from sessions where user_id=$1`, [user.id]);
+  await audit({
+    actorId: adminUser.id,
+    actorEmail: adminUser.email,
+    action: suspend ? "admin.user_suspended" : "admin.user_reactivated",
+    entity: "user",
+    entityId: user.id,
+    metadata: { email: user.email },
+  });
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+export async function setUserSuperAdminAction(_prev: Result | null, formData: FormData): Promise<Result> {
+  const adminUser = await admin();
+  const userId = String(formData.get("userId") || "");
+  const grant = String(formData.get("granted") || "") === "1";
+  const user = await findUser(userId);
+  if (!user) return { error: "That user no longer exists." };
+  if (user.id === adminUser.id) return { error: "You cannot change your own admin access here." };
+  if (!grant && user.is_super_admin && (await isLastSuperAdmin(user.id))) {
+    return { error: "This is the last super admin. Grant another admin first." };
+  }
+
+  await execute(`update users set is_super_admin=$2::boolean, updated_at=now() where id=$1`, [user.id, grant]);
+  await audit({
+    actorId: adminUser.id,
+    actorEmail: adminUser.email,
+    action: grant ? "admin.user_admin_granted" : "admin.user_admin_revoked",
+    entity: "user",
+    entityId: user.id,
+    metadata: { email: user.email },
+  });
+  revalidatePath("/admin/users");
+  return { ok: true };
+}
+
+export async function deleteUserAction(_prev: Result | null, formData: FormData): Promise<Result> {
+  const adminUser = await admin();
+  const userId = String(formData.get("userId") || "");
+  const confirm = String(formData.get("confirm") || "").trim().toLowerCase();
+  const user = await findUser(userId);
+  if (!user) return { error: "That user no longer exists." };
+  if (user.id === adminUser.id) return { error: "You cannot delete your own account." };
+  if (confirm !== user.email.toLowerCase()) return { error: `That email does not match. Type ${user.email} to confirm.` };
+  if (user.is_super_admin && (await isLastSuperAdmin(user.id))) {
+    return { error: "This is the last super admin. Grant another admin first." };
+  }
+
+  let closed = 0;
+  await transaction(async (tx) => {
+    // A workspace with no other owner would be unreachable after this delete.
+    const owned = await tx.query<{ id: string }>(
+      `update businesses b set deleted_at = now(), status = 'closed', updated_at = now()
+       where b.deleted_at is null
+         and exists (select 1 from business_members m where m.business_id = b.id and m.user_id = $1 and m.role = 'owner')
+         and not exists (
+           select 1 from business_members m2
+           where m2.business_id = b.id and m2.user_id <> $1 and m2.role = 'owner' and m2.status = 'active'
+         )
+       returning b.id`,
+      [userId],
+    );
+    closed = owned.rowCount;
+
+    // References without a cascade or set-null rule would block the delete.
+    await tx.query(`update support_tickets set assigned_to = null where assigned_to = $1`, [userId]);
+    await tx.query(`update support_messages set author_id = null where author_id = $1`, [userId]);
+    await tx.query(`update business_members set invited_by = null where invited_by = $1`, [userId]);
+    await tx.query(`delete from users where id = $1`, [userId]);
+  });
+
+  await audit({
+    actorId: adminUser.id,
+    actorEmail: adminUser.email,
+    action: "admin.user_deleted",
+    entity: "user",
+    entityId: user.id,
+    metadata: { email: user.email, closedWorkspaces: closed },
+  });
+  revalidatePath("/admin/users");
+  revalidatePath("/admin");
+  return { ok: true };
 }
 
 export async function updateTicketStatusAction(formData: FormData): Promise<void> {

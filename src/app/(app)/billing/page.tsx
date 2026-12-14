@@ -68,9 +68,7 @@ export default async function BillingPage({
           returnTo="/billing?paid=1"
         />
       ) : null}
-      {params.checkout === "complete" || params.paid === "1" ? (
-        <PaymentCompleteBanner planName={ctx.entitlements.planName} stripFlag={params.paid === "1"} />
-      ) : null}
+      {params.paid === "1" ? <PaymentCompleteBanner planName={ctx.entitlements.planName} /> : null}
       {params.canceled ? <Banner tone="warning" className="mb-3">Checkout was cancelled — nothing was charged.</Banner> : null}
       {params.changed ? <Banner tone="success" className="mb-3">Plan updated.</Banner> : null}
       {params.dev_activated ? (

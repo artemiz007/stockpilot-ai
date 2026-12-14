@@ -63,7 +63,7 @@ export default async function AdminSettingsPage() {
         <CardHeader><CardTitle>Roles and access</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-xs leading-relaxed text-muted-foreground">
           <p>Super-admin access is a flag on the user row (<code>users.is_super_admin</code>), verified on the server for every admin page and action.</p>
-          <p>Grant or revoke it with the maintenance script: <code>bun run scripts/create-admin.ts you@example.com</code>.</p>
+          <p>Create super admins, reset passwords, suspend sign-ins and delete test accounts in <code>/admin/users</code>.</p>
           <p>Support replies are attributed to your admin account in the audit log.</p>
         </CardContent>
       </Card>
