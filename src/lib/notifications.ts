@@ -125,7 +125,7 @@ async function sendWhatsApp(businessId: string, body: string): Promise<{ ok: boo
    * exactly, so try both shapes and both English codes before free text.
    */
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || "stockpilot_alert";
-  const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || "en_US";
+  const templateLang = process.env.WHATSAPP_TEMPLATE_LANG || "en";
   const paramName = (process.env.WHATSAPP_TEMPLATE_PARAM_NAME || "").trim();
   const param = body.replace(/\s+/g, " ").trim().slice(0, 1000);
   const languages = Array.from(new Set([templateLang, templateLang === "en" ? "en_US" : "en"]));

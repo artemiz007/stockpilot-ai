@@ -254,4 +254,3 @@ curl -X POST https://your-domain/api/cron/all -H "Authorization: Bearer $CRON_SE
 - Supabase Storage for product images and invoice PDFs.
 - Direct `.xlsx` import and column mapping UI.
 - Barcode scanner component with continuous scanning.
-- WhatsApp template messages (instead of free-form text) for production-compliant messaging.

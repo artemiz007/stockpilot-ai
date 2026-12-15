@@ -31,7 +31,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 - ✅ Low-stock detection on movement + nightly scan, alert auto-resolve when stock recovers
 - ✅ Daily / weekly / monthly report generation (stored, viewable, CSV download)
 - 🔑 Email delivery (Resend) — configured status shown in-app; failures recorded with reason
-- 🔑 WhatsApp delivery — same behaviour, template messages are a documented limitation
+- 🔑 WhatsApp delivery — same behaviour; uses the approved Meta template `stockpilot_alert` first, then falls back to free text
 - ✅ Job runner with per-business/day dedup keys, 3 retries, execution log, admin trigger
 - ✅ Secured cron endpoints + admin automation dashboard
 - ✅ Cleanup job (sessions, notifications, rate limits, job logs)

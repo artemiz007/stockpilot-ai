@@ -75,6 +75,7 @@ Target: **Netlify** (Next.js) + **Supabase** (PostgreSQL) + **Paddle** (billing,
    | `OPENAI_MODEL` | `gpt-4o-mini` (or your chosen model) |
    | `RESEND_API_KEY`, `EMAIL_FROM` | optional, enables email |
    | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | optional, enables WhatsApp |
+   | `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_TEMPLATE_LANG` | optional, defaults `stockpilot_alert` / `en` (set `WHATSAPP_TEMPLATE_PARAM_NAME` only for a named variable) |
    | `PADDLE_API_KEY` | server-side API key — see §4 (runtime only, never `NEXT_PUBLIC_`) |
    | `PADDLE_WEBHOOK_SECRET` | notification signing secret for `/api/billing/paddle-webhook` — see §4 (runtime only, never `NEXT_PUBLIC_`) |
    | `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publishable client-side token — inlined at build time, so set it with scope **Builds** (or **All**) |
@@ -229,7 +230,7 @@ Until configured, verification and reset links are shown in the UI (development 
 1. Create a Meta app with the WhatsApp product, add a business phone number, and get a **permanent** system-user token → `WHATSAPP_TOKEN`.
 2. Copy the **Phone number ID** → `WHATSAPP_PHONE_NUMBER_ID`.
 3. Each business sets its own destination number in **Settings** and enables WhatsApp.
-4. Note: free-form messages work inside the 24-hour customer service window. For reliable outbound alerts, register **message templates** in Meta and switch `sendWhatsApp()` to a template payload (documented limitation).
+4. Outbound alerts use the approved template `WHATSAPP_TEMPLATE_NAME` (default `stockpilot_alert`) in language `WHATSAPP_TEMPLATE_LANG` (default `en`) with one body variable. Leave `WHATSAPP_TEMPLATE_PARAM_NAME` empty when the template uses a positional `{{1}}` variable (the working `stockpilot_alert` template does). Set it only if the variable is named (for example `stock_alert`). The template text needs a placeholder for the alert body. If the template fails, `sendWhatsApp()` falls back to free text, which only works inside the 24-hour customer service window.
 
 ---
 
