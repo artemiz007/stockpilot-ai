@@ -48,11 +48,13 @@ function embeddedDatabaseHelp(dataDir: string, detail: string): string {
 }
 
 async function createPglite(): Promise<Db> {
-  const { createRequire } = await import("node:module");
-  // Loaded at run time, not bundled: PGlite is for local development only, and
-  // its WASM files must not be traced into a server build (production uses DATABASE_URL).
-  const pgliteModule = "@electric-sql/pglite";
-  const { PGlite } = createRequire(import.meta.url)(pgliteModule) as typeof import("@electric-sql/pglite");
+  // Loaded through an opaque expression so no bundler can pull PGlite (a WASM
+  // Postgres for local development) into a server build. Production uses
+  // DATABASE_URL, so this code never runs there.
+  const loadModule = new Function("name", "return import(name)") as (
+    name: string
+  ) => Promise<typeof import("@electric-sql/pglite")>;
+  const { PGlite } = await loadModule("@electric-sql/pglite");
   const fs = await import("node:fs/promises");
   const nodePath = await import("node:path");
   // turbopackIgnore stops the build tracing the whole project from this runtime path.
