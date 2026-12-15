@@ -94,8 +94,8 @@ export default function CheckoutPage() {
   }, []);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-16">
-      <div className="card-surface w-full max-w-md p-8 text-center">
+    <main className="route-fade flex min-h-screen items-center justify-center px-4 py-16">
+      <div className="card-surface spotlight w-full max-w-md p-8 text-center" data-reveal data-spotlight>
         {error ? (
           <>
             <h1 className="text-lg font-semibold">Checkout unavailable</h1>

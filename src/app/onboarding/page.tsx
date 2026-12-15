@@ -5,7 +5,9 @@ import { sql } from "@/lib/db";
 import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/brand-logo";
+import { BrandBadge } from "@/components/brand-logo";
+import { ThemePicker } from "@/components/theme-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata = { title: "Set up your business" };
 
@@ -21,29 +23,31 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   ).then((rows) => rows.map((row) => row.code));
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
+    <div className="route-fade min-h-screen bg-background">
+      <header className="glass-bar sticky top-0 z-40 border-b">
         <div className="container-page flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <BrandMark className="h-[18px] w-[18px]" />
-            </span>
-            StockPilot <span className="text-primary">AI</span>
+          <Link href="/" className="flex items-center gap-2.5 font-semibold">
+            <BrandBadge className="h-8 w-8" />
+            <span className="font-display text-base">StockPilot <span className="text-primary">AI</span></span>
           </Link>
-          <form action={logoutAction}>
-            <Button variant="ghost" size="sm" type="submit">Sign out</Button>
-          </form>
+          <div className="flex items-center gap-1">
+            <ThemePicker />
+            <ThemeToggle />
+            <form action={logoutAction}>
+              <Button variant="ghost" size="sm" type="submit">Sign out</Button>
+            </form>
+          </div>
         </div>
       </header>
 
       <main className="container-page max-w-2xl py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">{adding ? "Add another business" : "Set up your workspace"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight" data-reveal>{adding ? "Add another business" : "Set up your workspace"}</h1>
+        <p className="mt-1 text-sm text-muted-foreground" data-reveal>
           {adding
             ? "This business gets its own inventory, team and subscription. You can switch between them from the sidebar."
             : "A few details and your inventory automation is live. Everything here can be changed later in Settings."}
         </p>
-        <div className="mt-8 card-surface p-6">
+        <div className="mt-8 card-surface spotlight p-6" data-reveal data-spotlight>
           <OnboardingWizard
             defaultName=""
             email={user.email}

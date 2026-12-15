@@ -18,7 +18,7 @@ export function ContactForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" data-reveal>
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Your name">

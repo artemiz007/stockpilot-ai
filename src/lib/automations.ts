@@ -211,7 +211,7 @@ export type RuleResult = { actions: number; summary: string };
 /** Findings quote money in the business currency, never a hard-coded one. */
 async function businessCurrency(businessId: string): Promise<string> {
   const row = await sqlOne<{ currency: string }>(`select currency from businesses where id=$1`, [businessId]);
-  return row?.currency || "AED";
+  return row?.currency || "USD";
 }
 
 async function runAutoReorder(businessId: string, config: Record<string, number>): Promise<RuleResult> {

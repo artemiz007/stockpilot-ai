@@ -404,7 +404,7 @@ export function slugify(value: string): string {
     .slice(0, 48) || "business";
 }
 
-export function formatMoney(value: number, currency = "AED"): string {
+export function formatMoney(value: number, currency = "USD"): string {
   try {
     return new Intl.NumberFormat("en-AE", { style: "currency", currency, maximumFractionDigits: 2 }).format(value || 0);
   } catch {

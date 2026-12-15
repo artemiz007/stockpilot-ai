@@ -41,7 +41,7 @@ async function main() {
   if (!business) {
     business = await sqlOne<{ id: string }>(
       `insert into businesses (name, slug, category, timezone, currency, contact_email, onboarding_completed)
-       values ($1,$2,'grocery','Asia/Dubai','AED',$3,true)
+       values ($1,$2,'grocery','UTC','USD',$3,true)
        on conflict (slug) do update set name=excluded.name returning id`,
       [businessName, `demo-${Date.now().toString(36)}`, email],
     );

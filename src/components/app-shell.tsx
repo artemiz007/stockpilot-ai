@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   BarChart3,
   BellRing,
+  BookOpen,
   CalendarClock,
   CreditCard,
   FileText,
@@ -27,13 +28,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ThemePicker } from "@/components/theme-picker";
 import { logoutAction } from "@/app/actions/auth";
 import { cn, initials } from "@/lib/utils";
-import { BrandMark } from "@/components/brand-logo";
-import { TierSwitcher } from "@/components/dev/tier-switcher";
+import { BrandBadge } from "@/components/brand-logo";
 import { BusinessSwitcher, type SwitchableBusiness } from "@/components/business-switcher";
+import { ThemePicker } from "@/components/theme-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export type ShellProps = {
   businessName: string;
@@ -44,7 +44,6 @@ export type ShellProps = {
   role: "owner" | "staff";
   isSuperAdmin: boolean;
   planName: string;
-  planCode: string;
   teamChatEnabled: boolean;
   access: "full" | "read_only" | "none";
   trialDaysLeft: number | null;
@@ -53,8 +52,6 @@ export type ShellProps = {
   expiringCount: number;
   pendingApprovals: number;
   verified: boolean;
-  devTester: boolean;
-  tierOptions: { code: string; name: string }[];
   children: React.ReactNode;
 };
 
@@ -75,6 +72,7 @@ const NAV = [
   { href: "/billing", label: "Billing", icon: CreditCard, ownerOnly: true },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/support", label: "Support", icon: LifeBuoy },
+  { href: "/help", label: "Help center", icon: BookOpen },
 ];
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
@@ -134,11 +132,12 @@ export function AppShell(props: ShellProps) {
             key={item.href}
             href={item.href}
             onClick={() => setOpen(false)}
+            data-active={active}
             className={cn(
-              "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+              "nav-pill flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm",
               active
-                ? "bg-white/10 font-medium text-white"
-                : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
+                ? "bg-primary/15 font-medium text-primary"
+                : "text-sidebar-foreground/75 hover:bg-white/[0.05] hover:text-white",
             )}
           >
             <item.icon className="h-4 w-4 shrink-0" />
@@ -153,11 +152,12 @@ export function AppShell(props: ShellProps) {
         <Link
           href="/admin"
           onClick={() => setOpen(false)}
+          data-active={pathname.startsWith("/admin")}
           className={cn(
-            "mt-2 flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+            "nav-pill mt-2 flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm",
             pathname.startsWith("/admin")
-              ? "bg-white/10 font-medium text-white"
-              : "text-sidebar-foreground/85 hover:bg-white/5 hover:text-white",
+              ? "bg-primary/15 font-medium text-primary"
+              : "text-sidebar-foreground/75 hover:bg-white/[0.05] hover:text-white",
           )}
         >
           <Shield className="h-4 w-4" />
@@ -172,11 +172,16 @@ export function AppShell(props: ShellProps) {
   const sidebarInner = (onClose?: () => void) => (
     <div className="glass-sidebar flex h-full flex-col py-4">
       <div className="mb-4 flex shrink-0 items-center gap-2 px-3">
-        <Link href="/dashboard" onClick={onClose} className="flex min-w-0 flex-1 items-center gap-2 px-2 text-sm font-semibold text-white">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <BrandMark className="h-[18px] w-[18px]" />
+        <Link href="/dashboard" onClick={onClose} className="flex min-w-0 flex-1 flex-col px-2">
+          <span className="flex items-center gap-2.5 text-sm font-semibold text-white">
+            <BrandBadge className="h-9 w-9" />
+            <span className="font-display text-base tracking-tight">
+              StockPilot <span className="text-primary">AI</span>
+            </span>
           </span>
-          StockPilot <span className="text-primary">AI</span>
+          <span className="mt-1 pl-[46px] font-mono text-[10px] uppercase tracking-widest text-sidebar-muted">
+            Cold-Chain OS
+          </span>
         </Link>
         {onClose ? (
           <button
@@ -189,7 +194,7 @@ export function AppShell(props: ShellProps) {
         ) : null}
       </div>
 
-      <div className="mx-3 mb-4 shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5">
+      <div className="mx-3 mb-4 shrink-0 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
         <BusinessSwitcher businesses={props.businesses} currentId={props.currentBusinessId} />
         <div className="mt-1 flex items-center gap-1.5">
           <span className="text-[10px] uppercase tracking-wide text-sidebar-muted">{props.planName}</span>
@@ -231,7 +236,7 @@ export function AppShell(props: ShellProps) {
 
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="overlay-fade absolute inset-0 bg-black/50" onClick={() => setOpen(false)} aria-hidden />
+          <div className="overlay-fade absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setOpen(false)} aria-hidden />
           <div className="drawer-slide absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-r border-border bg-sidebar shadow-xl">
             {sidebarInner(() => setOpen(false))}
           </div>
@@ -244,7 +249,7 @@ export function AppShell(props: ShellProps) {
             <Menu className="h-4 w-4" />
           </Button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{props.businessName}</p>
+            <p className="truncate font-display text-sm font-semibold">{props.businessName}</p>
           </div>
           {props.lowStockCount + props.expiringCount > 0 ? (
             <Link href="/low-stock" className="hidden sm:block">
@@ -258,8 +263,10 @@ export function AppShell(props: ShellProps) {
               <Badge tone="danger">Subscription inactive</Badge>
             </Link>
           ) : null}
-          <ThemePicker />
-          <ThemeToggle />
+          <div className="flex items-center gap-1">
+            <ThemePicker />
+            <ThemeToggle />
+          </div>
         </header>
 
         {!props.verified ? (
@@ -271,7 +278,6 @@ export function AppShell(props: ShellProps) {
         <main className="flex-1 px-4 py-5 md:px-6 md:py-6">{props.children}</main>
       </div>
 
-      {props.devTester ? <TierSwitcher options={props.tierOptions} current={props.planCode} /> : null}
     </div>
   );
 }

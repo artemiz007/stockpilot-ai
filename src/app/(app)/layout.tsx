@@ -2,8 +2,6 @@ import { listMemberships, requireBusiness } from "@/lib/auth";
 import { AppShell } from "@/components/app-shell";
 import { openAlerts } from "@/lib/queries";
 import { sqlOne } from "@/lib/db";
-import { isDevTester } from "@/lib/dev-access";
-import { listPlans } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +25,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const memberships = await listMemberships(ctx.user.id);
   const businesses = memberships.map((m) => ({ id: m.business_id, name: m.business_name, role: m.role }));
 
-  const devTester = isDevTester(ctx.user);
-  let tierOptions: { code: string; name: string }[] = [];
-  if (devTester) {
-    tierOptions = (await listPlans()).map((plan) => ({ code: plan.code, name: plan.name }));
-  }
-
   return (
     <AppShell
       businessName={ctx.business.name}
@@ -43,7 +35,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       role={ctx.membership.role}
       isSuperAdmin={ctx.user.is_super_admin}
       planName={ctx.entitlements.planName}
-      planCode={ctx.entitlements.planCode}
       teamChatEnabled={ctx.entitlements.teamChat}
       access={ctx.entitlements.access}
       trialDaysLeft={ctx.entitlements.trialDaysLeft}
@@ -52,8 +43,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       expiringCount={expiringCount}
       pendingApprovals={pendingApprovals}
       verified={Boolean(ctx.user.email_verified_at)}
-      devTester={devTester}
-      tierOptions={tierOptions}
     >
       {children}
     </AppShell>

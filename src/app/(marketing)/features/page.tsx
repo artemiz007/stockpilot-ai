@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export const metadata = { title: "Features" };
+export const metadata = { title: "Features", alternates: { canonical: "/features" } };
 
 const SECTIONS = [
   {
@@ -103,7 +103,7 @@ const SECTIONS = [
     body: "Starter, Business and Professional plans with monthly or annual billing and 14-day trials.",
     points: [
       "Paddle checkout with signature-verified, idempotent webhooks",
-      "Provider-agnostic adapter for UAE payment providers",
+      "Provider-agnostic adapter for local payment providers",
       "Invoices, upgrades, downgrades and cancellation at period end",
       "Plan limits enforced server-side, never from the client",
     ],
@@ -137,13 +137,13 @@ export default function FeaturesPage() {
     <>
       <section className="border-b border-border">
         <div className="container-page py-16">
-          <Badge tone="default" className="mb-4">
+          <Badge tone="default" className="mb-4" data-reveal>
             <LayoutDashboard className="h-3 w-3" /> Product walkthrough
           </Badge>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">
-            A complete inventory operating system, not a dashboard skin
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl" data-reveal>
+            A complete inventory operating system, not a dashboard <span className="text-shimmer">skin</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base" data-reveal>
             StockPilot AI is opinionated about one thing: inventory records must be accurate, attributed and reviewable.
             Everything else — alerts, reports, AI answers — is built on that foundation.
           </p>
@@ -153,8 +153,8 @@ export default function FeaturesPage() {
       <section className="py-16">
         <div className="container-page grid gap-4 md:grid-cols-2">
           {SECTIONS.map((section) => (
-            <div key={section.title} className="card-surface p-6">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
+            <div key={section.title} className="card-surface spotlight hover-group p-6" data-reveal data-spotlight>
+              <div className="icon-tile flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary">
                 <section.icon className="h-4 w-4" />
               </div>
               <h2 className="mt-3 text-base font-semibold">{section.title}</h2>
@@ -170,7 +170,7 @@ export default function FeaturesPage() {
             </div>
           ))}
         </div>
-        <div className="container-page mt-12 flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page mt-12 flex flex-col items-start gap-3 card-surface spotlight rounded-xl p-6 sm:flex-row sm:items-center sm:justify-between" data-reveal data-spotlight>
           <div>
             <p className="text-sm font-semibold">See it with your own products</p>
             <p className="text-sm text-muted-foreground">Import a CSV during onboarding — the trial includes every core feature.</p>

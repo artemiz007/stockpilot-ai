@@ -5,7 +5,7 @@ import { sqlOne } from "@/lib/db";
 import { acceptInviteAction } from "@/app/actions/team";
 import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/ui/feedback";
-import { BrandMark } from "@/components/brand-logo";
+import { BrandBadge } from "@/components/brand-logo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Accept invitation" };
@@ -64,13 +64,11 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <div className="card-surface w-full max-w-md p-8">
-        <Link href="/" className="mb-6 flex items-center gap-2 text-sm font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <BrandMark className="h-[18px] w-[18px]" />
-          </span>
-          StockPilot AI
+    <div className="route-fade flex min-h-screen items-center justify-center p-6">
+      <div className="card-surface spotlight w-full max-w-md p-8" data-reveal data-spotlight>
+        <Link href="/" className="mb-6 flex items-center gap-2.5 text-sm font-semibold">
+          <BrandBadge className="h-8 w-8" />
+          <span className="font-display text-base">StockPilot AI</span>
         </Link>
         {children}
       </div>

@@ -78,7 +78,7 @@ export async function runScheduledJob(
   const results: { businessId: string; status: string; error?: string }[] = [];
 
   for (const business of businesses) {
-    const tz = business.timezone || "Asia/Dubai";
+    const tz = business.timezone || "UTC";
     const local = localDateParts(now, tz);
     try {
       if (name === "expiry_scan") {

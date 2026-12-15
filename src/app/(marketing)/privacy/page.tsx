@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy policy" };
+export const metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
 
 const SECTIONS = [
   {
@@ -39,11 +39,11 @@ export default function PrivacyPage() {
   return (
     <section className="py-16">
       <div className="container-page max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight">Privacy policy</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Last updated: 27 November 2026</p>
-        <div className="mt-8 space-y-6">
+        <h1 className="text-3xl font-semibold tracking-tight" data-reveal>Privacy <span className="text-shimmer">policy</span></h1>
+        <p className="mt-2 text-xs text-muted-foreground" data-reveal>Last updated: 27 November 2026</p>
+        <div className="mt-8 space-y-4">
           {SECTIONS.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} className="card-surface spotlight p-5" data-reveal data-spotlight>
               <h2 className="text-sm font-semibold">{section.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
             </div>

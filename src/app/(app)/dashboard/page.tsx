@@ -116,7 +116,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Banner>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MoneyStat label="Inventory value" value={stats.stockValue} currency={currency} hint={`${stats.products} active products`} />
         <StatCard label="Total quantity" value={stats.totalQuantity} hint={`${stats.totalQuantity > 0 ? "units across all batches" : "no stock recorded"}`} />
         <StatCard
@@ -135,7 +135,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         />
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Expired stock" value={stats.expiredQty} tone={stats.expiredQty > 0 ? "danger" : "success"} hint={`${formatMoney(stats.expiredValue, currency)} to write off`} icon={<AlertTriangle className="h-4 w-4" />} />
         <MoneyStat label="Wastage (30 days)" value={stats.wasteValue30} currency={currency} hint={`${stats.wasteQty30} units damaged or expired`} tone={stats.wasteValue30 > 0 ? "warning" : "success"} />
         <StatCard label="Movements (30 days)" value={stats.transactions30} hint={`${stats.inbound30} in · ${stats.outbound30} out`} icon={<PackageCheck className="h-4 w-4" />} />
@@ -143,7 +143,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="mt-5 grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2">
+        <Card className="spotlight xl:col-span-2" data-reveal data-spotlight>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Stock activity by month</CardTitle>
             <span className="text-[11px] text-muted-foreground">last 6 months</span>
@@ -152,7 +152,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <ActivityChart data={activity} />
           </CardContent>
         </Card>
-        <Card>
+        <Card className="spotlight" data-reveal data-spotlight>
           <CardHeader>
             <CardTitle>Valuation by category</CardTitle>
           </CardHeader>
@@ -163,7 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Card>
+        <Card className="spotlight" data-reveal data-spotlight>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Expiring soon</CardTitle>
             <Link href="/expiry" className="text-[11px] text-primary hover:underline">View all</Link>
@@ -191,7 +191,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="spotlight" data-reveal data-spotlight>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>Reorder recommendations</CardTitle>
             <Link href="/low-stock" className="text-[11px] text-primary hover:underline">View all</Link>
@@ -221,7 +221,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       </div>
 
-      <Card className="mt-4">
+      <Card className="spotlight mt-4" data-reveal data-spotlight>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle>Recent stock movements</CardTitle>
           <Link href="/movements" className="text-[11px] text-primary hover:underline">Full ledger</Link>
@@ -277,8 +277,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           { href: "/analytics", icon: TrendingDown, title: "Review wastage", body: "Find the products leaking margin." },
           { href: "/reports", icon: CalendarClock, title: "Schedule reports", body: "Daily, weekly and monthly summaries." },
         ].map((item) => (
-          <Link key={item.href} href={item.href} className="card-surface card-interactive flex items-start gap-3 p-4 transition-colors hover:border-primary/40">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary">
+          <Link key={item.href} href={item.href} data-spotlight className="card-surface card-interactive spotlight hover-group flex items-start gap-3 p-4 transition-colors hover:border-primary/40">
+            <span className="icon-tile flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-primary">
               <item.icon className="h-4 w-4" />
             </span>
             <span>

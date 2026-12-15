@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: Params) {
   // A missing invoice and another tenant's invoice are indistinguishable on purpose.
   if (!invoice) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
 
-  const currency = String(invoice.currency || ctx.business.currency || "AED").toUpperCase();
+  const currency = String(invoice.currency || ctx.business.currency || "USD").toUpperCase();
   const total = Number(invoice.amount || 0);
   const subtotal = invoice.subtotal === null || invoice.subtotal === undefined ? total : Number(invoice.subtotal);
   const vatAmount = Number(invoice.vat_amount || 0);
@@ -44,7 +44,7 @@ export async function GET(_request: Request, { params }: Params) {
 
   const sellerName = process.env.PLATFORM_LEGAL_NAME || "StockPilot AI";
   const sellerTrn = process.env.PLATFORM_TRN || "";
-  const sellerAddress = process.env.PLATFORM_ADDRESS || "Dubai, United Arab Emirates";
+  const sellerAddress = process.env.PLATFORM_ADDRESS || "";
   const sellerEmail = process.env.PLATFORM_EMAIL || "billing@stockpilotai.trade";
 
   const doc = new InvoicePdf();
@@ -52,7 +52,7 @@ export async function GET(_request: Request, { params }: Params) {
   // Header band
   doc.rect(0, 0, 595.28, 104, [0.05, 0.09, 0.16]);
   doc.text(48, 46, sellerName, { size: 21, bold: true, color: [1, 1, 1] });
-  doc.text(48, 66, sellerAddress, { size: 9, color: [0.72, 0.77, 0.85] });
+  if (sellerAddress) doc.text(48, 66, sellerAddress, { size: 9, color: [0.72, 0.77, 0.85] });
   doc.text(48, 80, sellerEmail, { size: 9, color: [0.72, 0.77, 0.85] });
   // "Tax invoice" is only accurate when tax was actually charged on it.
   doc.textRight(547, 44, vatAmount > 0 ? "TAX INVOICE" : "INVOICE", { size: 18, bold: true, color: [1, 1, 1] });

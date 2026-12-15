@@ -5,7 +5,9 @@ import { AccountForms } from "@/components/settings/account-forms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { logoutAction } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
-import { BrandMark } from "@/components/brand-logo";
+import { BrandBadge } from "@/components/brand-logo";
+import { ThemePicker } from "@/components/theme-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -24,16 +26,16 @@ export default async function AccountPage() {
   const backLabel = user.is_super_admin ? "Admin console" : memberships.length > 0 ? "Dashboard" : "Continue setup";
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
+    <div className="route-fade min-h-screen bg-background">
+      <header className="glass-bar sticky top-0 z-40 border-b">
         <div className="container-page flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <BrandMark className="h-[18px] w-[18px]" />
-            </span>
-            StockPilot <span className="text-primary">AI</span>
+          <Link href="/" className="flex items-center gap-2.5 font-semibold">
+            <BrandBadge className="h-8 w-8" />
+            <span className="font-display text-base">StockPilot <span className="text-primary">AI</span></span>
           </Link>
           <div className="flex items-center gap-2">
+            <ThemePicker />
+            <ThemeToggle />
             <Button asChild variant="ghost" size="sm">
               <Link href={backHref}>{backLabel}</Link>
             </Button>
@@ -45,8 +47,8 @@ export default async function AccountPage() {
       </header>
 
       <main className="container-page max-w-2xl py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight" data-reveal>Profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground" data-reveal>
           Your sign-in details and password. Business-wide settings live under Settings.
         </p>
 

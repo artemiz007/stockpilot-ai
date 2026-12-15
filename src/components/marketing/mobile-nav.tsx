@@ -39,7 +39,7 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
       {open ? (
         <div
           id="site-mobile-menu"
-          className="absolute inset-x-0 top-16 border-b border-border bg-background p-3 shadow-lg"
+          className="pop-scale absolute inset-x-0 top-16 border-b border-border bg-background p-3 shadow-lg"
         >
           <nav className="flex flex-col gap-1" aria-label="Menu">
             {items.map((item) => (
@@ -47,7 +47,7 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted"
+                className="rounded-md px-3 py-2 text-sm text-foreground transition-colors hover:translate-x-0.5 hover:bg-muted"
               >
                 {item.label}
               </Link>
@@ -55,7 +55,7 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
             <Link
               href={signedIn ? "/dashboard" : "/login"}
               onClick={() => setOpen(false)}
-              className="mt-1 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted"
+              className="mt-1 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:translate-x-0.5 hover:bg-muted"
             >
               {signedIn ? "Open dashboard" : "Sign in"}
             </Link>

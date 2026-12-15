@@ -62,7 +62,7 @@ export async function buildReport(businessId: string, type: ReportType, range?: 
   return {
     generatedAt: new Date().toISOString(),
     range: window,
-    currency: business?.currency || "AED",
+    currency: business?.currency || "USD",
     businessName: business?.name || "Business",
     stats,
     categories,

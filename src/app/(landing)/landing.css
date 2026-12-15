@@ -1,0 +1,421 @@
+/* Styles for the StockPilot AI landing page. Scoped so the rest of the app
+   keeps its own layout rules, while sharing the light/dark and accent system. */
+
+.stockpilot-landing {
+  --landing-bg: #06080a;
+  --landing-bg-2: #040608;
+  --landing-code-bg: #050709;
+  --bg-void: var(--landing-bg);
+  background-color: var(--landing-bg);
+  color: #f3f4f6;
+  overflow-x: hidden;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.stockpilot-landing .font-display {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+}
+
+.stockpilot-landing .font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* ------------------------------------------------ theme-aware surfaces */
+
+.stockpilot-landing .landing-header {
+  background: color-mix(in srgb, var(--landing-bg) 75%, transparent);
+}
+
+.stockpilot-landing .landing-mobile-menu {
+  background: color-mix(in srgb, var(--landing-bg) 95%, transparent);
+}
+
+.stockpilot-landing .landing-footer {
+  background: var(--landing-bg-2);
+}
+
+.stockpilot-landing .hero-glow {
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--color-emerald-500) 12%, transparent),
+    transparent 55%
+  );
+}
+
+.stockpilot-landing .hero-glow-secondary {
+  background: radial-gradient(
+    circle at 75% 40%,
+    color-mix(in srgb, var(--color-emerald-500) 8%, transparent),
+    transparent 50%
+  );
+}
+
+.stockpilot-landing .hero-fade {
+  background: linear-gradient(to top, var(--landing-bg), transparent);
+}
+
+.stockpilot-landing .code-panel {
+  background: var(--landing-code-bg);
+}
+
+.stockpilot-landing .pricing-featured {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-emerald-950) 50%, transparent),
+    #0b1016,
+    #080b0f
+  );
+}
+
+/* Masked kinetic text reveal */
+.stockpilot-landing .reveal-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.stockpilot-landing .reveal-line {
+  display: inline-block;
+  transform: translateY(105%);
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
+}
+
+.stockpilot-landing .reveal-active .reveal-line {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+/* Scroll choreography elements */
+.stockpilot-landing .scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stockpilot-landing .scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Frosted carbon glass */
+.stockpilot-landing .carbon-glass {
+  background: linear-gradient(165deg, rgba(16, 22, 30, 0.82) 0%, rgba(9, 12, 17, 0.92) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+/* 3D tilt dashboard wrapper */
+.stockpilot-landing .tilt-stage {
+  perspective: 1400px;
+}
+
+.stockpilot-landing .tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.14s ease-out, box-shadow 0.3s ease;
+  position: relative;
+}
+
+.stockpilot-landing .tilt-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    color-mix(in srgb, var(--color-emerald-500) 13%, transparent),
+    transparent 45%
+  );
+  z-index: 20;
+  transition: opacity 0.3s ease;
+}
+
+/* Magnetic bento cards */
+.stockpilot-landing .bento-card {
+  position: relative;
+  background: rgba(11, 15, 20, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stockpilot-landing .bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    420px circle at var(--bx, -500px) var(--by, -500px),
+    color-mix(in srgb, var(--color-emerald-500) 65%, transparent),
+    rgba(245, 158, 11, 0.25) 40%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.stockpilot-landing .bento-card:hover::before {
+  opacity: 1;
+}
+
+.stockpilot-landing .bento-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Subtle grid overlay */
+.stockpilot-landing .telemetry-grid {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}
+
+/* Custom scrollbar */
+.stockpilot-landing ::-webkit-scrollbar {
+  width: 8px;
+}
+.stockpilot-landing ::-webkit-scrollbar-track {
+  background: var(--landing-bg);
+}
+.stockpilot-landing ::-webkit-scrollbar-thumb {
+  background: #1c2530;
+  border-radius: 4px;
+}
+.stockpilot-landing ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-emerald-500);
+}
+
+/* Radar pulse ring */
+@keyframes landing-radar-ping {
+  0% { transform: scale(0.8); opacity: 0.75; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.stockpilot-landing .radar-ring {
+  animation: landing-radar-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Slide-in ledger row */
+@keyframes landing-ledger-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+    background-color: color-mix(in srgb, var(--color-emerald-500) 22%, transparent);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+}
+.stockpilot-landing .ledger-new {
+  animation: landing-ledger-slide 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stockpilot-landing .reveal-line,
+  .stockpilot-landing .scroll-reveal {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .stockpilot-landing .radar-ring,
+  .stockpilot-landing .ledger-new {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------ light mode */
+
+html:not(.dark) .stockpilot-landing {
+  --landing-bg: #f5f7f6;
+  --landing-bg-2: #eef2f1;
+  --landing-code-bg: rgba(15, 23, 42, 0.04);
+  color: #0b1220;
+}
+
+html:not(.dark) .stockpilot-landing .landing-header {
+  background: color-mix(in srgb, var(--landing-bg) 82%, transparent);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html:not(.dark) .stockpilot-landing .landing-mobile-menu {
+  background: color-mix(in srgb, var(--landing-bg) 96%, transparent);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html:not(.dark) .stockpilot-landing .landing-footer {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html:not(.dark) .stockpilot-landing .pricing-featured {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-emerald-500) 10%, #ffffff),
+    #ffffff,
+    #ffffff
+  );
+}
+
+html:not(.dark) .stockpilot-landing .carbon-glass {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 250, 0.95) 100%);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+}
+
+html:not(.dark) .stockpilot-landing .bento-card {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+html:not(.dark) .stockpilot-landing .telemetry-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+}
+
+html:not(.dark) .stockpilot-landing ::-webkit-scrollbar-track {
+  background: var(--landing-bg);
+}
+html:not(.dark) .stockpilot-landing ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+@keyframes landing-ledger-slide-light {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+    background-color: color-mix(in srgb, var(--color-emerald-500) 18%, transparent);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    background-color: rgba(15, 23, 42, 0.03);
+  }
+}
+html:not(.dark) .stockpilot-landing .ledger-new {
+  animation-name: landing-ledger-slide-light;
+}
+
+/* The landing markup was written on an obsidian surface. In light mode the
+   same tokens are mapped to dark ink and soft paper-tinted panels. */
+
+html:not(.dark) .stockpilot-landing .text-white {
+  color: #0b1220 !important;
+}
+html:not(.dark) .stockpilot-landing .text-slate-200 {
+  color: #1e293b !important;
+}
+html:not(.dark) .stockpilot-landing .text-slate-300,
+html:not(.dark) .stockpilot-landing [class~="text-slate-300/85"],
+html:not(.dark) .stockpilot-landing [class~="text-slate-300/90"] {
+  color: #334155 !important;
+}
+html:not(.dark) .stockpilot-landing .text-slate-400 {
+  color: #526174 !important;
+}
+html:not(.dark) .stockpilot-landing .text-slate-500 {
+  color: #64748b !important;
+}
+html:not(.dark) .stockpilot-landing [class~="hover:text-white"]:hover {
+  color: #0b1220 !important;
+}
+html:not(.dark) .stockpilot-landing [class~="hover:text-slate-950"]:hover {
+  color: #020617 !important;
+}
+
+/* Accent text is darkened for contrast in light mode, except the brand tile. */
+html:not(.dark) .stockpilot-landing .text-emerald-200,
+html:not(.dark) .stockpilot-landing .text-emerald-300,
+html:not(.dark) .stockpilot-landing [class~="text-emerald-300/95"],
+html:not(.dark) .stockpilot-landing [class~="text-emerald-300/80"],
+html:not(.dark) .stockpilot-landing .text-emerald-400 {
+  color: var(--color-emerald-700) !important;
+}
+html:not(.dark) .stockpilot-landing .hero-gradient-text {
+  background-image: linear-gradient(
+    to right,
+    var(--color-emerald-700),
+    var(--color-emerald-500),
+    var(--color-emerald-600)
+  ) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="hover:text-emerald-300"]:hover,
+html:not(.dark) .stockpilot-landing [class~="hover:text-emerald-400"]:hover {
+  color: var(--color-emerald-700) !important;
+}
+html:not(.dark) .stockpilot-landing .text-amber-300,
+html:not(.dark) .stockpilot-landing [class~="text-amber-300/90"],
+html:not(.dark) .stockpilot-landing .text-amber-400 {
+  color: #b45309 !important;
+}
+html:not(.dark) .stockpilot-landing [class~="text-amber-200/80"] {
+  color: #92400e !important;
+}
+html:not(.dark) .stockpilot-landing .text-rose-300,
+html:not(.dark) .stockpilot-landing .text-rose-400 {
+  color: #be123c !important;
+}
+html:not(.dark) .stockpilot-landing .text-sky-300,
+html:not(.dark) .stockpilot-landing .text-sky-400 {
+  color: #0369a1 !important;
+}
+html:not(.dark) .stockpilot-landing .text-purple-300,
+html:not(.dark) .stockpilot-landing .text-purple-400 {
+  color: #6d28d9 !important;
+}
+
+/* Panels, chips and inputs that were translucent white on black. */
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.01]"],
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.02]"],
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.03]"] {
+  background-color: rgba(15, 23, 42, 0.025) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.04]"],
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.05]"] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.06]"],
+html:not(.dark) .stockpilot-landing [class~="bg-white/[0.08]"] {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="hover:bg-white/[0.06]"]:hover,
+html:not(.dark) .stockpilot-landing [class~="hover:bg-white/[0.08]"]:hover {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="hover:bg-white/[0.1]"]:hover,
+html:not(.dark) .stockpilot-landing [class~="hover:bg-white/[0.12]"]:hover,
+html:not(.dark) .stockpilot-landing [class~="hover:bg-white/[0.14]"]:hover {
+  background-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html:not(.dark) .stockpilot-landing [class~="bg-black/40"],
+html:not(.dark) .stockpilot-landing [class~="bg-black/50"] {
+  background-color: rgba(15, 23, 42, 0.035) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="bg-black/60"] {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+}
+html:not(.dark) .stockpilot-landing [class~="bg-black/80"] {
+  background-color: rgba(2, 6, 23, 0.55) !important;
+}
+html:not(.dark) .stockpilot-landing .bg-slate-800 {
+  background-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.05]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.06]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.07]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.08]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.09]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.1]"],
+html:not(.dark) .stockpilot-landing [class~="border-white/[0.12]"] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}

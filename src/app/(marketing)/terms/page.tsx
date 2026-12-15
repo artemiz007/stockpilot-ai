@@ -1,4 +1,4 @@
-export const metadata = { title: "Terms of service" };
+export const metadata = { title: "Terms of service", alternates: { canonical: "/terms" } };
 
 const SECTIONS = [
   {
@@ -39,7 +39,7 @@ const SECTIONS = [
   },
   {
     title: "10. Governing law",
-    body: "These terms are governed by the laws of the United Arab Emirates, with disputes subject to the courts of Dubai, without prejudice to mandatory consumer protections.",
+    body: "These terms are governed by the laws of the jurisdiction where StockPilot AI is established, with disputes subject to the competent courts of that jurisdiction, without prejudice to mandatory consumer protections.",
   },
 ];
 
@@ -47,11 +47,11 @@ export default function TermsPage() {
   return (
     <section className="py-16">
       <div className="container-page max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight">Terms of service</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Last updated: 27 November 2026</p>
-        <div className="mt-8 space-y-6">
+        <h1 className="text-3xl font-semibold tracking-tight" data-reveal>Terms of <span className="text-shimmer">service</span></h1>
+        <p className="mt-2 text-xs text-muted-foreground" data-reveal>Last updated: 27 November 2026</p>
+        <div className="mt-8 space-y-4">
           {SECTIONS.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} className="card-surface spotlight p-5" data-reveal data-spotlight>
               <h2 className="text-sm font-semibold">{section.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
             </div>

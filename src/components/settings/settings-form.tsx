@@ -60,10 +60,10 @@ export function SettingsForm({
           </Select>
         </Field>
         <Field
-          label="TRN / tax number (buyer)"
-          hint="Your Tax Registration Number, printed on StockPilot invoices as the buyer. VAT is applied at StockPilot's platform rate and cannot be changed here."
+          label="Tax / VAT number (buyer)"
+          hint="Your tax registration number, printed on StockPilot invoices as the buyer. VAT is applied at StockPilot's platform rate and cannot be changed here."
         >
-          <Input name="taxNumber" defaultValue={business.tax_number ?? ""} placeholder="100123456700003" />
+          <Input name="taxNumber" defaultValue={business.tax_number ?? ""} placeholder="VAT-123456789" />
         </Field>
       </div>
 
@@ -91,9 +91,9 @@ export function SettingsForm({
         <div className="mt-3">
           <Field
             label="WhatsApp number"
-            hint={whatsappAllowed ? "Include country code, e.g. +971501234567." : `Your ${planName} plan does not include WhatsApp.`}
+            hint={whatsappAllowed ? "Include country code, e.g. +15550123456." : `Your ${planName} plan does not include WhatsApp.`}
           >
-            <Input name="whatsappNumber" defaultValue={prefs.whatsappNumber} placeholder="+971 50 123 4567" disabled={!whatsappAllowed} />
+            <Input name="whatsappNumber" defaultValue={prefs.whatsappNumber} placeholder="+1 555 123 4567" disabled={!whatsappAllowed} />
           </Field>
         </div>
       </div>

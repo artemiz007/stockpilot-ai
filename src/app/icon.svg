@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <defs>
     <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6366f1"/>
-      <stop offset="0.55" stop-color="#7c5cf0"/>
-      <stop offset="1" stop-color="#8b5cf6"/>
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="9" fill="url(#t)"/>
-  <g transform="translate(5.2 5.4) scale(0.9)" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linejoin="round">
-    <path d="M10.6 3.2 18 7.3v7.1l-7.4 4.1-7.4-4.1V7.3z"/>
-    <path d="M3.2 7.3 10.6 11.4 18 7.3M10.6 11.4v7.1" opacity="0.7"/>
-    <path d="M19.7 3.6l.95 2.45 2.45.95-2.45.95-.95 2.45-.95-2.45-2.45-.95 2.45-.95z" fill="#ffffff" stroke="none"/>
+  <rect width="32" height="32" rx="9" fill="#080C10"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8.25" fill="none" stroke="url(#t)" stroke-width="1.5"/>
+  <g transform="translate(6.24 6.72) scale(0.8)" fill="none" stroke="#34d399" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10.2 4.7 17.2 8.6v7.4l-7 4-7-4V8.6z" stroke-width="1.9"/>
+    <path d="M3.2 8.6 10.2 12.5 17.2 8.6M10.2 12.5v7.5" stroke-width="1.65" opacity="0.78"/>
+    <path d="M18.8 3.2 19.65 4.75 21.2 5.6 19.65 6.45 18.8 8 17.95 6.45 16.4 5.6 17.95 4.75z" fill="#34d399" stroke="none"/>
   </g>
 </svg>

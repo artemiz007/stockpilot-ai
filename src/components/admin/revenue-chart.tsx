@@ -20,7 +20,7 @@ export function BarChartCard({ data }: { data: { month: string; paid: number; fa
           contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Bar dataKey="paid" name="Paid" fill="#0d9488" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="paid" name="Paid" fill="#10B981" radius={[4, 4, 0, 0]} />
         <Bar dataKey="failed" name="Failed" fill="#ef4444" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

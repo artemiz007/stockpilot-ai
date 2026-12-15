@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { LandingPage, type LandingPlan } from "@/components/landing/landing-page";
+import { listPlans } from "@/lib/billing";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Stop Counting Stock. Start Knowing It.",
+  description:
+    "Precision AI inventory and expiry operating system for cloud kitchens, restaurants, specialty grocers and cold warehouses.",
+  alternates: { canonical: "/" },
+};
+
+export default async function HomePage() {
+  const rawPlans = await listPlans().catch(() => []);
+  const plans: LandingPlan[] = rawPlans.map((plan: any) => ({
+    code: String(plan.code),
+    name: String(plan.name),
+    description: String(plan.description ?? ""),
+    monthly_price: Number(plan.monthly_price),
+    annual_price: Number(plan.annual_price),
+    currency: String(plan.currency || "USD").toUpperCase(),
+    product_limit: Number(plan.product_limit ?? 0),
+    staff_limit: Number(plan.staff_limit ?? 0),
+    trial_days: Number(plan.trial_days ?? 14),
+    features: Array.isArray(plan.features) ? plan.features.filter((f: unknown): f is string => typeof f === "string") : [],
+  }));
+
+  return <LandingPage plans={plans} />;
+}

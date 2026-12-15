@@ -122,6 +122,7 @@ export async function updatePlanAction(_prev: Result | null, formData: FormData)
   await audit({ actorId: adminUser.id, actorEmail: adminUser.email, action: "admin.plan_updated", entity: "plan", entityId: id, metadata: { monthly, annual, productLimit } });
   revalidatePath("/admin/settings");
   revalidatePath("/pricing");
+  revalidatePath("/");
   return {
     ok: true,
     message: "Plan updated. New prices apply to new checkouts immediately.",
@@ -143,8 +144,8 @@ export async function updatePlatformSettingsAction(_prev: Result | null, formDat
   const platform = {
     name: String(formData.get("platformName") || "StockPilot AI").slice(0, 80),
     supportEmail: String(formData.get("supportEmail") || "").slice(0, 200),
-    defaultCurrency: String(formData.get("defaultCurrency") || "AED").slice(0, 3).toUpperCase(),
-    defaultTimezone: String(formData.get("defaultTimezone") || "Asia/Dubai").slice(0, 60),
+    defaultCurrency: String(formData.get("defaultCurrency") || "USD").slice(0, 3).toUpperCase(),
+    defaultTimezone: String(formData.get("defaultTimezone") || "UTC").slice(0, 60),
     trialDays: Number(formData.get("defaultTrialDays") || 14),
   };
   if (!platform.supportEmail.includes("@")) return { error: "Support email is invalid" };

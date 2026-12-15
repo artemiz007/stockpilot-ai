@@ -141,7 +141,7 @@ export function AssistantChat({ businessName }: { businessName: string }) {
   }
 
   return (
-    <div className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-xl border border-border bg-card">
+    <div className="card-surface spotlight flex h-[calc(100vh-220px)] min-h-[480px] flex-col rounded-xl" data-reveal data-spotlight>
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 ? (
           <div className="mx-auto max-w-lg py-6 text-center">

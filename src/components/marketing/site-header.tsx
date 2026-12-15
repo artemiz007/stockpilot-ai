@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ThemePicker } from "@/components/theme-picker";
 import { getCurrentUser } from "@/lib/auth";
-import { BrandMark } from "@/components/brand-logo";
+import { BrandBadge } from "@/components/brand-logo";
 import { MobileNav } from "@/components/marketing/mobile-nav";
+import { ThemePicker } from "@/components/theme-picker";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/help", label: "Help" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
 ];
@@ -25,11 +26,11 @@ export async function SiteHeader() {
   return (
     <header className="glass-bar sticky top-0 z-40 border-b">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <BrandMark className="h-[18px] w-[18px]" />
+        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+          <BrandBadge className="h-9 w-9" />
+          <span className="font-display text-base sm:text-lg">
+            StockPilot <span className="text-primary">AI</span>
           </span>
-          StockPilot <span className="text-primary">AI</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -37,7 +38,7 @@ export async function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="site-link rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {item.label}
             </Link>

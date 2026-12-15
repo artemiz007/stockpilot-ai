@@ -7,7 +7,7 @@ import { annualSavingPercent, formatMoney } from "@/lib/domain";
 import { PlanBuilder } from "@/components/marketing/plan-builder";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pricing" };
+export const metadata = { title: "Pricing", alternates: { canonical: "/pricing" } };
 
 const COMPARISON: {
   label: string;
@@ -38,9 +38,9 @@ export default async function PricingPage() {
     <>
       <section className="border-b border-border">
         <div className="container-page py-16 text-center">
-          <Badge tone="default" className="mb-4">Simple, honest pricing</Badge>
-          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Pay for the stock you manage</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          <Badge tone="default" className="mb-4" data-reveal>Simple, honest pricing</Badge>
+          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl" data-reveal>Pay for the stock you <span className="text-shimmer">manage</span></h1>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base" data-reveal>
             Every plan includes a 14-day free trial, batch-level expiry tracking and audited stock movements. Prices in
             USD, billed monthly or annually.
           </p>
@@ -54,7 +54,9 @@ export default async function PricingPage() {
             return (
               <div
                 key={plan.code}
-                className={`card-surface flex flex-col p-6 ${plan.code === "business" ? "ring-2 ring-primary/60" : ""}`}
+                data-reveal
+                data-spotlight
+                className={`card-surface spotlight lift flex flex-col p-6 ${plan.code === "business" ? "ring-2 ring-primary/60" : ""}`}
               >
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold">{plan.name}</p>
@@ -90,8 +92,8 @@ export default async function PricingPage() {
 
       <section className="border-t border-border py-14">
         <div className="container-page">
-          <h2 className="text-xl font-semibold tracking-tight">Plan comparison</h2>
-          <div className="mt-6 overflow-x-auto">
+          <h2 className="text-xl font-semibold tracking-tight" data-reveal>Plan comparison</h2>
+          <div className="card-surface spotlight mt-6 overflow-x-auto rounded-xl p-4" data-reveal data-spotlight>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border">
@@ -132,7 +134,7 @@ export default async function PricingPage() {
 
       <section id="custom-plan" className="border-t border-border py-14">
         <div className="container-page">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl" data-reveal>
             <Badge tone="default" className="mb-3">Custom plan</Badge>
             <h2 className="text-2xl font-semibold tracking-tight">Build a plan around your business</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -140,7 +142,7 @@ export default async function PricingPage() {
               pay for. The price updates as you change it. We confirm every quote in writing before anything is charged.
             </p>
           </div>
-          <div className="mt-6">
+          <div className="mt-6" data-reveal>
             <PlanBuilder />
           </div>
         </div>
@@ -153,7 +155,7 @@ export default async function PricingPage() {
             { q: "Can I change plan later?", a: "Yes. Upgrades apply immediately; downgrades apply at the end of the current period so you do not lose paid time." },
             { q: "Do you charge per user?", a: "No. Each plan includes a staff limit, and owners are always free. Extra staff simply require the next plan up." },
           ].map((item) => (
-            <div key={item.q}>
+            <div key={item.q} className="card-surface spotlight p-5" data-reveal data-spotlight>
               <p className="text-sm font-semibold">{item.q}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
             </div>

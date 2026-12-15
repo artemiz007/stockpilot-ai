@@ -1,6 +1,7 @@
 import { ensureSchema, sql, sqlOne, execute } from "../src/lib/db";
 import { hashPassword, generateToken } from "../src/lib/password";
 import { nextPeriodEnd, slugify } from "../src/lib/domain";
+import { seedSampleInventory } from "../src/lib/sample-data";
 
 /**
  * Create (or repair) the hidden developer test account.
@@ -9,9 +10,8 @@ import { nextPeriodEnd, slugify } from "../src/lib/domain";
  *   DEV_PASSWORD='...' bun run scripts/create-dev-account.ts
  *   bun run scripts/create-dev-account.ts someone@example.com
  *
- * The account gets its own workspace and an active paid plan that is not backed
- * by a card provider. Only an email in DEV_TESTER_EMAILS (default below) sees
- * the tier switcher in the app.
+ * The account gets its own workspace and an active test subscription that is
+ * not backed by a card provider. Use this for local development only.
  */
 const DEFAULT_EMAIL = "dev@stockpilotai.trade";
 const BUSINESS_NAME = "Developer Test Lab";
@@ -72,7 +72,7 @@ async function main() {
 
     const business = await sqlOne<{ id: string }>(
       `insert into businesses (name, slug, category, country, timezone, currency, status, onboarding_completed)
-       values ($1,$2,'retail','AE','Asia/Dubai','AED','active',true) returning id`,
+       values ($1,$2,'retail','US','UTC','USD','active',true) returning id`,
       [BUSINESS_NAME, slug],
     );
     if (!business) throw new Error("Could not create the test workspace");
@@ -107,6 +107,14 @@ async function main() {
     [businessId],
   );
 
+  const seeded = await seedSampleInventory(businessId, userId);
+  const counts = await sqlOne<any>(
+    `select (select count(*) from products where business_id=$1)::int as products,
+            (select count(*) from inventory_batches where business_id=$1)::int as batches,
+            (select count(*) from stock_transactions where business_id=$1)::int as transactions`,
+    [businessId],
+  );
+
   console.log("");
   console.log("Developer account ready.");
   console.log(`  Email:    ${email}`);
@@ -114,9 +122,9 @@ async function main() {
   else if (password) console.log("  Password: (the value you passed in DEV_PASSWORD)");
   else console.log("  Password: unchanged (you already know it)");
   console.log("  Plan:     Professional (test subscription, no payment)");
+  console.log(`  Inventory: ${counts?.products ?? 0} products, ${counts?.batches ?? 0} batches, ${counts?.transactions ?? 0} transactions${seeded > 0 ? " (sample data added)" : ""}`);
   console.log("");
-  console.log("After signing in, use the small beaker button at the bottom right to switch tiers.");
-  console.log("If you used a different email, set DEV_TESTER_EMAILS to it in .env and restart.");
+  console.log("Use this developer account for local testing only.");
 
   const total = await sqlOne<{ count: string }>(`select count(*)::text as count from users`);
   console.log(`Total users in this database: ${total?.count ?? "?"}`);

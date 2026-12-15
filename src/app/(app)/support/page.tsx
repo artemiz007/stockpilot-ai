@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { LifeBuoy, Ticket } from "lucide-react";
+import { BookOpen, LifeBuoy, Ticket } from "lucide-react";
 import { requireBusiness } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -30,6 +31,11 @@ export default async function SupportPage() {
       <PageHeader
         title="Support"
         description="Start with the assistant — it answers from our knowledge base and escalates billing, security and unresolved technical issues to a human."
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link href="/help"><BookOpen className="h-4 w-4" /> Help center</Link>
+          </Button>
+        }
       />
 
       <div className="grid gap-4 xl:grid-cols-2">

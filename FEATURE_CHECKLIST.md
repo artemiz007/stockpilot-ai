@@ -50,7 +50,7 @@ Status legend: ✅ implemented and exercised · 🔑 implemented, requires exter
 - ✅ Entitlements computed per request; product/staff limits and AI gating enforced server-side
 - ✅ Read-only mode after a lapse (data always exportable)
 - ✅ Paddle checkout + customer portal; webhooks signature-verified and idempotent
-- ⚠️ Alternative UAE payment provider: adapter interface documented, not implemented
+- ⚠️ Alternative local payment provider: adapter interface documented, not implemented
 - ✅ Support: FAQ knowledge base, AI first-line answer with escalation rules, tickets, threaded replies, close
 - 🔑 Support email notifications depend on the email integration
 

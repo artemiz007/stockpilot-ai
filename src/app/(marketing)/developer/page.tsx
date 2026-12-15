@@ -11,6 +11,7 @@ export const dynamic = "force-static";
 export const metadata = {
   title: "Developer",
   description: "Who builds StockPilot AI, how it is built, and how to reach the person behind it.",
+  alternates: { canonical: "/developer" },
 };
 
 /** Public photo lives at public/developer.jpg; until it is added the page shows initials. */
@@ -29,13 +30,13 @@ export default function DeveloperPage() {
     <>
       <section className="border-b border-border">
         <div className="container-page py-16">
-          <Badge tone="default" className="mb-4">
+          <Badge tone="default" className="mb-4" data-reveal>
             Developer
           </Badge>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">
-            One developer, one narrow problem
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl" data-reveal>
+            One developer, one <span className="text-shimmer">narrow problem</span>
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base" data-reveal>
             StockPilot AI is built and supported by a single developer. There is no account manager between you and the
             code — bug reports, feature requests and awkward questions all reach the same person.
           </p>
@@ -44,8 +45,8 @@ export default function DeveloperPage() {
 
       <section className="py-16">
         <div className="container-page grid gap-10 md:grid-cols-[320px_1fr]">
-          <div className="space-y-5">
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="space-y-5" data-reveal>
+            <div className="card-surface spotlight overflow-hidden rounded-xl">
               {photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -67,7 +68,7 @@ export default function DeveloperPage() {
               <p className="text-sm text-muted-foreground">Founder &amp; developer</p>
             </div>
 
-            <div className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
+            <div className="card-surface spotlight space-y-3 rounded-lg p-4 text-sm">
               {[
                 { label: "Based in", value: "India" },
                 { label: "Building since", value: "2026" },
@@ -87,7 +88,7 @@ export default function DeveloperPage() {
           </div>
 
           <div className="space-y-8">
-            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground" data-reveal>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">Why I built it</h2>
               <p>
                 Food inventory is unforgiving. A crate of tomatoes that turns over the weekend, a best-seller that runs
@@ -101,7 +102,7 @@ export default function DeveloperPage() {
               </p>
             </div>
 
-            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground" data-reveal>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">How it is built</h2>
               <p>
                 A Next.js application on PostgreSQL, with multi-tenant isolation enforced server-side on every query.
@@ -115,7 +116,7 @@ export default function DeveloperPage() {
               </p>
             </div>
 
-            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <div className="space-y-4 text-sm leading-relaxed text-muted-foreground" data-reveal>
               <h2 className="text-xl font-semibold tracking-tight text-foreground">What to expect</h2>
               <ul className="space-y-2">
                 {[
@@ -136,7 +137,7 @@ export default function DeveloperPage() {
       </section>
 
       <section className="border-t border-border bg-card py-14">
-        <div className="container-page flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between" data-reveal>
           <div>
             <p className="text-lg font-semibold">Something unclear, or something missing?</p>
             <p className="text-sm text-muted-foreground">Send a message — it reaches me directly, not a support queue.</p>

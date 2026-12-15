@@ -13,7 +13,7 @@ import {
   type BillingInterval,
 } from "@/lib/paddle";
 
-/** Billing is modular: the provider adapter lives here so a UAE provider (e.g. Telr/Network) can be added. */
+/** Billing is modular: the provider adapter lives here so a local payment provider (e.g. Telr/Network) can be added. */
 
 export class BillingError extends Error {
   code: "not_configured" | "invalid" | "provider_error";
@@ -164,7 +164,7 @@ export async function createCheckoutSession(input: {
       {
         quantity: 1,
         price_data: {
-          currency: String(plan.currency || "AED").toLowerCase(),
+          currency: String(plan.currency || "USD").toLowerCase(),
           unit_amount: Math.round(price * 100),
           recurring: { interval: input.interval },
           product_data: { name: `StockPilot AI — ${plan.name}`, description: `${plan.product_limit} products` },
@@ -218,7 +218,7 @@ export async function activateSubscription(input: {
     charged === null || !Number.isFinite(charged)
       ? invoiceTotals(price, platformVatRate())
       : invoiceTotalsFromGross(charged, platformVatRate());
-  const currency = String(input.currency || plan.currency || "AED").toUpperCase();
+  const currency = String(input.currency || plan.currency || "USD").toUpperCase();
 
   await transaction(async (tx) => {
     await tx.query(
@@ -494,7 +494,7 @@ export async function processStripeEvent(event: Stripe.Event): Promise<{ status:
             netSubtotal,
             taxAmount,
             taxRate,
-            String(invoice.currency || "aed").toUpperCase(),
+            String(invoice.currency || "usd").toUpperCase(),
             periodEnd.toISOString(),
             JSON.stringify({ hosted_invoice_url: invoice.hosted_invoice_url ?? null }),
           ],

@@ -73,7 +73,7 @@ export async function requestCustomPlanAction(_prev: Result | null, formData: Fo
     replyTo: parsed.data.email,
     subject: `Custom plan request — ${parsed.data.business || parsed.data.name}`,
     body: [
-      "A custom plan was requested from the pricing page.",
+      "A custom plan was requested from the pricing or landing page.",
       "",
       `Name:     ${parsed.data.name}`,
       `Email:    ${parsed.data.email}`,

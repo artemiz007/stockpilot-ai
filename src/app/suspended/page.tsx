@@ -7,9 +7,9 @@ export const metadata = { title: "Account suspended" };
 
 export default function SuspendedPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <div className="card-surface max-w-md p-8 text-center">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-danger-soft text-danger">
+    <div className="route-fade flex min-h-screen items-center justify-center p-6">
+      <div className="card-surface spotlight hover-group max-w-md p-8 text-center" data-reveal data-spotlight>
+        <div className="icon-tile mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-danger-soft text-danger">
           <ShieldAlert className="h-5 w-5" />
         </div>
         <h1 className="mt-4 text-lg font-semibold">This workspace is suspended</h1>

@@ -44,8 +44,8 @@ export default async function AdminSettingsPage() {
               platform={{
                 name: platform?.name || "StockPilot AI",
                 supportEmail: platform?.supportEmail || "support@stockpilotai.trade",
-                defaultCurrency: platform?.defaultCurrency || "AED",
-                defaultTimezone: platform?.defaultTimezone || "Asia/Dubai",
+                defaultCurrency: platform?.defaultCurrency || "USD",
+                defaultTimezone: platform?.defaultTimezone || "UTC",
                 trialDays: platform?.trialDays ?? 14,
               }}
               templates={{

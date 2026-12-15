@@ -26,9 +26,10 @@ export function AdminNav() {
           <Link
             key={item.href}
             href={item.href}
+            data-active={active}
             className={cn(
-              "shrink-0 rounded-md px-2.5 py-1.5 whitespace-nowrap transition-colors",
-              active ? "bg-white/10 text-white" : "text-sidebar-muted hover:bg-white/5 hover:text-white",
+              "admin-tab shrink-0 rounded-lg px-2.5 py-1.5 whitespace-nowrap",
+              active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
             {item.label}

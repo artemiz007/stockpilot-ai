@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ClickRipple } from "@/components/ui/click-ripple";
 import { CursorGlow } from "@/components/ui/cursor-glow";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 export const metadata: Metadata = {
   title: {
@@ -12,7 +13,6 @@ export const metadata: Metadata = {
     "StockPilot AI tracks inventory, batches and expiry dates for groceries, restaurants and warehouses — with low-stock alerts, reorder suggestions, automated reports and an AI assistant that answers from your real data.",
   applicationName: "StockPilot AI",
   metadataBase: new URL("https://stockpilotai.trade"),
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "StockPilot AI",
@@ -30,25 +30,32 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f6fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#080b16" },
-  ],
+  themeColor: "#06080A",
 };
-
-const themeScript = `(function(){try{var s=localStorage.getItem('sp-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');var a=localStorage.getItem('sp-accent');if(a)document.documentElement.setAttribute('data-accent',a);}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var r=document.documentElement;var t=localStorage.getItem('sp-theme');var d=t?t==='dark':true;r.classList.toggle('dark',d);var a=localStorage.getItem('sp-accent');if(!a||['indigo','emerald','ocean','rose','violet'].indexOf(a)<0){a='emerald';}r.setAttribute('data-accent',a);}catch(e){}})();",
+          }}
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body className="min-h-screen antialiased">
         {/* Slow colour field. It sits behind the page and ignores the pointer. */}
         <div className="aurora" aria-hidden="true" />
         <CursorGlow />
         <ClickRipple />
+        <ScrollReveal />
         <div className="relative z-10">{children}</div>
       </body>
     </html>

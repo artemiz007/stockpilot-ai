@@ -18,7 +18,7 @@ import {
   YAxis,
 } from "recharts";
 
-const COLORS = ["#0d9488", "#3b82f6", "#f59e0b", "#8b5cf6", "#ef4444", "#14b8a6", "#6366f1", "#eab308"];
+const COLORS = ["#10B981", "#38BDF8", "#F59E0B", "#A78BFA", "#F87171", "#2DD4BF", "#FBBF24", "#60A5FA"];
 
 const axisStyles = { fontSize: 11, fill: "var(--muted-foreground)" };
 
@@ -47,8 +47,8 @@ export function ActivityChart({ data }: { data: { month: string; inbound: number
         <YAxis tick={axisStyles} stroke="var(--border)" />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Bar dataKey="inbound" name="Inbound" fill="#0d9488" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="outbound" name="Outbound" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="inbound" name="Inbound" fill="#10B981" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="outbound" name="Outbound" fill="#38BDF8" radius={[4, 4, 0, 0]} />
         <Bar dataKey="wastage" name="Wastage" fill="#ef4444" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
@@ -104,8 +104,8 @@ export function StockValueLine({ data }: { data: { month: string; inbound: numbe
         <YAxis tick={axisStyles} stroke="var(--border)" />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Line type="monotone" dataKey="inbound" name="Inbound" stroke="#0d9488" strokeWidth={2} dot={false} />
-        <Line type="monotone" dataKey="outbound" name="Outbound" stroke="#6366f1" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="inbound" name="Inbound" stroke="#10B981" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="outbound" name="Outbound" stroke="#F59E0B" strokeWidth={2} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );

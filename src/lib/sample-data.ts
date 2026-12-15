@@ -21,7 +21,7 @@ export async function seedSampleInventory(businessId: string, userId: string): P
 
   const supplier = await sqlOne<{ id: string }>(
     `insert into suppliers (business_id, name, contact_name, email, phone, lead_time_days)
-     values ($1,'Gulf Fresh Distribution','Rashid Ali','orders@gulffresh.example','+971500000000',2) returning id`,
+     values ($1,'Global Fresh Distribution','Rashid Ali','orders@globalfresh.example','+15550000000',2) returning id`,
     [businessId],
   );
 

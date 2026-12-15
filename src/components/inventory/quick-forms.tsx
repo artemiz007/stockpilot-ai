@@ -39,7 +39,7 @@ export function AddSupplierForm() {
           <Field label="Name"><Input name="name" required placeholder="Gulf Fresh" /></Field>
           <Field label="Lead time (days)"><Input name="leadTimeDays" type="number" min="0" defaultValue={3} /></Field>
           <Field label="Email"><Input name="email" type="email" placeholder="orders@supplier.com" /></Field>
-          <Field label="Phone"><Input name="phone" placeholder="+971…" /></Field>
+          <Field label="Phone"><Input name="phone" placeholder="+1 555 000 0000" /></Field>
           <div className="sm:col-span-2"><SubmitButton variant="outline">Add supplier</SubmitButton></div>
         </form>
       </CardContent>

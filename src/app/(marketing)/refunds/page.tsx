@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Refund policy" };
+export const metadata = { title: "Refund policy", alternates: { canonical: "/refunds" } };
 
 const SECTIONS = [
   {
@@ -49,9 +49,9 @@ export default function RefundsPage() {
   return (
     <section className="py-16">
       <div className="container-page max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight">Refund policy</h1>
-        <p className="mt-2 text-xs text-muted-foreground">Last updated: 6 December 2026</p>
-        <p className="mt-6 rounded-lg border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight" data-reveal>Refund <span className="text-shimmer">policy</span></h1>
+        <p className="mt-2 text-xs text-muted-foreground" data-reveal>Last updated: 6 December 2026</p>
+        <p className="card-surface spotlight mt-6 rounded-lg p-4 text-sm leading-relaxed text-muted-foreground" data-reveal data-spotlight>
           Payments for StockPilot AI are processed by Paddle.com Market Ltd, which acts as our merchant of record. That
           means your order is placed with Paddle rather than with us, Paddle&apos;s name appears on your bank or card
           statement, Paddle collects and remits any sales tax or VAT, and refunds are returned by Paddle to your
@@ -61,15 +61,15 @@ export default function RefundsPage() {
           </a>
           .
         </p>
-        <div className="mt-8 space-y-6">
+        <div className="mt-8 space-y-4">
           {SECTIONS.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} className="card-surface spotlight p-5" data-reveal data-spotlight>
               <h2 className="text-sm font-semibold">{section.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
             </div>
           ))}
         </div>
-        <p className="mt-8 text-xs text-muted-foreground">
+        <p className="mt-8 text-xs text-muted-foreground" data-reveal>
           Billing and cancellation details are also covered in our{" "}
           <Link href="/terms" className="underline">
             terms of service

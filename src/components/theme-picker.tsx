@@ -7,23 +7,25 @@ import { applyAccent, runThemeTransition } from "@/lib/theme-transition";
 
 /** The colour themes. The id is written to data-accent on <html> and to localStorage. */
 export const THEMES = [
-  { id: "indigo", name: "Indigo", swatch: "#4f46e5" },
-  { id: "emerald", name: "Emerald", swatch: "#047857" },
-  { id: "ocean", name: "Ocean", swatch: "#0e7490" },
-  { id: "rose", name: "Rose", swatch: "#be123c" },
-  { id: "violet", name: "Violet", swatch: "#7c3aed" },
+  { id: "emerald", name: "Emerald", swatch: "#10b981" },
+  { id: "indigo", name: "Indigo", swatch: "#6366f1" },
+  { id: "ocean", name: "Ocean", swatch: "#06b6d4" },
+  { id: "rose", name: "Rose", swatch: "#f43f5e" },
+  { id: "violet", name: "Violet", swatch: "#8b5cf6" },
 ] as const;
 
 const STORAGE_KEY = "sp-accent";
 
 export function ThemePicker() {
   const [open, setOpen] = useState(false);
-  const [accent, setAccent] = useState("indigo");
+  const [accent, setAccent] = useState("emerald");
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && THEMES.some((theme) => theme.id === saved)) setAccent(saved);
+    const id = saved && THEMES.some((theme) => theme.id === saved) ? saved : "emerald";
+    setAccent(id);
+    document.documentElement.setAttribute("data-accent", id);
   }, []);
 
   useEffect(() => {

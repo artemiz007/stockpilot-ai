@@ -88,7 +88,7 @@ export default async function AutomationsPage({
         </Banner>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="stagger grid gap-3 sm:grid-cols-3">
         <StatCard
           label="Open actions"
           value={summary.open}

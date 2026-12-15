@@ -15,7 +15,7 @@ export function PageHeader({
   eyebrow?: string;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-reveal>
       <div className="min-w-0">
         {eyebrow ? <p className="text-[11px] font-medium uppercase tracking-wide text-primary">{eyebrow}</p> : null}
         <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
@@ -46,10 +46,10 @@ export function StatCard({
     success: "text-success",
   }[tone];
   return (
-    <div className="card-surface lift p-4">
+    <div className="card-surface lift spotlight stat-card p-4" data-spotlight>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        {icon ? <span className="text-muted-foreground">{icon}</span> : null}
+        {icon ? <span className="icon-tile text-muted-foreground">{icon}</span> : null}
       </div>
       <p className={cn("mt-2 text-2xl font-semibold tracking-tight tabular-nums", toneClass)}>
         {typeof value === "number" ? <CountUp value={value} /> : value}

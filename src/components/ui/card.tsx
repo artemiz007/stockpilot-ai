@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   // min-w-0 keeps a wide table inside the card instead of stretching the grid.
-  return <div className={cn("card-surface min-w-0", className)} {...props} />;
+  // data-reveal and data-spotlight wire every card into the shared motion helpers.
+  return <div className={cn("card-surface spotlight min-w-0", className)} data-reveal data-spotlight {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

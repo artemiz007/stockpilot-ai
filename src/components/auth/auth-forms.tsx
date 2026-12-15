@@ -9,7 +9,7 @@ import { Banner, SubmitButton } from "@/components/ui/feedback";
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState(loginAction, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" data-reveal>
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <Field label="Email">
@@ -31,7 +31,7 @@ export function LoginForm({ next }: { next?: string }) {
 export function RegisterForm({ plan }: { plan?: string }) {
   const [state, action] = useActionState(registerAction, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" data-reveal>
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {plan ? <input type="hidden" name="plan" value={plan} /> : null}
       <Field label="Full name">
@@ -56,7 +56,7 @@ export function RegisterForm({ plan }: { plan?: string }) {
 export function ForgotPasswordForm() {
   const [state, action] = useActionState(forgotPasswordAction, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" data-reveal>
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       {state?.ok ? (
         <Banner tone="success">
@@ -80,7 +80,7 @@ export function ForgotPasswordForm() {
 export function ResetPasswordForm({ token }: { token: string }) {
   const [state, action] = useActionState(resetPasswordAction, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-4" data-reveal>
       {state?.error ? <Banner tone="danger">{state.error}</Banner> : null}
       <input type="hidden" name="token" value={token} />
       <Field label="New password" hint="At least 8 characters with a letter and a number.">

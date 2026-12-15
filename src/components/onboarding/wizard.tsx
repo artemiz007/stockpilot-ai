@@ -97,7 +97,7 @@ export function OnboardingWizard({
               name="businessName"
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
-              placeholder="Fresh Mart Al Barsha"
+              placeholder="Fresh Mart"
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -109,14 +109,19 @@ export function OnboardingWizard({
               </Select>
             </Field>
             <Field label="Country">
-              <Select name="country" defaultValue="AE">
+              <Select name="country" defaultValue="US">
+                <option value="US">United States</option>
+                <option value="GB">United Kingdom</option>
+                <option value="CA">Canada</option>
+                <option value="AU">Australia</option>
+                <option value="DE">Germany</option>
+                <option value="FR">France</option>
                 <option value="AE">United Arab Emirates</option>
                 <option value="SA">Saudi Arabia</option>
                 <option value="QA">Qatar</option>
                 <option value="KW">Kuwait</option>
                 <option value="BH">Bahrain</option>
                 <option value="OM">Oman</option>
-                <option value="GB">United Kingdom</option>
                 <option value="IN">India</option>
                 <option value="OT">Other</option>
               </Select>
@@ -124,14 +129,14 @@ export function OnboardingWizard({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Timezone" hint="Used for daily reports and alert scheduling.">
-              <Select name="timezone" defaultValue="Asia/Dubai">
+              <Select name="timezone" defaultValue="UTC">
                 {TIMEZONES.map((tz) => (
                   <option key={tz} value={tz}>{tz}</option>
                 ))}
               </Select>
             </Field>
             <Field label="Currency">
-              <Select name="currency" defaultValue="AED">
+              <Select name="currency" defaultValue="USD">
                 {CURRENCIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -140,10 +145,10 @@ export function OnboardingWizard({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Contact phone (optional)">
-              <Input name="contactPhone" placeholder="+971 50 000 0000" />
+              <Input name="contactPhone" placeholder="+1 555 000 0000" />
             </Field>
             <Field label="Address (optional)">
-              <Input name="address" placeholder="Al Barsha 1, Dubai" />
+              <Input name="address" placeholder="123 Market Street" />
             </Field>
           </div>
           <p className="text-xs text-muted-foreground">Account email: {email}</p>
@@ -174,7 +179,7 @@ export function OnboardingWizard({
               className="pt-1"
               hint={whatsappAllowed ? undefined : `The ${planLabel} plan does not include WhatsApp.`}
             >
-              <Input name="whatsappNumber" placeholder="+971 50 000 0000" disabled={!whatsappAllowed} />
+              <Input name="whatsappNumber" placeholder="+1 555 000 0000" disabled={!whatsappAllowed} />
             </Field>
           </div>
           <div className="rounded-lg border border-border p-4">
