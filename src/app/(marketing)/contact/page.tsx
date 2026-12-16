@@ -1,8 +1,9 @@
 import { Mail, MessageCircle, Clock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/components/marketing/contact-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Contact", alternates: { canonical: "/contact" } };
+export const metadata = pageMetadata({ title: "Contact", path: "/contact" });
 
 export default function ContactPage() {
   return (

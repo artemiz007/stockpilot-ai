@@ -3,12 +3,13 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HelpCenter } from "@/components/marketing/help-center";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Help center",
   description: "Step-by-step guides for the StockPilot AI console, inventory, expiry alerts, reports, team, billing and troubleshooting.",
-  alternates: { canonical: "/help" },
-};
+  path: "/help",
+});
 
 export default function HelpPage() {
   return (

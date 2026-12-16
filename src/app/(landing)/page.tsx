@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { LandingPage, type LandingPlan } from "@/components/landing/landing-page";
 import { listPlans } from "@/lib/billing";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Stop Counting Stock. Start Knowing It.",
   description:
     "Precision AI inventory and expiry operating system for cloud kitchens, restaurants, specialty grocers and cold warehouses.",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 export default async function HomePage() {
   const rawPlans = await listPlans().catch(() => []);

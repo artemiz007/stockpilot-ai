@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Refund policy", alternates: { canonical: "/refunds" } };
+export const metadata = pageMetadata({ title: "Refund policy", path: "/refunds" });
 
 const SECTIONS = [
   {

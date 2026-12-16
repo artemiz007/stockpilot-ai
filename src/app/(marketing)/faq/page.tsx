@@ -2,9 +2,10 @@ import Link from "next/link";
 import { sql } from "@/lib/db";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "FAQ", alternates: { canonical: "/faq" } };
+export const metadata = pageMetadata({ title: "FAQ", path: "/faq" });
 
 const FALLBACK = [
   {

@@ -3,16 +3,17 @@ import path from "node:path";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo";
 
 // Prerendered at build time so the photo check below reads the real public/
 // directory instead of a serverless function root.
 export const dynamic = "force-static";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Developer",
   description: "Who builds StockPilot AI, how it is built, and how to reach the person behind it.",
-  alternates: { canonical: "/developer" },
-};
+  path: "/developer",
+});
 
 /** Public photo lives at public/developer.jpg; until it is added the page shows initials. */
 function hasPhoto() {

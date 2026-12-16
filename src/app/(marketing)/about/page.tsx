@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "About", alternates: { canonical: "/about" } };
+export const metadata = pageMetadata({ title: "About", path: "/about" });
 
 export default function AboutPage() {
   return (

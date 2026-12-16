@@ -1,4 +1,6 @@
-export const metadata = { title: "Terms of service", alternates: { canonical: "/terms" } };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ title: "Terms of service", path: "/terms" });
 
 const SECTIONS = [
   {

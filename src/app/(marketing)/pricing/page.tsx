@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { listPlans } from "@/lib/billing";
 import { annualSavingPercent, formatMoney } from "@/lib/domain";
 import { PlanBuilder } from "@/components/marketing/plan-builder";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Pricing", alternates: { canonical: "/pricing" } };
+export const metadata = pageMetadata({ title: "Pricing", path: "/pricing" });
 
 const COMPARISON: {
   label: string;

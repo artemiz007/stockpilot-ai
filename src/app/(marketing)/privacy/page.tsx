@@ -1,4 +1,6 @@
-export const metadata = { title: "Privacy policy", alternates: { canonical: "/privacy" } };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ title: "Privacy policy", path: "/privacy" });
 
 const SECTIONS = [
   {
