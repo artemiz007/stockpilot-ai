@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata({ title: "FAQ", path: "/faq" });
+export const metadata = pageMetadata({
+  title: "FAQ",
+  description: "Answers to common questions about StockPilot AI inventory, expiry alerts, plans, billing, trials and account setup.",
+  path: "/faq",
+});
 
 const FALLBACK = [
   {

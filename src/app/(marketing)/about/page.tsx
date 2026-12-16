@@ -3,7 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "About", path: "/about" });
+export const metadata = pageMetadata({
+  title: "About",
+  description: "Why StockPilot AI exists, how we build it, and what we focus on: accurate stock, useful alerts and data you own.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

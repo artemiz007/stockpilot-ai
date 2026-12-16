@@ -3,7 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/components/marketing/contact-form";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Contact", path: "/contact" });
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Talk to the StockPilot AI team. Send your product list or shelf count and we will map it for you.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

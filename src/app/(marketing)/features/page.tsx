@@ -18,7 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Features", path: "/features" });
+export const metadata = pageMetadata({
+  title: "Features",
+  description: "Inventory, batch expiry tracking, low-stock alerts, reports, purchase orders, team chat and an AI assistant that answers from your real data.",
+  path: "/features",
+});
 
 const SECTIONS = [
   {

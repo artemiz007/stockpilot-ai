@@ -27,5 +27,10 @@ export function pageMetadata({ title, description, path }: PageSeo): Metadata {
       title,
       description: socialDescription,
     },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: socialDescription,
+    },
   };
 }

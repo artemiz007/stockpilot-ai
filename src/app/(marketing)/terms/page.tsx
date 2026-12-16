@@ -1,6 +1,10 @@
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Terms of service", path: "/terms" });
+export const metadata = pageMetadata({
+  title: "Terms of service",
+  description: "The terms that apply when you create a StockPilot AI account and use the service.",
+  path: "/terms",
+});
 
 const SECTIONS = [
   {

@@ -1,6 +1,10 @@
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Privacy policy", path: "/privacy" });
+export const metadata = pageMetadata({
+  title: "Privacy policy",
+  description: "How StockPilot AI collects, uses and protects your account, business and inventory data.",
+  path: "/privacy",
+});
 
 const SECTIONS = [
   {
