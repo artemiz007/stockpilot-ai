@@ -4,6 +4,7 @@ export const metadata = pageMetadata({
   title: "Privacy policy",
   description: "How StockPilot AI collects, uses and protects your account, business and inventory data.",
   path: "/privacy",
+  image: "/og/privacy.png",
 });
 
 const SECTIONS = [

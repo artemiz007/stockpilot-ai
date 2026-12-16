@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Precision AI inventory and expiry operating system for cloud kitchens, restaurants, specialty grocers and cold warehouses.",
   path: "/",
+  image: "/og/home.png",
 });
 
 export default async function HomePage() {

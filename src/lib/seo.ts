@@ -9,12 +9,19 @@ type PageSeo = {
   title: string;
   description?: string;
   path: string;
+  image: string;
 };
 
-/** Build metadata for a public page with its own canonical and social-share URL. */
-export function pageMetadata({ title, description, path }: PageSeo): Metadata {
+/** Build metadata for a public page with its own canonical, social URL and preview image. */
+export function pageMetadata({ title, description, path, image }: PageSeo): Metadata {
   const url = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
   const socialDescription = description ?? DEFAULT_DESCRIPTION;
+  const socialImage = {
+    url: image,
+    width: 1200,
+    height: 630,
+    alt: `${SITE_NAME} — ${title}`,
+  };
 
   return {
     title,
@@ -26,11 +33,13 @@ export function pageMetadata({ title, description, path }: PageSeo): Metadata {
       url,
       title,
       description: socialDescription,
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: socialDescription,
+      images: [socialImage],
     },
   };
 }

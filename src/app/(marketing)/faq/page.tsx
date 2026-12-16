@@ -9,6 +9,7 @@ export const metadata = pageMetadata({
   title: "FAQ",
   description: "Answers to common questions about StockPilot AI inventory, expiry alerts, plans, billing, trials and account setup.",
   path: "/faq",
+  image: "/og/faq.png",
 });
 
 const FALLBACK = [

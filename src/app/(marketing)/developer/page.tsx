@@ -13,6 +13,7 @@ export const metadata = pageMetadata({
   title: "Developer",
   description: "Who builds StockPilot AI, how it is built, and how to reach the person behind it.",
   path: "/developer",
+  image: "/og/developer.png",
 });
 
 /** Public photo lives at public/developer.jpg; until it is added the page shows initials. */

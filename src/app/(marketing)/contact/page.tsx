@@ -7,6 +7,7 @@ export const metadata = pageMetadata({
   title: "Contact",
   description: "Talk to the StockPilot AI team. Send your product list or shelf count and we will map it for you.",
   path: "/contact",
+  image: "/og/contact.png",
 });
 
 export default function ContactPage() {

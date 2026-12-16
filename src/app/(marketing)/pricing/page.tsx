@@ -12,6 +12,7 @@ export const metadata = pageMetadata({
   title: "Pricing",
   description: "Simple StockPilot AI pricing for Starter, Business and Professional plans. Every plan starts with a 14-day free trial.",
   path: "/pricing",
+  image: "/og/pricing.png",
 });
 
 const COMPARISON: {

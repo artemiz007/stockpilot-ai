@@ -22,6 +22,7 @@ export const metadata = pageMetadata({
   title: "Features",
   description: "Inventory, batch expiry tracking, low-stock alerts, reports, purchase orders, team chat and an AI assistant that answers from your real data.",
   path: "/features",
+  image: "/og/features.png",
 });
 
 const SECTIONS = [

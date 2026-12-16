@@ -4,6 +4,7 @@ export const metadata = pageMetadata({
   title: "Terms of service",
   description: "The terms that apply when you create a StockPilot AI account and use the service.",
   path: "/terms",
+  image: "/og/terms.png",
 });
 
 const SECTIONS = [

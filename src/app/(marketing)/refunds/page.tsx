@@ -5,6 +5,7 @@ export const metadata = pageMetadata({
   title: "Refund policy",
   description: "StockPilot AI refund and cancellation policy: a 14-day free trial, cancel any time, and no refund for a period already used.",
   path: "/refunds",
+  image: "/og/refunds.png",
 });
 
 const SECTIONS = [

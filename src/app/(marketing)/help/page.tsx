@@ -9,6 +9,7 @@ export const metadata = pageMetadata({
   title: "Help center",
   description: "Step-by-step guides for the StockPilot AI console, inventory, expiry alerts, reports, team, billing and troubleshooting.",
   path: "/help",
+  image: "/og/help.png",
 });
 
 export default function HelpPage() {

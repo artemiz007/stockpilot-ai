@@ -7,6 +7,7 @@ export const metadata = pageMetadata({
   title: "About",
   description: "Why StockPilot AI exists, how we build it, and what we focus on: accurate stock, useful alerts and data you own.",
   path: "/about",
+  image: "/og/about.png",
 });
 
 export default function AboutPage() {
