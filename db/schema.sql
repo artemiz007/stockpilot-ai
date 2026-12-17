@@ -155,6 +155,22 @@ create index if not exists idx_tx_product on stock_transactions (product_id, cre
 
 create or replace function prevent_transaction_mutation() returns trigger as $$
 begin
+  -- Deleting a user clears user_id through the foreign key. Allow only that
+  -- single field to change from a value to null; every other edit is blocked.
+  if tg_op = 'UPDATE'
+     and old.user_id is not null and new.user_id is null
+     and new.id = old.id
+     and new.business_id = old.business_id
+     and new.product_id = old.product_id
+     and new.batch_id is not distinct from old.batch_id
+     and new.type = old.type
+     and new.quantity = old.quantity
+     and new.unit_cost = old.unit_cost
+     and new.reference is not distinct from old.reference
+     and new.notes is not distinct from old.notes
+     and new.created_at = old.created_at then
+    return new;
+  end if;
   raise exception 'stock_transactions is immutable';
 end;
 $$ language plpgsql;
