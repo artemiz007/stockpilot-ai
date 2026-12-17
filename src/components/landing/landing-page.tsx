@@ -279,7 +279,7 @@ function ledgerBadgeClass(type: string) {
 
 /* ---------------------------------------------------------------- page */
 
-export function LandingPage({ plans }: { plans: LandingPlan[] }) {
+export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[]; signedIn?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const tiltCardRef = useRef<HTMLDivElement>(null);
   const tiltSheenRef = useRef<HTMLDivElement>(null);
@@ -466,6 +466,9 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
             <a href="#pricing" className="hover:text-emerald-400 transition-colors">
               Pricing
             </a>
+            <a href="#more-info" className="hover:text-emerald-400 transition-colors">
+              More Info
+            </a>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -475,18 +478,29 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
             </div>
             <ThemePicker />
             <ThemeToggle />
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
-            >
-              Start Free Trial
-            </Link>
+            {signedIn ? (
+              <Link
+                href="/dashboard"
+                className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
+              >
+                Open Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
+                >
+                  Start Free Trial
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((open) => !open)}
@@ -523,6 +537,7 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
                 ["#capabilities", "Architecture"],
                 ["#pricing", "Pricing"],
                 ["#custom-plan", "Custom plan"],
+                ["#more-info", "More Info"],
               ].map(([href, label]) => (
                 <a
                   key={href}
@@ -534,19 +549,31 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
                 </a>
               ))}
               <div className="mt-3 pt-3 border-t border-white/[0.08] flex flex-col gap-2 sm:hidden">
-                <Link
-                  href="/login"
-                  className="rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 text-center hover:bg-emerald-400"
-                >
-                  Start Free Trial
-                </Link>
+                {signedIn ? (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 text-center hover:bg-emerald-400"
+                  >
+                    Open Dashboard
+                  </Link>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      className="rounded-xl px-3 py-2.5 text-center text-sm font-semibold text-slate-200 hover:bg-white/[0.06]"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 text-center hover:bg-emerald-400"
+                    >
+                      Start Free Trial
+                    </Link>
+                  </>
+                )}
               </div>
             </nav>
           </div>
@@ -604,10 +631,10 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
                 <Link
-                  href="/register"
+                  href={signedIn ? "/dashboard" : "/register"}
                   className="group relative inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm sm:text-base shadow-xl shadow-emerald-500/25 transition-all active:scale-[0.98]"
                 >
-                  <span>Start Free Trial</span>
+                  <span>{signedIn ? "Open Dashboard" : "Start Free Trial"}</span>
                                       <svg
                       className="w-4 h-4 transition-transform group-hover:translate-x-1"
                       fill="none"
@@ -820,7 +847,7 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
                   <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Threshold Horizon Inspector · Sample data</span>
-                  <h3 className="font-display font-bold text-xl sm:text-2xl text-white mt-1">{radarTitle}</h3>
+                  <h3 key={horizon} className="horizon-panel font-display font-bold text-xl sm:text-2xl text-white mt-1">{radarTitle}</h3>
                 </div>
                 <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25">
                   <span className="radar-ring absolute inset-0 rounded-2xl border border-amber-400/50" />
@@ -850,7 +877,7 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
                 ))}
               </div>
 
-              <div className="space-y-3 mb-6" aria-live="polite">
+              <div key={horizon} className="horizon-panel space-y-3 mb-6" aria-live="polite">
                 {radarBatches.map((item) => {
                   const pillClass =
                     item.daysLeft === 0
@@ -1249,14 +1276,14 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
                     </div>
 
                     <Link
-                      href={`/register?plan=${plan.code}`}
+                      href={signedIn ? "/dashboard" : `/register?plan=${plan.code}`}
                       className={`w-full py-3.5 rounded-2xl text-sm transition-all text-center ${
                         highlighted
                           ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-xl shadow-emerald-500/25 active:scale-[0.98]"
                           : "bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white font-semibold"
                       }`}
                     >
-                      Start {plan.trial_days}-Day Free Trial
+                      {signedIn ? "Open Dashboard" : `Start ${plan.trial_days}-Day Free Trial`}
                     </Link>
                   </div>
                 );
@@ -1282,6 +1309,56 @@ export function LandingPage({ plans }: { plans: LandingPlan[] }) {
                 <PlanBuilder />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MORE INFO */}
+      <section id="more-info" className="relative scroll-mt-24 py-20 sm:py-28 border-b border-white/[0.06]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="scroll-reveal max-w-2xl">
+            <span className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+              More Info
+            </span>
+            <h2 className="mt-3 font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white tracking-tight">
+              Go deeper on features, pricing and support.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-300/85 leading-relaxed">
+              The pages below cover the full product, plans, company and help topics in more detail.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["/features", "Features", "See every tool in StockPilot AI, from expiry alerts to reports and team access."],
+              ["/pricing", "Pricing", "Compare plans, check limits and pick the plan that fits your business."],
+              ["/about", "About", "Learn who built StockPilot AI and why."],
+              ["/help", "Help", "Read guides and answers for setting up and using StockPilot AI."],
+              ["/faq", "FAQ", "Find answers to common questions about the product, billing and data."],
+              ["/contact", "Contact", "Send a message to the team."],
+            ].map(([href, label, description]) => (
+              <Link
+                key={href}
+                href={href}
+                className="group rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-colors hover:border-emerald-400/40 hover:bg-white/[0.04]"
+              >
+                <span className="flex items-center justify-between gap-3 font-display font-bold text-base text-white">
+                  {label}
+                  <svg
+                    className="w-4 h-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+                <span className="mt-2 block text-sm text-slate-300/80 leading-relaxed">
+                  {description}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

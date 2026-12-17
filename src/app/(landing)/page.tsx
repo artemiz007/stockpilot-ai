@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LandingPage, type LandingPlan } from "@/components/landing/landing-page";
+import { getCurrentUser } from "@/lib/auth";
 import { listPlans } from "@/lib/billing";
 import { pageMetadata } from "@/lib/seo";
 
@@ -28,5 +29,12 @@ export default async function HomePage() {
     features: Array.isArray(plan.features) ? plan.features.filter((f: unknown): f is string => typeof f === "string") : [],
   }));
 
-  return <LandingPage plans={plans} />;
+  let signedIn = false;
+  try {
+    signedIn = Boolean(await getCurrentUser());
+  } catch {
+    signedIn = false;
+  }
+
+  return <LandingPage plans={plans} signedIn={signedIn} />;
 }

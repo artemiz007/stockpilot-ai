@@ -202,6 +202,15 @@
   animation: landing-radar-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* Horizon tab switch: the title and the batch list fade up instead of swapping hard. */
+@keyframes landing-horizon-swap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.stockpilot-landing .horizon-panel {
+  animation: landing-horizon-swap 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
 /* Slide-in ledger row */
 @keyframes landing-ledger-slide {
   0% {
@@ -227,7 +236,8 @@
     transition: none !important;
   }
   .stockpilot-landing .radar-ring,
-  .stockpilot-landing .ledger-new {
+  .stockpilot-landing .ledger-new,
+  .stockpilot-landing .horizon-panel {
     animation: none !important;
   }
 }
