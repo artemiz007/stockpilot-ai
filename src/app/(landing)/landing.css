@@ -60,6 +60,12 @@
   background: color-mix(in srgb, var(--landing-bg) 75%, transparent);
 }
 
+.stockpilot-landing .landing-header.landing-header-hidden {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
 .stockpilot-landing .landing-mobile-menu {
   background: color-mix(in srgb, var(--landing-bg) 95%, transparent);
 }
@@ -473,6 +479,7 @@ html:not(.dark) .stockpilot-landing .back-to-top:focus-visible {
     animation: none !important;
   }
   .stockpilot-landing .back-to-top,
+  .stockpilot-landing .landing-header,
   .stockpilot-landing .scroll-rail {
     transition: none !important;
   }

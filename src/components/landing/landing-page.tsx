@@ -301,6 +301,8 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
   const [heroRevealed, setHeroRevealed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const lastScrollY = useRef(0);
 
   // Hero FIFO simulation
   const [heroBatches, setHeroBatches] = useState<HeroBatch[]>(() => INITIAL_HERO_BATCHES.map((b) => ({ ...b })));
@@ -466,8 +468,18 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
     railTimer.current = window.setTimeout(() => setRailVisible(false), 1200);
   }
   useEffect(() => {
+    setHeaderHidden(false);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     function onScroll() {
-      setShowBackToTop(window.scrollY > 480);
+      const y = Math.max(0, window.scrollY);
+      const last = lastScrollY.current;
+      if (Math.abs(y - last) > 6) {
+        setHeaderHidden(y > 80 && y > last);
+        lastScrollY.current = y;
+      }
+      setShowBackToTop(y > 480);
       revealRail();
       let current: string | null = null;
       for (const section of LANDING_SECTIONS) {
@@ -511,7 +523,9 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
   return (
     <div ref={rootRef} className="stockpilot-landing min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
       {/* TOP NAVIGATION BAR */}
-      <header className="landing-header fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-white/[0.06] backdrop-blur-xl">
+      <header
+        className={`landing-header fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-white/[0.06] backdrop-blur-xl${headerHidden && !mobileMenuOpen ? " landing-header-hidden" : ""}`}
+      >
         <div className="landing-container h-16 sm:h-18 flex items-center justify-between">
           <Link href="/" className="flex shrink-0 items-center gap-3 group whitespace-nowrap">
             <span className="inline-flex shrink-0 transition-transform duration-500 group-hover:scale-105">

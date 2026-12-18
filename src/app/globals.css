@@ -1236,7 +1236,7 @@ textarea {
 }
 
 /* Status and validation messages arrive with a small drop. */
-[role="status"] {
+[role="status"]:not(.splash-screen) {
   animation: banner-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes banner-in {
