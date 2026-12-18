@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
 
+export const metadata = { title: "Report details" };
 export const dynamic = "force-dynamic";
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {

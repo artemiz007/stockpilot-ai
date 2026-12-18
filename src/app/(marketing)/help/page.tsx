@@ -43,7 +43,7 @@ export default function HelpPage() {
       </section>
 
       <section className="py-10 md:py-12">
-        <div className="container-page max-w-6xl">
+        <div className="container-page">
           <HelpCenter />
         </div>
       </section>

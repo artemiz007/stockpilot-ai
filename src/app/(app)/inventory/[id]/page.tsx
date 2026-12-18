@@ -13,6 +13,7 @@ import { MovementForm } from "@/components/inventory/movement-form";
 import { archiveProductAction } from "@/app/actions/inventory";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
+export const metadata = { title: "Product details" };
 export const dynamic = "force-dynamic";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {

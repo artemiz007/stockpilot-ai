@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { ClickRipple } from "@/components/ui/click-ripple";
 import { CursorGlow } from "@/components/ui/cursor-glow";
+import { RouteChrome } from "@/components/ui/route-chrome";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { CONSOLE_PATHS } from "@/lib/console-paths";
 
 export const metadata: Metadata = {
   title: {
@@ -33,16 +34,15 @@ export const viewport: Viewport = {
   themeColor: "#06080A",
 };
 
+// Runs before paint: keeps the saved light/dark choice, randomises the accent on
+// public pages, and marks console routes so the public grid stays hidden there.
+const THEME_INIT = `(function(){try{var r=document.documentElement;var accents=['emerald','indigo','ocean','rose','violet'];var p=location.pathname;var consolePaths=${JSON.stringify(CONSOLE_PATHS)};var inConsole=consolePaths.some(function(x){return p===x||p.indexOf(x+'/')===0;});r.setAttribute('data-console',inConsole?'true':'false');var t=localStorage.getItem('sp-theme');var d=t?t==='dark':true;r.classList.toggle('dark',d);if(inConsole){var a=localStorage.getItem('sp-accent');if(!a||accents.indexOf(a)<0){a='emerald';}r.setAttribute('data-accent',a);}else{r.setAttribute('data-accent',accents[Math.floor(Math.random()*accents.length)]);}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var r=document.documentElement;var t=localStorage.getItem('sp-theme');var d=t?t==='dark':true;r.classList.toggle('dark',d);var a=localStorage.getItem('sp-accent');if(!a||['indigo','emerald','ocean','rose','violet'].indexOf(a)<0){a='emerald';}r.setAttribute('data-accent',a);}catch(e){}})();",
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -53,8 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         {/* Slow colour field. It sits behind the page and ignores the pointer. */}
         <div className="aurora" aria-hidden="true" />
+        <div className="site-grid" aria-hidden="true" />
+        <RouteChrome />
         <CursorGlow />
-        <ClickRipple />
         <ScrollReveal />
         <div className="relative z-10">{children}</div>
       </body>

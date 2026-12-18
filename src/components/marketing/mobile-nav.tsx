@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { isActivePath } from "@/lib/navigation";
 import { Menu, X } from "lucide-react";
 
 export type MobileNavItem = { href: string; label: string };
@@ -12,6 +14,7 @@ export type MobileNavItem = { href: string; label: string };
  */
 export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   // Escape closes the menu, like any other popup.
   useEffect(() => {
@@ -24,7 +27,7 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -42,16 +45,22 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
           className="pop-scale absolute inset-x-0 top-16 border-b border-border bg-background p-3 shadow-lg"
         >
           <nav className="flex flex-col gap-1" aria-label="Menu">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-foreground transition-colors hover:translate-x-0.5 hover:bg-muted"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {items.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-md px-3 py-2 text-sm transition-colors hover:translate-x-0.5 hover:bg-muted ${
+                    active ? "bg-muted font-medium text-foreground" : "text-foreground"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href={signedIn ? "/dashboard" : "/login"}
               onClick={() => setOpen(false)}
@@ -59,6 +68,15 @@ export function MobileNav({ items, signedIn }: { items: MobileNavItem[]; signedI
             >
               {signedIn ? "Open dashboard" : "Sign in"}
             </Link>
+            {signedIn ? null : (
+              <Link
+                href="/register"
+                onClick={() => setOpen(false)}
+                className="mt-1 inline-flex items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+              >
+                Start free trial
+              </Link>
+            )}
           </nav>
         </div>
       ) : null}

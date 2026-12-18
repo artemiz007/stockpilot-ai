@@ -11,6 +11,7 @@ import { ReplyForm } from "@/components/support/reply-form";
 import { closeTicketAction } from "@/app/actions/support";
 import { formatDateTime } from "@/lib/utils";
 
+export const metadata = { title: "Support ticket" };
 export const dynamic = "force-dynamic";
 
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {

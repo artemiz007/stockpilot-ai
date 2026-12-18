@@ -6,11 +6,44 @@
   --landing-bg-2: #040608;
   --landing-code-bg: #050709;
   --bg-void: var(--landing-bg);
-  background-color: var(--landing-bg);
+  background-color: transparent;
   color: #f3f4f6;
   overflow-x: hidden;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Shared width wrapper for the landing page. It grows on wide screens. */
+.stockpilot-landing .landing-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .stockpilot-landing .landing-container {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .stockpilot-landing .landing-container {
+    padding-inline: 2rem;
+  }
+}
+@media (min-width: 1600px) {
+  .stockpilot-landing .landing-container {
+    max-width: 90rem;
+  }
+}
+@media (min-width: 1920px) {
+  .stockpilot-landing .landing-container {
+    max-width: 104rem;
+  }
+}
+@media (min-width: 2560px) {
+  .stockpilot-landing .landing-container {
+    max-width: 120rem;
+  }
 }
 
 .stockpilot-landing .font-display {
@@ -166,8 +199,53 @@
   opacity: 1;
 }
 
+/* 3D hover lift for landing cards: the card tilts and its inner parts float forward. */
+.stockpilot-landing .hover-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.stockpilot-landing .hover-3d:hover,
 .stockpilot-landing .bento-card:hover {
-  transform: translateY(-3px);
+  transform: perspective(1100px) translateY(-7px) rotateX(2.4deg) rotateY(-1.6deg) scale(1.012);
+  box-shadow:
+    0 30px 60px -24px rgba(0, 0, 0, 0.8),
+    0 0 0 1px color-mix(in srgb, var(--color-emerald-500) 30%, transparent);
+}
+.stockpilot-landing .bento-card:hover > div:first-child {
+  transform: translateZ(28px) scale(1.06);
+  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--color-emerald-500) 45%, transparent);
+}
+.stockpilot-landing .bento-card > div:first-child {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+.stockpilot-landing .hover-3d:hover h2,
+.stockpilot-landing .hover-3d:hover h3,
+.stockpilot-landing .hover-3d:hover p {
+  transform: translateZ(14px);
+}
+.stockpilot-landing .hover-3d h2,
+.stockpilot-landing .hover-3d h3,
+.stockpilot-landing .hover-3d p {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stockpilot-landing .hover-3d:hover > div:last-child {
+  transform: translateZ(18px);
+}
+.stockpilot-landing .hover-3d > div:last-child {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stockpilot-landing .hover-3d:hover .underline,
+.stockpilot-landing a.hover-3d:hover svg {
+  transform: translateZ(22px) translateX(3px);
+}
+.stockpilot-landing a.hover-3d svg {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+html:not(.dark) .stockpilot-landing .hover-3d:hover,
+html:not(.dark) .stockpilot-landing .bento-card:hover {
+  box-shadow:
+    0 26px 50px -24px rgba(15, 23, 42, 0.4),
+    0 0 0 1px color-mix(in srgb, var(--color-emerald-600) 30%, transparent);
 }
 
 /* Subtle grid overlay */
@@ -191,15 +269,6 @@
 }
 .stockpilot-landing ::-webkit-scrollbar-thumb:hover {
   background: var(--color-emerald-500);
-}
-
-/* Radar pulse ring */
-@keyframes landing-radar-ping {
-  0% { transform: scale(0.8); opacity: 0.75; }
-  100% { transform: scale(2.1); opacity: 0; }
-}
-.stockpilot-landing .radar-ring {
-  animation: landing-radar-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Horizon tab switch: the title and the batch list fade up instead of swapping hard. */
@@ -228,14 +297,191 @@
   animation: landing-ledger-slide 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Rotating status pill in the landing header. */
+@keyframes landing-status-swap {
+  0% { opacity: 0; transform: translateY(7px); filter: blur(3px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.stockpilot-landing .header-status-swap {
+  display: inline-block;
+  animation: landing-status-swap 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scroll spy rail: section names sit beside the scrollbar while scrolling. */
+.stockpilot-landing .scroll-rail {
+  position: fixed;
+  right: 1.15rem;
+  top: 50%;
+  transform: translateY(-50%) translateX(14px);
+  z-index: 44;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.35s;
+}
+.stockpilot-landing .scroll-rail[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+.stockpilot-landing .scroll-rail-link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.15rem 0.3rem 0.6rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+  text-align: right;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.stockpilot-landing .scroll-rail-label {
+  white-space: nowrap;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0.82;
+}
+.stockpilot-landing .scroll-rail-tick {
+  display: block;
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.5;
+  transition: width 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+.stockpilot-landing .scroll-rail-link:hover {
+  color: #f3f4f6;
+}
+.stockpilot-landing .scroll-rail-link:hover .scroll-rail-label {
+  opacity: 1;
+  transform: translateX(-2px);
+}
+.stockpilot-landing .scroll-rail-link[data-active="true"] {
+  color: var(--color-emerald-400);
+}
+.stockpilot-landing .scroll-rail-link[data-active="true"] .scroll-rail-label {
+  opacity: 1;
+}
+.stockpilot-landing .scroll-rail-link[data-active="true"] .scroll-rail-tick {
+  width: 22px;
+  background: var(--color-emerald-400);
+  opacity: 1;
+}
+html:not(.dark) .stockpilot-landing .scroll-rail-link {
+  color: #526174;
+}
+html:not(.dark) .stockpilot-landing .scroll-rail-link:hover {
+  color: #0b1220;
+}
+html:not(.dark) .stockpilot-landing .scroll-rail-link[data-active="true"] {
+  color: var(--color-emerald-700);
+}
+html:not(.dark) .stockpilot-landing .scroll-rail-link[data-active="true"] .scroll-rail-tick {
+  background: var(--color-emerald-700);
+}
+/* On narrow screens keep only the ticks so the rail never covers page text. */
+@media (max-width: 1279px) {
+  .stockpilot-landing .scroll-rail {
+    right: 0.65rem;
+  }
+  .stockpilot-landing .scroll-rail-label {
+    display: none;
+  }
+  .stockpilot-landing .scroll-rail-link {
+    padding: 0.3rem 0.1rem;
+  }
+}
+
+/* Floating 3D back-to-home arrow, bottom right of the landing page. */
+@keyframes landing-back-to-top-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.stockpilot-landing .back-to-top-stage {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 45;
+  perspective: 700px;
+  animation: landing-back-to-top-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stockpilot-landing .back-to-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  color: #04140f;
+  background: linear-gradient(145deg, var(--color-emerald-300) 0%, var(--color-emerald-500) 55%, var(--color-emerald-600) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 6px 0 var(--color-emerald-700),
+    0 16px 26px -10px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: rotateX(18deg) translateY(0);
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.22s ease;
+  cursor: pointer;
+}
+.stockpilot-landing .back-to-top:hover,
+.stockpilot-landing .back-to-top:focus-visible {
+  transform: rotateX(6deg) translateY(-5px) scale(1.05);
+  box-shadow:
+    0 10px 0 var(--color-emerald-700),
+    0 24px 34px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  filter: brightness(1.06);
+  outline: none;
+}
+.stockpilot-landing .back-to-top:focus-visible {
+  outline: 2px solid var(--color-emerald-300);
+  outline-offset: 4px;
+}
+.stockpilot-landing .back-to-top:active {
+  transform: rotateX(12deg) translateY(3px) scale(0.98);
+  box-shadow:
+    0 2px 0 var(--color-emerald-700),
+    0 8px 16px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html:not(.dark) .stockpilot-landing .back-to-top {
+  box-shadow:
+    0 6px 0 var(--color-emerald-700),
+    0 16px 26px -12px rgba(15, 23, 42, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+html:not(.dark) .stockpilot-landing .back-to-top:hover,
+html:not(.dark) .stockpilot-landing .back-to-top:focus-visible {
+  box-shadow:
+    0 10px 0 var(--color-emerald-700),
+    0 24px 34px -14px rgba(15, 23, 42, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .stockpilot-landing .back-to-top-stage,
+  .stockpilot-landing .header-status-swap {
+    animation: none !important;
+  }
+  .stockpilot-landing .back-to-top,
+  .stockpilot-landing .scroll-rail {
+    transition: none !important;
+  }
   .stockpilot-landing .reveal-line,
   .stockpilot-landing .scroll-reveal {
     transform: none !important;
     opacity: 1 !important;
     transition: none !important;
   }
-  .stockpilot-landing .radar-ring,
   .stockpilot-landing .ledger-new,
   .stockpilot-landing .horizon-panel {
     animation: none !important;
@@ -324,6 +570,7 @@ html:not(.dark) .stockpilot-landing .text-slate-200 {
   color: #1e293b !important;
 }
 html:not(.dark) .stockpilot-landing .text-slate-300,
+html:not(.dark) .stockpilot-landing [class~="text-slate-300/80"],
 html:not(.dark) .stockpilot-landing [class~="text-slate-300/85"],
 html:not(.dark) .stockpilot-landing [class~="text-slate-300/90"] {
   color: #334155 !important;

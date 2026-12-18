@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck, CalendarClock, Bot } from "lucide-react";
 import { BrandBadge } from "@/components/brand-logo";
-import { ThemePicker } from "@/components/theme-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -53,7 +52,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <div className="ml-auto flex items-center gap-1">
-              <ThemePicker />
               <ThemeToggle />
             </div>
           </div>

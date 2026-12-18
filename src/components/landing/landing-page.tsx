@@ -2,11 +2,26 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import { ColdChainCanvas } from "@/components/landing/cold-chain-canvas";
 import { PlanBuilder } from "@/components/marketing/plan-builder";
 import { BrandBadge } from "@/components/brand-logo";
-import { ThemePicker } from "@/components/theme-picker";
 import { ThemeToggle } from "@/components/theme-toggle";
+
+const HEADER_STATUS = [
+  "FIFO ENGINE · READY",
+  "EXPIRY RADAR · LIVE",
+  "AI ASSISTANT · ONLINE",
+  "LEDGER · SYNCED",
+];
+
+const LANDING_SECTIONS = [
+  { id: "radar", label: "Expiry Radar & FIFO" },
+  { id: "ai-sandbox", label: "AI Assistant" },
+  { id: "capabilities", label: "Architecture" },
+  { id: "pricing", label: "Pricing" },
+  { id: "more-info", label: "More Info" },
+] as const;
 
 export type LandingPlan = {
   code: string;
@@ -426,6 +441,65 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
       ? "0-Day Expiry Gate (Expired Stock Flagged)"
       : `${horizon}-Day Action Window (USD ${radarTotal.toLocaleString()} Monitored)`;
 
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [railVisible, setRailVisible] = useState(false);
+  const railTimer = useRef<number | null>(null);
+  const [statusIndex, setStatusIndex] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setStatusIndex((index) => (index + 1) % HEADER_STATUS.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+  function revealRail() {
+    setRailVisible(true);
+    if (railTimer.current) window.clearTimeout(railTimer.current);
+    railTimer.current = window.setTimeout(() => setRailVisible(false), 1800);
+  }
+  function keepRailVisible() {
+    if (railTimer.current) window.clearTimeout(railTimer.current);
+    setRailVisible(true);
+  }
+  function hideRailSoon() {
+    if (railTimer.current) window.clearTimeout(railTimer.current);
+    railTimer.current = window.setTimeout(() => setRailVisible(false), 1200);
+  }
+  useEffect(() => {
+    function onScroll() {
+      setShowBackToTop(window.scrollY > 480);
+      revealRail();
+      let current: string | null = null;
+      for (const section of LANDING_SECTIONS) {
+        const el = document.getElementById(section.id);
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) {
+          current = section.id;
+        }
+      }
+      setActiveSection(current);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (railTimer.current) window.clearTimeout(railTimer.current);
+    };
+  }, []);
+
+  function backToHome() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  function jumpToSection(id: string) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
   const activeAi = AI_QUERIES[aiKey];
 
   const defaultPlan = plans.find((p) => p.code === "business") ?? plans[0];
@@ -438,9 +512,9 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
     <div ref={rootRef} className="stockpilot-landing min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
       {/* TOP NAVIGATION BAR */}
       <header className="landing-header fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-white/[0.06] backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <span className="inline-flex transition-transform duration-500 group-hover:scale-105">
+        <div className="landing-container h-16 sm:h-18 flex items-center justify-between">
+          <Link href="/" className="flex shrink-0 items-center gap-3 group whitespace-nowrap">
+            <span className="inline-flex shrink-0 transition-transform duration-500 group-hover:scale-105">
               <BrandBadge className="h-9 w-9" />
             </span>
             <div className="flex flex-col">
@@ -453,35 +527,36 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <a href="#radar" className="hover:text-emerald-400 transition-colors">
+          <nav className="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-300">
+            <a href="#radar" className="whitespace-nowrap hover:text-emerald-400 transition-colors">
               Expiry Radar &amp; FIFO
             </a>
-            <a href="#ai-sandbox" className="hover:text-emerald-400 transition-colors">
+            <a href="#ai-sandbox" className="whitespace-nowrap hover:text-emerald-400 transition-colors">
               AI Assistant
             </a>
-            <a href="#capabilities" className="hover:text-emerald-400 transition-colors">
+            <a href="#capabilities" className="whitespace-nowrap hover:text-emerald-400 transition-colors">
               Architecture
             </a>
-            <a href="#pricing" className="hover:text-emerald-400 transition-colors">
+            <a href="#pricing" className="whitespace-nowrap hover:text-emerald-400 transition-colors">
               Pricing
             </a>
-            <a href="#more-info" className="hover:text-emerald-400 transition-colors">
+            <a href="#more-info" className="whitespace-nowrap hover:text-emerald-400 transition-colors">
               More Info
             </a>
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs font-mono text-slate-300">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs font-mono text-slate-300 whitespace-nowrap">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-              <span>FIFO ENGINE · READY</span>
+              <span key={statusIndex} className="header-status-swap w-[21ch]">
+                {HEADER_STATUS[statusIndex]}
+              </span>
             </div>
-            <ThemePicker />
             <ThemeToggle />
             {signedIn ? (
               <Link
                 href="/dashboard"
-                className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
+                className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
               >
                 Open Dashboard
               </Link>
@@ -489,13 +564,13 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
               <>
                 <Link
                   href="/login"
-                  className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                  className="hidden sm:inline-flex shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="hidden sm:inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
+                  className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-95"
                 >
                   Start Free Trial
                 </Link>
@@ -507,7 +582,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
               aria-expanded={mobileMenuOpen}
               aria-controls="landing-mobile-menu"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-200 hover:text-white"
+              className="xl:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-200 hover:text-white"
             >
               {mobileMenuOpen ? (
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -525,11 +600,11 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
         {mobileMenuOpen && (
           <div
             id="landing-mobile-menu"
-            className="landing-mobile-menu md:hidden border-t border-white/[0.06] backdrop-blur-xl"
+            className="landing-mobile-menu xl:hidden border-t border-white/[0.06] backdrop-blur-xl"
           >
             <nav
               aria-label="Mobile"
-              className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1 text-sm font-medium text-slate-200"
+              className="landing-container py-4 flex flex-col gap-1 text-sm font-medium text-slate-200"
             >
               {[
                 ["#radar", "Expiry Radar & FIFO"],
@@ -587,7 +662,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
         <div className="hero-glow absolute inset-0 pointer-events-none z-0" />
         <div className="hero-fade absolute inset-x-0 bottom-0 h-36 pointer-events-none z-0" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="relative z-10 landing-container w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             {/* Left column */}
             <div className={`lg:col-span-6 space-y-6 sm:space-y-7 ${heroRevealed ? "reveal-active" : ""}`}>
@@ -826,7 +901,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
       {/* SECTION 2: EXPIRY RADAR & FIFO BATCH ENGINE */}
       <section id="radar" className="relative scroll-mt-24 py-20 sm:py-28 border-b border-white/[0.06] telemetry-grid">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="landing-container">
           <div className="scroll-reveal max-w-3xl mb-12 sm:mb-16">
             <div className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-3">
               01 // Proactive Spoilage Interception
@@ -849,8 +924,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
                   <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Threshold Horizon Inspector · Sample data</span>
                   <h3 key={horizon} className="horizon-panel font-display font-bold text-xl sm:text-2xl text-white mt-1">{radarTitle}</h3>
                 </div>
-                <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25">
-                  <span className="radar-ring absolute inset-0 rounded-2xl border border-amber-400/50" />
+                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25">
                   <span className="font-mono font-bold text-sm text-amber-400">{horizon}D</span>
                 </div>
               </div>
@@ -986,7 +1060,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
       <section id="ai-sandbox" className="relative scroll-mt-24 py-20 sm:py-28 border-b border-white/[0.06]">
         <div className="hero-glow-secondary absolute inset-0 pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative landing-container">
           <div className="scroll-reveal text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono text-xs text-emerald-400 mb-4">
               <span>02 // GUARDED READ-ONLY AI COPILOT</span>
@@ -1103,7 +1177,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
       {/* SECTION 4: CAPABILITIES BENTO GRID */}
       <section id="capabilities" className="relative scroll-mt-24 py-20 sm:py-28 border-b border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="landing-container">
           <div className="scroll-reveal max-w-3xl mb-12 sm:mb-16">
             <div className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-3">
               03 // Full-Stack Inventory Control
@@ -1118,7 +1192,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
               <div
                 key={card.title}
                 onMouseMove={handleBentoMove}
-                className="scroll-reveal bento-card rounded-3xl p-6 sm:p-7"
+                className="scroll-reveal hover-3d bento-card rounded-3xl p-6 sm:p-7"
               >
                 <div
                   className={`w-11 h-11 rounded-2xl border flex items-center justify-center mb-5 ${card.iconWrap}`}
@@ -1143,7 +1217,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
       {/* SECTION 5: PRICING */}
       <section id="pricing" className="relative scroll-mt-24 py-20 sm:py-28">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="landing-container">
           <div className="scroll-reveal text-center max-w-3xl mx-auto mb-12">
             <div className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-3">
               04 // Transparent Pricing
@@ -1219,7 +1293,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
                 return (
                   <div
                     key={plan.code}
-                    className={`scroll-reveal relative rounded-3xl p-7 sm:p-8 flex flex-col justify-between ${
+                    className={`scroll-reveal hover-3d relative rounded-3xl p-7 sm:p-8 flex flex-col justify-between ${
                       highlighted
                         ? "pricing-featured border-2 border-emerald-500/60 shadow-2xl shadow-emerald-500/15"
                         : "carbon-glass"
@@ -1315,7 +1389,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
       {/* MORE INFO */}
       <section id="more-info" className="relative scroll-mt-24 py-20 sm:py-28 border-b border-white/[0.06]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="landing-container">
           <div className="scroll-reveal max-w-2xl">
             <span className="font-mono text-xs uppercase tracking-widest text-emerald-400">
               More Info
@@ -1339,7 +1413,7 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
               <Link
                 key={href}
                 href={href}
-                className="group rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-colors hover:border-emerald-400/40 hover:bg-white/[0.04]"
+                className="hover-3d group rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-colors hover:border-emerald-400/40 hover:bg-white/[0.04]"
               >
                 <span className="flex items-center justify-between gap-3 font-display font-bold text-base text-white">
                   {label}
@@ -1365,17 +1439,66 @@ export function LandingPage({ plans, signedIn = false }: { plans: LandingPlan[];
 
       {/* FOOTER */}
       <footer className="landing-footer border-t border-white/[0.06] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <BrandBadge className="h-7 w-7" />
-            <span className="font-display font-bold text-white">StockPilot AI</span>
-            <span className="font-mono text-xs text-slate-500">· stockpilotai.trade</span>
+        <div className="landing-container flex flex-col gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <BrandBadge className="h-7 w-7" />
+              <span className="font-display font-bold text-white">StockPilot AI</span>
+              <span className="font-mono text-xs text-slate-500">· stockpilotai.trade</span>
+            </div>
+            <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-300">
+              <Link href="/refunds" className="hover:text-emerald-400 transition-colors">Refund policy</Link>
+              <Link href="/privacy" className="hover:text-emerald-400 transition-colors">Privacy policy</Link>
+              <Link href="/terms" className="hover:text-emerald-400 transition-colors">Terms of service</Link>
+            </nav>
           </div>
-          <div className="font-mono text-xs text-slate-500 text-center sm:text-right">
-            Built for Precision Cold-Chain &amp; Food Operations · Global
+          <div className="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="font-mono text-xs text-slate-500">© {new Date().getFullYear()} StockPilot AI. All rights reserved.</p>
+            <div className="font-mono text-xs text-slate-500 text-center sm:text-right">
+              Built for Precision Cold-Chain &amp; Food Operations · Global
+            </div>
           </div>
         </div>
       </footer>
+
+      {/* SCROLL SPY RAIL - section names beside the scrollbar while scrolling */}
+      {showBackToTop ? (
+        <nav
+          className="scroll-rail"
+          data-visible={railVisible ? "true" : undefined}
+          aria-label="Page sections"
+          onPointerEnter={keepRailVisible}
+          onPointerLeave={hideRailSoon}
+          onFocus={keepRailVisible}
+          onBlur={hideRailSoon}
+        >
+          {LANDING_SECTIONS.map((section) => {
+            const active = activeSection === section.id;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => jumpToSection(section.id)}
+                aria-current={active ? "true" : undefined}
+                data-active={active ? "true" : undefined}
+                className="scroll-rail-link"
+              >
+                <span className="scroll-rail-label">{section.label}</span>
+                <span className="scroll-rail-tick" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </nav>
+      ) : null}
+
+      {/* FLOATING BACK TO HOME */}
+      {showBackToTop ? (
+        <div className="back-to-top-stage">
+          <button type="button" onClick={backToHome} className="back-to-top" aria-label="Back to home" title="Back to home">
+            <ArrowUp className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
