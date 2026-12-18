@@ -1,3 +1,5 @@
+import { BrandLoader } from "@/components/ui/brand-loader";
+
 /**
  * Shown while a signed-in page fetches its data, so a click feels instant and
  * the layout does not jump when the real content arrives.
@@ -5,7 +7,7 @@
 export default function AppLoading() {
   return (
     <div className="overlay-fade" aria-busy="true">
-      <span className="sr-only">Loading page</span>
+      <BrandLoader />
 
       <div className="mb-6 space-y-2">
         <div className="skeleton h-6 w-48 rounded-md" />

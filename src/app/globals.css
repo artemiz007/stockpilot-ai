@@ -678,6 +678,164 @@ html[data-console="true"] .site-grid { display: none; }
   }
 }
 
+/* --------------------------------------------------- splash & page loading */
+
+/* First-visit splash. The head script adds .sp-splash-seen on repeat visits,
+   so the overlay is hidden before the first paint. */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(900px 520px at 50% 35%, var(--aurora-1), transparent 65%),
+    linear-gradient(180deg, var(--background) 0%, var(--background-2) 100%);
+  animation: splash-in 260ms ease-out both;
+}
+html.sp-splash-seen .splash-screen { display: none; }
+.splash-screen.splash-leave {
+  pointer-events: none;
+  animation: splash-out 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes splash-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes splash-out {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(1.03); }
+}
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.splash-mark {
+  position: relative;
+  display: inline-flex;
+  margin-bottom: 0.4rem;
+  animation: splash-pop 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.splash-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary);
+  border-right-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  filter: drop-shadow(0 0 8px var(--glow));
+  animation: brand-spin 900ms linear infinite;
+}
+@keyframes splash-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+.splash-name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.splash-tag {
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.splash-track {
+  margin-top: 0.6rem;
+  width: 11rem;
+  max-width: 60vw;
+  height: 3px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+.splash-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 40%, var(--warm)));
+  box-shadow: 0 0 12px var(--glow);
+  animation: splash-fill 2.85s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes splash-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* Thin progress bar at the top of the screen during page navigation. */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 150;
+  height: 2px;
+  pointer-events: none;
+}
+.page-progress-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--warm)), var(--primary));
+  box-shadow: 0 0 12px var(--glow);
+  animation: progress-load 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes progress-load {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(0.85); }
+}
+.page-progress.page-progress-done .page-progress-bar {
+  animation: progress-done 320ms ease-out forwards;
+}
+@keyframes progress-done {
+  from { transform: scaleX(0.85); opacity: 1; }
+  to   { transform: scaleX(1); opacity: 0; }
+}
+
+/* Brand mark with a spinning ring for route loading screens. */
+.brand-loader {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0 1rem;
+}
+.brand-loader-mark {
+  position: relative;
+  display: inline-flex;
+}
+.brand-loader-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary);
+  border-right-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  filter: drop-shadow(0 0 6px var(--glow));
+  animation: brand-spin 800ms linear infinite;
+}
+@keyframes brand-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen,
+  .splash-mark,
+  .splash-fill,
+  .splash-ring,
+  .brand-loader-ring {
+    animation: none !important;
+  }
+  html:not(.sp-splash-seen) .splash-screen { display: none !important; }
+  .page-progress { display: none !important; }
+}
+
 /* A soft glow that follows the mouse. It sits behind content and never blocks a click. */
 .cursor-glow {
   position: fixed;

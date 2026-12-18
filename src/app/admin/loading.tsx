@@ -1,10 +1,12 @@
+import { BrandLoader } from "@/components/ui/brand-loader";
+
 /**
  * Shown while a super-admin screen fetches its data.
  */
 export default function AdminLoading() {
   return (
     <div className="overlay-fade" aria-busy="true">
-      <span className="sr-only">Loading page</span>
+      <BrandLoader />
 
       <div className="mb-5 space-y-2">
         <div className="skeleton h-5 w-40 rounded" />
